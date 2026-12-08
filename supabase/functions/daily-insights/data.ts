@@ -200,6 +200,7 @@ function buildSessions(
 export async function loadAppData(
   db: SupabaseClient,
   now: Date,
+  hospitalId?: number,
 ): Promise<AppData> {
   const auditCutoff = new Date(now.getTime() - AUDIT_HISTORY_DAYS * 24 * 3600 * 1000).toISOString();
   const requestCutoff = new Date(now.getTime() - REQUEST_HISTORY_DAYS * 24 * 3600 * 1000).toISOString();
@@ -209,11 +210,12 @@ export async function loadAppData(
     id: number; name: string; qr_code_id: string; department_id: number | null;
     status: string; condition: string; held_by: string | null; in_use_since: string | null;
     product_type_id: number | null; departments: { name: string } | null;
-  }>((from, to) =>
-    db.from('equipment')
-      .select('id, name, qr_code_id, department_id, status, condition, held_by, in_use_since, product_type_id, departments(name)')
-      .range(from, to) as any
-  );
+  }>((from, to) => {
+    let q = db.from('equipment')
+      .select('id, name, qr_code_id, department_id, status, condition, held_by, in_use_since, product_type_id, departments(name)');
+    if (hospitalId !== undefined) q = q.eq('hospital_id', hospitalId);
+    return q.range(from, to) as any;
+  });
 
   const equipment: Equipment[] = rawEquipment.map(r => {
     const { key, display } = deriveType(r.name);
@@ -234,29 +236,32 @@ export async function loadAppData(
   });
 
   // ── Audit log (90 days, valid actions, ASC order for session building) ──
-  const rawAudit = await fetchAllRows<AuditEntry>((from, to) =>
-    db.from('audit_log')
+  const rawAudit = await fetchAllRows<AuditEntry>((from, to) => {
+    let q = db.from('audit_log')
       .select('id, equipment_id, action, performed_by, timestamp')
       .in('action', Array.from(VALID_ACTIONS))
       .gte('timestamp', auditCutoff)
-      .order('timestamp', { ascending: true })
-      .range(from, to) as any
-  );
+      .order('timestamp', { ascending: true });
+    if (hospitalId !== undefined) q = q.eq('hospital_id', hospitalId);
+    return q.range(from, to) as any;
+  });
 
   // ── Requests (30 days) ──
-  const requests = await fetchAllRows<Request>((from, to) =>
-    db.from('requests')
+  const requests = await fetchAllRows<Request>((from, to) => {
+    let q = db.from('requests')
       .select('id, equipment_id, requested_by, priority, status, created_at')
-      .gte('created_at', requestCutoff)
-      .range(from, to) as any
-  );
+      .gte('created_at', requestCutoff);
+    if (hospitalId !== undefined) q = q.eq('hospital_id', hospitalId);
+    return q.range(from, to) as any;
+  });
 
   // ── Users (username + department_id only — NEVER select password_hash) ──
-  const users = await fetchAllRows<User>((from, to) =>
-    db.from('users')
-      .select('username, department_id')
-      .range(from, to) as any
-  );
+  const users = await fetchAllRows<User>((from, to) => {
+    let q = db.from('users')
+      .select('username, department_id');
+    if (hospitalId !== undefined) q = q.eq('hospital_id', hospitalId);
+    return q.range(from, to) as any;
+  });
 
   // ── Build sessions per equipment ──
   // Group audit entries by equipment_id

@@ -172,7 +172,7 @@
       </header>
 
       <div class="m-offline-banner ${isOffline ? 'show' : ''}" id="m-offline-banner" role="alert">
-        You're offline. Showing last known data. Actions are temporarily disabled.
+        Offline mode — changes are saved locally &amp; will sync automatically.
       </div>
 
       <main id="m-main" style="flex:1; display:flex; flex-direction:column; width:100%;">
@@ -783,19 +783,15 @@
         // Checkout action
         checkoutBtn?.addEventListener('click', async () => {
           if (!selectedSheetRoom) return;
-          if (isOffline) {
-            mToast('You are offline. Actions are disabled.', 'error');
-            return;
-          }
           checkoutBtn.disabled = true;
-          checkoutBtn.textContent = 'Checking out…';
+          checkoutBtn.textContent = isOffline ? 'Saving offline…' : 'Checking out…';
           const actions = getActions();
           if (actions.doToggle) {
             const ok = await actions.doToggle(eq, user.username, selectedSheetRoom);
             if (ok) {
-              mToast(`${eq.name} checked out to ${selectedSheetRoom}`, 'success');
+              mToast(isOffline ? `${eq.name} queued offline (${selectedSheetRoom})` : `${eq.name} checked out to ${selectedSheetRoom}`, isOffline ? 'info' : 'success');
               mCloseSheet();
-              if (actions.loadEquipment) await actions.loadEquipment();
+              if (!isOffline && actions.loadEquipment) await actions.loadEquipment();
             } else {
               checkoutBtn.disabled = false;
               checkoutBtn.textContent = `Confirm Check-Out to ${selectedSheetRoom}`;
@@ -805,27 +801,19 @@
 
         // Release action
         document.getElementById('m-sheet-release-btn')?.addEventListener('click', async () => {
-          if (isOffline) {
-            mToast('You are offline. Actions are disabled.', 'error');
-            return;
-          }
           const actions = getActions();
           if (actions.doToggle) {
             const ok = await actions.doToggle(eq, user.username, null);
             if (ok) {
-              mToast(`${eq.name} released and available`, 'success');
+              mToast(isOffline ? `${eq.name} release queued offline` : `${eq.name} released and available`, isOffline ? 'info' : 'success');
               mCloseSheet();
-              if (actions.loadEquipment) await actions.loadEquipment();
+              if (!isOffline && actions.loadEquipment) await actions.loadEquipment();
             }
           }
         });
 
         // Force release (PL-06: Manager only, with confirm sheet)
         document.getElementById('m-sheet-force-release-btn')?.addEventListener('click', () => {
-          if (isOffline) {
-            mToast('You are offline. Actions are disabled.', 'error');
-            return;
-          }
           openConfirmSheet({
             title: `Force Release ${eq.name}?`,
             body: `This equipment is currently checked out by ${eq.held_by}. Forcing release will make it available to others immediately.`,
@@ -836,9 +824,9 @@
               if (actions.doToggle) {
                 const ok = await actions.doToggle(eq, user.username, null);
                 if (ok) {
-                  mToast(`${eq.name} force-released by Manager`, 'success');
+                  mToast(isOffline ? `${eq.name} force-release queued offline` : `${eq.name} force-released by Manager`, isOffline ? 'info' : 'success');
                   mCloseSheet();
-                  if (actions.loadEquipment) await actions.loadEquipment();
+                  if (!isOffline && actions.loadEquipment) await actions.loadEquipment();
                 }
               }
             }
@@ -915,19 +903,15 @@
     // Approve & Reject listeners
     container.querySelectorAll('.m-req-approve-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
-        if (isOffline) {
-          mToast('You are offline. Actions are disabled.', 'error');
-          return;
-        }
         const reqId = parseInt(btn.dataset.reqid, 10);
         const eqId = parseInt(btn.dataset.eqid, 10);
         const name = btn.dataset.name;
         const actions = getActions();
         if (actions.updateReq) {
           btn.disabled = true;
-          btn.textContent = 'Approving…';
+          btn.textContent = isOffline ? 'Queuing…' : 'Approving…';
           await actions.updateReq(reqId, 'Approved', eqId);
-          mToast(`Request approved for ${name}`, 'success');
+          mToast(isOffline ? `Approval queued offline for ${name}` : `Request approved for ${name}`, isOffline ? 'info' : 'success');
         }
       });
     });
@@ -935,10 +919,6 @@
     // Reject with confirm sheet (PL-27)
     container.querySelectorAll('.m-req-reject-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (isOffline) {
-          mToast('You are offline. Actions are disabled.', 'error');
-          return;
-        }
         const reqId = parseInt(btn.dataset.reqid, 10);
         const eqId = parseInt(btn.dataset.eqid, 10);
         const name = btn.dataset.name;
@@ -952,7 +932,7 @@
             const actions = getActions();
             if (actions.updateReq) {
               await actions.updateReq(reqId, 'Rejected', eqId);
-              mToast(`Request rejected for ${name}`, 'info');
+              mToast(isOffline ? `Rejection queued offline for ${name}` : `Request rejected for ${name}`, 'info');
             }
           }
         });
@@ -2242,27 +2222,46 @@
       }
     });
 
+    async function updateMobileOfflineStatus() {
+      const chip = document.getElementById('m-live-chip');
+      const label = document.getElementById('m-live-label');
+      const banner = document.getElementById('m-offline-banner');
+      const state = getState();
+      const hid = state.currentUser && state.currentUser.hospital_id;
+      let pending = 0;
+      if (window.MediTrackOffline && hid) {
+        pending = await window.MediTrackOffline.getPendingCount(hid);
+      }
+      if (chip) chip.classList.toggle('offline', isOffline);
+      if (label) {
+        if (isOffline) label.textContent = pending > 0 ? `Offline (${pending})` : 'Offline';
+        else label.textContent = pending > 0 ? `Sync (${pending})` : 'Live';
+      }
+      if (banner) {
+        banner.classList.toggle('show', isOffline || pending > 0);
+        if (isOffline) {
+          banner.textContent = pending > 0
+            ? `Offline mode — ${pending} change${pending > 1 ? 's' : ''} queued for sync.`
+            : 'Offline mode — changes are saved locally & will sync automatically.';
+        } else if (pending > 0) {
+          banner.textContent = `Back online — syncing ${pending} queued change${pending > 1 ? 's' : ''}…`;
+        }
+      }
+    }
+
+    document.addEventListener('meditrack:queue-changed', () => { updateMobileOfflineStatus(); });
+
     // Online / Offline handlers (M-19)
     window.addEventListener('online', () => {
       isOffline = false;
-      const chip = document.getElementById('m-live-chip');
-      if (chip) chip.classList.remove('offline');
-      const label = document.getElementById('m-live-label');
-      if (label) label.textContent = 'Live';
-      const banner = document.getElementById('m-offline-banner');
-      if (banner) banner.classList.remove('show');
+      updateMobileOfflineStatus();
       mToast('Connection restored', 'success');
     });
 
     window.addEventListener('offline', () => {
       isOffline = true;
-      const chip = document.getElementById('m-live-chip');
-      if (chip) chip.classList.add('offline');
-      const label = document.getElementById('m-live-label');
-      if (label) label.textContent = 'Offline';
-      const banner = document.getElementById('m-offline-banner');
-      if (banner) banner.classList.add('show');
-      mToast('Connection lost: running in offline mode', 'error');
+      updateMobileOfflineStatus();
+      mToast('Connection lost: offline queue active', 'info');
     });
 
     // Listen to real app render updates (Section 2.5)

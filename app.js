@@ -49,7 +49,15 @@ initTheme();
     // ==========================================
     const SUPABASE_URL = 'https://qfgvjyhnvmcczhqicend.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmZ3ZqeWhudm1jY3pocWljZW5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNDM2MDEsImV4cCI6MjEwNTkxOTYwMX0.8_lpwS74BXQCpiJciXOt7XtBmIIj2g3b7JaGUbPbaGU';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function setTenantClient(hospitalId) {
+      try { if (db && typeof db.removeAllChannels === 'function') db.removeAllChannels(); } catch (_) {}
+      const opts = hospitalId
+        ? { global: { headers: { 'x-hospital-id': String(hospitalId) } } }
+        : {};
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, opts);
+    }
 
     // ==========================================
     // SHARED UTILITIES & COMPONENTS
@@ -534,17 +542,194 @@ initTheme();
         badge.className = 'live-badge';
         badge.title = 'Live updates on · Connected';
         badge.setAttribute('aria-label', 'Live: Realtime updates active');
-        text.textContent = 'Live';
+        text.textContent = offlinePendingCount > 0 ? 'Syncing (' + offlinePendingCount + ')' : 'Live';
       } else {
         badge.className = 'live-badge disconnected';
-        badge.title = 'Real-time updates disconnected · Retrying...';
-        badge.setAttribute('aria-label', 'Realtime disconnected');
-        text.textContent = 'Offline';
+        badge.title = 'Offline mode · Changes queued locally for sync';
+        badge.setAttribute('aria-label', 'Offline mode');
+        text.textContent = offlinePendingCount > 0 ? 'Offline (' + offlinePendingCount + ')' : 'Offline';
       }
     }
 
-    window.addEventListener('online', () => updateLiveBadge('connected'));
+    let offlinePendingCount = 0;
+    let isFlushingQueue = false;
+
+    function isNetworkUnavailable(err) {
+      if (!navigator.onLine) return true;
+      if (!err) return false;
+      const msg = String(err.message || err || '').toLowerCase();
+      return msg.includes('failed to fetch') || msg.includes('networkerror') || msg.includes('load failed') || msg.includes('fetch');
+    }
+
+    async function refreshOfflineQueueCount() {
+      if (!window.MediTrackOffline || !currentUser || !currentUser.hospital_id) {
+        offlinePendingCount = 0;
+      } else {
+        offlinePendingCount = await window.MediTrackOffline.getPendingCount(currentUser.hospital_id);
+      }
+      updateLiveBadge(navigator.onLine ? 'connected' : 'disconnected');
+      return offlinePendingCount;
+    }
+
+    async function saveAllSnapshots() {
+      if (!window.MediTrackOffline || !currentUser || !currentUser.hospital_id) return;
+      const hid = currentUser.hospital_id;
+      await Promise.all([
+        window.MediTrackOffline.saveSnapshot(hid, 'departments', departments),
+        window.MediTrackOffline.saveSnapshot(hid, 'product_types', productTypes),
+        window.MediTrackOffline.saveSnapshot(hid, 'equipment', allEquipment),
+        window.MediTrackOffline.saveSnapshot(hid, 'latest_checkout_rooms', latestCheckoutRoom),
+        window.MediTrackOffline.saveSnapshot(hid, 'requests', allRequests)
+      ]);
+    }
+
+    async function flushOfflineQueue() {
+      if (isFlushingQueue || !navigator.onLine || !window.MediTrackOffline || !currentUser || !currentUser.hospital_id) return;
+      isFlushingQueue = true;
+      const hid = currentUser.hospital_id;
+      let syncedCount = 0;
+      let conflictCount = 0;
+
+      try {
+        const items = await window.MediTrackOffline.listQueue(hid);
+        if (!items.length) return;
+        updateLiveBadge('connected');
+
+        for (const item of items) {
+          if (!navigator.onLine) break;
+          const p = item.payload || {};
+          try {
+            if (item.type === 'toggle_equipment') {
+              const updateData = { status: p.newStatus };
+              if (p.newStatus === 'In Use') {
+                updateData.held_by = p.performedBy;
+                updateData.in_use_since = p.timestamp || new Date().toISOString();
+              } else {
+                updateData.held_by = null;
+                updateData.in_use_since = null;
+              }
+              const { data, error: ue } = await db.from('equipment')
+                .update(updateData)
+                .eq('id', p.eqId)
+                .eq('status', p.expectedStatus)
+                .select();
+              if (ue) {
+                if (isNetworkUnavailable(ue)) break;
+                conflictCount++;
+                await window.MediTrackOffline.removeQueueItem(item.id, hid);
+                continue;
+              }
+              if (!data || data.length === 0) {
+                conflictCount++;
+                showToast('Sync conflict on ' + (p.eqName || 'equipment') + ': state changed on server.', 'error');
+                await window.MediTrackOffline.removeQueueItem(item.id, hid);
+                continue;
+              }
+              const auditEntry = {
+                equipment_id: p.eqId,
+                action: p.action,
+                performed_by: p.performedBy || 'Unknown',
+                hospital_id: hid
+              };
+              if (p.room != null) auditEntry.room = p.room;
+              await db.from('audit_log').insert([auditEntry]);
+              await window.MediTrackOffline.removeQueueItem(item.id, hid);
+              syncedCount++;
+            } else if (item.type === 'update_condition') {
+              const { error } = await db.from('equipment').update({ condition: p.newCond }).eq('id', p.eqId);
+              if (error) {
+                if (isNetworkUnavailable(error)) break;
+                conflictCount++;
+                await window.MediTrackOffline.removeQueueItem(item.id, hid);
+                continue;
+              }
+              await db.from('audit_log').insert([{
+                equipment_id: p.eqId,
+                action: 'Condition Changed',
+                performed_by: p.performedBy,
+                hospital_id: hid
+              }]);
+              await window.MediTrackOffline.removeQueueItem(item.id, hid);
+              syncedCount++;
+            } else if (item.type === 'submit_request') {
+              const { error } = await db.from('requests').insert([{
+                equipment_id: p.equipmentId,
+                requested_by: p.requestedBy,
+                priority: p.priority,
+                status: 'Pending',
+                hospital_id: hid
+              }]);
+              if (error) {
+                if (isNetworkUnavailable(error)) break;
+                conflictCount++;
+                await window.MediTrackOffline.removeQueueItem(item.id, hid);
+                continue;
+              }
+              await db.from('audit_log').insert([{
+                equipment_id: p.equipmentId,
+                action: 'Request Submitted',
+                performed_by: p.requestedBy,
+                hospital_id: hid
+              }]);
+              await window.MediTrackOffline.removeQueueItem(item.id, hid);
+              syncedCount++;
+            } else if (item.type === 'update_request') {
+              if (typeof p.requestId === 'number' && p.requestId > 0) {
+                const { error } = await db.from('requests').update({ status: p.status }).eq('id', p.requestId);
+                if (error) {
+                  if (isNetworkUnavailable(error)) break;
+                  conflictCount++;
+                  await window.MediTrackOffline.removeQueueItem(item.id, hid);
+                  continue;
+                }
+                if (p.equipmentId) {
+                  await db.from('audit_log').insert([{
+                    equipment_id: p.equipmentId,
+                    action: p.status === 'Approved' ? 'Request Approved' : 'Request Rejected',
+                    performed_by: p.performedBy,
+                    hospital_id: hid
+                  }]);
+                }
+              }
+              await window.MediTrackOffline.removeQueueItem(item.id, hid);
+              syncedCount++;
+            } else {
+              await window.MediTrackOffline.removeQueueItem(item.id, hid);
+            }
+          } catch (innerErr) {
+            if (isNetworkUnavailable(innerErr)) break;
+            conflictCount++;
+            await window.MediTrackOffline.removeQueueItem(item.id, hid);
+          }
+        }
+      } finally {
+        isFlushingQueue = false;
+        await refreshOfflineQueueCount();
+        if (syncedCount > 0) {
+          showToast('Synced ' + syncedCount + ' offline change' + (syncedCount > 1 ? 's' : '') + '!', 'success');
+          await loadEquipment();
+          await loadLatestCheckoutRooms();
+          await loadRequests();
+        } else if (conflictCount > 0) {
+          await loadEquipment();
+          await loadRequests();
+        }
+      }
+    }
+
+    document.addEventListener('meditrack:queue-changed', () => { refreshOfflineQueueCount(); });
+    window.addEventListener('online', () => {
+      updateLiveBadge('connected');
+      flushOfflineQueue();
+    });
     window.addEventListener('offline', () => updateLiveBadge('disconnected'));
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'FLUSH_OFFLINE_QUEUE') {
+          flushOfflineQueue();
+        }
+      });
+    }
 
     document.addEventListener('click', (e) => {
       const menu = document.getElementById('avatar-menu');
@@ -751,7 +936,83 @@ initTheme();
     // ==========================================
     // LOGIN
     // ==========================================
+    function toggleOnboardForm(forceLogin) {
+      const loginForm = document.getElementById('login-form');
+      const onboardForm = document.getElementById('onboard-form');
+      const toggleBtn = document.getElementById('toggle-onboard-btn');
+      const errEl = document.getElementById('login-error');
+      if (!loginForm || !onboardForm || !toggleBtn) return;
+      if (errEl) errEl.classList.remove('show');
+      const showOnboard = forceLogin ? false : (onboardForm.style.display === 'none');
+      loginForm.style.display = showOnboard ? 'none' : '';
+      onboardForm.style.display = showOnboard ? '' : 'none';
+      toggleBtn.textContent = showOnboard ? 'Already have a workspace? Sign in' : 'New hospital? Register workspace';
+    }
+    window.toggleOnboardForm = toggleOnboardForm;
+
+    async function doOnboardHospital() {
+      const name = (document.getElementById('onboard-hospital-name')?.value || '').trim();
+      const slug = (document.getElementById('onboard-hospital-slug')?.value || '').trim();
+      const username = (document.getElementById('onboard-admin-username')?.value || '').trim();
+      const password = document.getElementById('onboard-admin-password')?.value || '';
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('onboard-btn');
+      errEl.classList.remove('show');
+
+      if (!name || !slug || !username || !password) {
+        errEl.textContent = 'Please complete all hospital registration fields.';
+        errEl.classList.add('show');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating workspace...';
+      try {
+        setTenantClient(null);
+        const { data: onboarded, error: obErr } = await db.rpc('onboard_hospital', {
+          hospital_name_param: name,
+          hospital_slug_param: slug,
+          admin_username_param: username,
+          admin_password_param: password,
+          plan_tier_param: 'starter'
+        });
+        if (obErr) throw new Error(obErr.message || 'Hospital registration failed.');
+
+        const { data: loginData, error: loginErr } = await db.rpc('login', {
+          username_param: username,
+          password_param: password,
+          hospital_slug_param: onboarded.hospital_slug
+        });
+        if (loginErr) throw new Error(loginErr.message || 'Workspace created, please sign in.');
+
+        setTenantClient(loginData.hospital_id);
+        setSession({
+          id: loginData.id,
+          username: loginData.username,
+          role: loginData.role,
+          department_id: loginData.department_id,
+          hospital_id: loginData.hospital_id,
+          hospital_name: loginData.hospital_name,
+          hospital_slug: loginData.hospital_slug,
+          hospital_plan: loginData.hospital_plan,
+          hospital_max_assets: loginData.hospital_max_assets
+        });
+        toggleOnboardForm(true);
+        showToast('Workspace "' + loginData.hospital_name + '" created!', 'success');
+        showAppScreen();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Create Hospital Workspace';
+      }
+    }
+    window.doOnboardHospital = doOnboardHospital;
+
     async function doLogin() {
+      const slugInput = document.getElementById('login-hospital-slug');
+      const hospitalSlug = slugInput ? slugInput.value.trim() : '';
       const username = document.getElementById('login-username').value.trim();
       const password = document.getElementById('login-password').value;
       const errEl = document.getElementById('login-error');
@@ -769,17 +1030,25 @@ initTheme();
       btn.textContent = 'Signing in...';
 
       try {
-        const { data, error } = await db.rpc('login', { username_param: username, password_param: password });
+        const rpcParams = { username_param: username, password_param: password };
+        if (hospitalSlug) rpcParams.hospital_slug_param = hospitalSlug;
+        const { data, error } = await db.rpc('login', rpcParams);
 
         if (error) {
            throw new Error(error.message || 'Invalid username or password.');
         }
 
+        setTenantClient(data.hospital_id);
         setSession({
           id: data.id,
           username: data.username,
           role: data.role,
-          department_id: data.department_id
+          department_id: data.department_id,
+          hospital_id: data.hospital_id,
+          hospital_name: data.hospital_name,
+          hospital_slug: data.hospital_slug,
+          hospital_plan: data.hospital_plan,
+          hospital_max_assets: data.hospital_max_assets
         });
 
         showAppScreen();
@@ -839,15 +1108,18 @@ initTheme();
     function doLogout() {
       clearSession();
       stopScanner();
-      db.removeAllChannels();
+      setTenantClient(null);
       stopDurationTimers();
       if (typeof stopWeeklyPolling === 'function') stopWeeklyPolling();
       if (window.weeklyCdTicker) { clearInterval(window.weeklyCdTicker); window.weeklyCdTicker = null; }
       const menu = document.getElementById('avatar-menu');
       if (menu) menu.classList.remove('show');
+      const slugEl = document.getElementById('login-hospital-slug');
+      if (slugEl) slugEl.value = '';
       document.getElementById('login-username').value = '';
       document.getElementById('login-password').value = '';
       document.getElementById('login-error').classList.remove('show');
+      toggleOnboardForm(true);
       document.getElementById('app-screen').style.display = 'none';
       const homeEl = document.getElementById('home-screen');
       if (homeEl) homeEl.style.display = 'none';
@@ -906,8 +1178,20 @@ initTheme();
 
       const menuName = document.getElementById('avatar-menu-name');
       const menuRole = document.getElementById('avatar-menu-role');
+      const menuHosp = document.getElementById('avatar-menu-hospital');
+      const hdrHosp = document.getElementById('header-hospital-badge');
       if (menuName) menuName.textContent = currentUser.username;
       if (menuRole) menuRole.textContent = currentUser.role;
+      if (menuHosp) {
+        const hName = currentUser.hospital_name || 'Hospital #' + (currentUser.hospital_id || 1);
+        const hPlan = currentUser.hospital_plan ? ' · ' + formatEnum(currentUser.hospital_plan) : '';
+        menuHosp.textContent = hName + hPlan;
+      }
+      if (hdrHosp) {
+        hdrHosp.textContent = currentUser.hospital_name || '';
+        hdrHosp.title = (currentUser.hospital_name || '') + (currentUser.hospital_slug ? ' (' + currentUser.hospital_slug + ')' : '');
+        hdrHosp.style.display = currentUser.hospital_name ? 'inline-block' : 'none';
+      }
 
       const curEffective = document.documentElement.getAttribute('data-theme') || 'light';
       const menuThemeText = document.getElementById('menu-theme-text');
@@ -1068,12 +1352,30 @@ initTheme();
       await loadRequests();
       await loadInsights();       // v4: AI insights
       await loadWeeklyInsights(); // v4: AI weekly insights
-      subscribeRealtime();
+      await refreshOfflineQueueCount();
+      if (navigator.onLine) {
+        await flushOfflineQueue();
+        subscribeRealtime();
+      } else {
+        updateLiveBadge('disconnected');
+      }
     }
 
     async function loadDepartments() {
-      const { data, error } = await db.from('departments').select('*').order('id');
-      if (error) { console.error(error); return; }
+      let data = null;
+      if (navigator.onLine) {
+        const res = await db.from('departments').select('*').order('id');
+        if (!res.error && res.data) {
+          data = res.data;
+          if (window.MediTrackOffline && currentUser) {
+            window.MediTrackOffline.saveSnapshot(currentUser.hospital_id, 'departments', data);
+          }
+        }
+      }
+      if (!data && window.MediTrackOffline && currentUser) {
+        data = await window.MediTrackOffline.getSnapshot(currentUser.hospital_id, 'departments');
+      }
+      if (!data) return;
       departments = data;
 
       // Dashboard dept chips
@@ -1138,21 +1440,31 @@ initTheme();
     }
 
     async function loadEquipment() {
-      // v3: try to fetch with product_types join; fall back gracefully if table doesn't exist yet
-      let { data, error } = await db.from('equipment')
-        .select('*, departments(name), product_types(name, image_url)')
-        .order('id');
-
-      if (error) {
-        console.warn('product_types join failed, falling back:', error.message);
-        showToast('Product tiles unavailable: run migration_v3.sql', 'info');
-        // Retry without the product_types join
-        const fallback = await db.from('equipment')
-          .select('*, departments(name)')
+      let data = null;
+      if (navigator.onLine) {
+        // v3: try to fetch with product_types join; fall back gracefully if table doesn't exist yet
+        let res = await db.from('equipment')
+          .select('*, departments(name), product_types(name, image_url)')
           .order('id');
-        if (fallback.error) { console.error(fallback.error); return; }
-        data = fallback.data;
+
+        if (res.error && !isNetworkUnavailable(res.error)) {
+          console.warn('product_types join failed, falling back:', res.error.message);
+          const fallback = await db.from('equipment')
+            .select('*, departments(name)')
+            .order('id');
+          if (!fallback.error && fallback.data) res = fallback;
+        }
+        if (!res.error && res.data) {
+          data = res.data;
+          if (window.MediTrackOffline && currentUser) {
+            window.MediTrackOffline.saveSnapshot(currentUser.hospital_id, 'equipment', data);
+          }
+        }
       }
+      if (!data && window.MediTrackOffline && currentUser) {
+        data = await window.MediTrackOffline.getSnapshot(currentUser.hospital_id, 'equipment');
+      }
+      if (!data) return;
 
       allEquipment = data;
       renderEquipment();
@@ -1162,14 +1474,24 @@ initTheme();
 
     // v4 — Room tracking: fetch latest room per equipment from DB-side view.
     async function loadLatestCheckoutRooms() {
-      const { data, error } = await db.from('latest_checkout_rooms')
-        .select('equipment_id, room');
-      if (error) { console.warn('loadLatestCheckoutRooms failed:', error.message); return; }
-
-      const map = {};
-      (data || []).forEach(row => {
-        if (row.room) map[row.equipment_id] = row.room;
-      });
+      let map = null;
+      if (navigator.onLine) {
+        const { data, error } = await db.from('latest_checkout_rooms')
+          .select('equipment_id, room');
+        if (!error && data) {
+          map = {};
+          data.forEach(row => {
+            if (row.room) map[row.equipment_id] = row.room;
+          });
+          if (window.MediTrackOffline && currentUser) {
+            window.MediTrackOffline.saveSnapshot(currentUser.hospital_id, 'latest_checkout_rooms', map);
+          }
+        }
+      }
+      if (!map && window.MediTrackOffline && currentUser) {
+        map = await window.MediTrackOffline.getSnapshot(currentUser.hospital_id, 'latest_checkout_rooms');
+      }
+      if (!map) return;
       latestCheckoutRoom = map;
 
       // Re-render so room appears in pills right away
@@ -1177,10 +1499,22 @@ initTheme();
     }
 
     async function loadRequests() {
-      const { data, error } = await db.from('requests')
-        .select('*, equipment(name)').eq('status', 'Pending')
-        .order('created_at', { ascending: false }).limit(30);
-      if (error) { console.error(error); return; }
+      let data = null;
+      if (navigator.onLine) {
+        const res = await db.from('requests')
+          .select('*, equipment(name)').eq('status', 'Pending')
+          .order('created_at', { ascending: false }).limit(30);
+        if (!res.error && res.data) {
+          data = res.data;
+          if (window.MediTrackOffline && currentUser) {
+            window.MediTrackOffline.saveSnapshot(currentUser.hospital_id, 'requests', data);
+          }
+        }
+      }
+      if (!data && window.MediTrackOffline && currentUser) {
+        data = await window.MediTrackOffline.getSnapshot(currentUser.hospital_id, 'requests');
+      }
+      if (!data) return;
       renderRequests(data);
     }
 
@@ -1636,7 +1970,10 @@ initTheme();
       const btn = document.getElementById('btn-run-weekly');
       if (btn) btn.disabled = true;
       try {
-        const { error } = await db.from('ai_weekly_reports').insert([{ requested_by: currentUser.username }]);
+        const { error } = await db.from('ai_weekly_reports').insert([{
+          requested_by: currentUser.username,
+          hospital_id: currentUser.hospital_id
+        }]);
         if (error) throw error;
         showToast('Weekly analysis requested.', 'success');
       } catch (err) {
@@ -2130,8 +2467,10 @@ initTheme();
         }
       };
 
+      const hFilter = currentUser && currentUser.hospital_id ? 'hospital_id=eq.' + currentUser.hospital_id : undefined;
+
       db.channel('equipment-rt')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'equipment' }, async (payload) => {
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'equipment', ...(hFilter ? { filter: hFilter } : {}) }, async (payload) => {
           if (payload.eventType === 'UPDATE') {
             const idx = allEquipment.findIndex(e => e.id === payload.new.id);
             if (idx !== -1) {
@@ -2151,20 +2490,20 @@ initTheme();
         }).subscribe(handleStatus);
 
       db.channel('requests-rt')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, async () => {
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'requests', ...(hFilter ? { filter: hFilter } : {}) }, async () => {
           await loadRequests();
         }).subscribe();
 
       // AI Insights realtime subscription — debounced reload on new row
       if (currentUser.role !== 'Staff') {
         db.channel('ai-insights-rt')
-          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ai_insights' }, () => {
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ai_insights', ...(hFilter ? { filter: hFilter } : {}) }, () => {
             clearTimeout(aiInsightsDebounceTimer);
             aiInsightsDebounceTimer = setTimeout(() => { loadInsights(); }, 1500);
           }).subscribe();
           
         db.channel('ai-weekly-rt')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'ai_weekly_reports' }, () => {
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'ai_weekly_reports', ...(hFilter ? { filter: hFilter } : {}) }, () => {
             clearTimeout(weeklyDebounceTimer);
             weeklyDebounceTimer = setTimeout(() => { loadWeeklyInsights(); }, 500);
           }).subscribe();
@@ -2172,7 +2511,7 @@ initTheme();
 
       if (currentUser.role !== 'Staff') {
         db.channel('auditlog-rt')
-          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'audit_log' }, async (payload) => {
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'audit_log', ...(hFilter ? { filter: hFilter } : {}) }, async (payload) => {
           const entry = payload.new;
           const eqId = entry.equipment_id;
 
@@ -2285,13 +2624,20 @@ initTheme();
 
     async function loadProductTypes() {
       try {
-        const { data, error } = await db.from('product_types').select('*').order('id');
-        if (error) {
-          console.warn('product_types table not available:', error.message);
-          productTypes = [];
-        } else {
-          productTypes = data || [];
+        let data = null;
+        if (navigator.onLine) {
+          const res = await db.from('product_types').select('*').order('id');
+          if (!res.error && res.data) {
+            data = res.data;
+            if (window.MediTrackOffline && currentUser) {
+              window.MediTrackOffline.saveSnapshot(currentUser.hospital_id, 'product_types', data);
+            }
+          }
         }
+        if (!data && window.MediTrackOffline && currentUser) {
+          data = await window.MediTrackOffline.getSnapshot(currentUser.hospital_id, 'product_types');
+        }
+        productTypes = data || [];
       } catch (e) {
         console.warn('loadProductTypes failed:', e);
         productTypes = [];
@@ -2949,52 +3295,89 @@ initTheme();
     async function doToggle(eq, performedBy, room) {
       const newStatus = eq.status === 'Available' ? 'In Use' : 'Available';
       const action = newStatus === 'In Use' ? 'Checked Out' : 'Released';
+      const nowIso = new Date().toISOString();
 
       // Build update payload
       const updateData = { status: newStatus };
       if (newStatus === 'In Use') {
         updateData.held_by = performedBy;
-        updateData.in_use_since = new Date().toISOString();
+        updateData.in_use_since = nowIso;
       } else {
         updateData.held_by = null;
         updateData.in_use_since = null;
       }
 
-      // Atomic update — optimistic lock on current status prevents double-checkout
-      const { data, error: ue } = await db.from('equipment')
-        .update(updateData)
-        .eq('id', eq.id)
-        .eq('status', eq.status)
-        .select();
+      const applyOptimisticAndCache = async () => {
+        if (newStatus === 'In Use' && room != null) {
+          latestCheckoutRoom[eq.id] = room;
+        } else if (newStatus === 'Available') {
+          delete latestCheckoutRoom[eq.id];
+        }
+        const targetEq = allEquipment.find(e => e.id === eq.id) || eq;
+        Object.assign(targetEq, updateData);
+        renderEquipment();
+        updateStats();
+        renderProductTiles();
+        await saveAllSnapshots();
+      };
 
-      if (ue) { showToast('Failed: ' + ue.message, 'error'); return false; }
+      const queueOfflineToggle = async () => {
+        if (!window.MediTrackOffline || !currentUser) return false;
+        await window.MediTrackOffline.enqueue(currentUser.hospital_id, 'toggle_equipment', {
+          eqId: eq.id,
+          eqName: eq.name,
+          expectedStatus: eq.status,
+          newStatus,
+          action,
+          performedBy: performedBy || 'Unknown',
+          room: room != null ? room : null,
+          timestamp: nowIso
+        });
+        await applyOptimisticAndCache();
+        showToast(eq.name + ' saved offline — queued for sync', 'info');
+        return true;
+      };
+
+      if (!navigator.onLine) {
+        return await queueOfflineToggle();
+      }
+
+      // Atomic update — optimistic lock on current status prevents double-checkout
+      let data, ue;
+      try {
+        const res = await db.from('equipment')
+          .update(updateData)
+          .eq('id', eq.id)
+          .eq('status', eq.status)
+          .select();
+        data = res.data;
+        ue = res.error;
+      } catch (netErr) {
+        if (isNetworkUnavailable(netErr)) return await queueOfflineToggle();
+        showToast('Failed: ' + netErr.message, 'error');
+        return false;
+      }
+
+      if (ue) {
+        if (isNetworkUnavailable(ue)) return await queueOfflineToggle();
+        showToast('Failed: ' + ue.message, 'error');
+        return false;
+      }
       if (!data || data.length === 0) { showToast('Conflict: Equipment state changed.', 'error'); return false; }
 
       // Build audit entry — include room only for checkouts (null for releases)
       const auditEntry = {
         equipment_id: eq.id,
         action: action,
-        performed_by: performedBy || 'Unknown'
+        performed_by: performedBy || 'Unknown',
+        hospital_id: currentUser.hospital_id
       };
       if (room != null) auditEntry.room = room;
 
       const { error: ae } = await db.from('audit_log').insert([auditEntry]);
       if (ae) { console.error('Audit log failed', ae); }
 
-      // Update the in-memory room cache immediately so the UI refreshes instantly
-      if (newStatus === 'In Use' && room != null) {
-        latestCheckoutRoom[eq.id] = room;
-      } else if (newStatus === 'Available') {
-        delete latestCheckoutRoom[eq.id];
-      }
-
-      // Optimistically update local equipment object and re-render immediately
-      const targetEq = allEquipment.find(e => e.id === eq.id) || eq;
-      Object.assign(targetEq, updateData);
-      renderEquipment();
-      updateStats();
-      renderProductTiles();
-
+      await applyOptimisticAndCache();
       return true;
     }
 
@@ -3049,18 +3432,43 @@ initTheme();
       const sel = document.getElementById('cond-sel-' + eqId);
       if (!sel) return;
       const newCond = sel.value;
+
+      const queueConditionOffline = async () => {
+        if (!window.MediTrackOffline || !currentUser) return;
+        await window.MediTrackOffline.enqueue(currentUser.hospital_id, 'update_condition', {
+          eqId,
+          newCond,
+          performedBy: currentUser.username
+        });
+        const idx = allEquipment.findIndex(e => e.id === eqId);
+        if (idx !== -1) allEquipment[idx].condition = newCond;
+        await saveAllSnapshots();
+        showToast('Condition saved offline — queued for sync', 'info');
+      };
+
+      if (!navigator.onLine) {
+        await queueConditionOffline();
+        return;
+      }
+
       const { error } = await db.from('equipment').update({ condition: newCond }).eq('id', eqId);
-      if (error) { showToast('Failed: ' + error.message, 'error'); return; }
+      if (error) {
+        if (isNetworkUnavailable(error)) { await queueConditionOffline(); return; }
+        showToast('Failed: ' + error.message, 'error');
+        return;
+      }
 
       await db.from('audit_log').insert([{
         equipment_id: eqId,
         action: 'Condition Changed',
-        performed_by: currentUser.username
+        performed_by: currentUser.username,
+        hospital_id: currentUser.hospital_id
       }]);
 
       // Update local cache
       const idx = allEquipment.findIndex(e => e.id === eqId);
       if (idx !== -1) allEquipment[idx].condition = newCond;
+      await saveAllSnapshots();
 
       showToast('Condition updated to "' + newCond + '"', 'success');
     }
@@ -3375,14 +3783,45 @@ initTheme();
       const btn = document.getElementById('submit-req-btn');
       btn.disabled = true; btn.textContent = 'Submitting...';
 
+      const queueRequestOffline = async () => {
+        await window.MediTrackOffline.enqueue(currentUser.hospital_id, 'submit_request', {
+          equipmentId: currentRequestEquipmentId,
+          requestedBy: currentUser.username,
+          priority: selectedPriority
+        });
+        const eq = allEquipment.find(e => e.id === currentRequestEquipmentId);
+        const optimisticReq = {
+          id: -Date.now(),
+          equipment_id: currentRequestEquipmentId,
+          requested_by: currentUser.username,
+          priority: selectedPriority,
+          status: 'Pending',
+          created_at: new Date().toISOString(),
+          equipment: eq ? { name: eq.name } : null
+        };
+        const updated = [optimisticReq, ...(allRequests || [])];
+        renderRequests(updated);
+        await saveAllSnapshots();
+        btn.disabled = false; btn.textContent = 'Submit Request';
+        showToast('Request saved offline — queued for sync', 'info');
+        closeRequestModal();
+      };
+
+      if (!navigator.onLine) {
+        await queueRequestOffline();
+        return;
+      }
+
       const { error } = await db.from('requests').insert([{
         equipment_id: currentRequestEquipmentId,
         requested_by: currentUser.username,
         priority: selectedPriority,
-        status: 'Pending'
+        status: 'Pending',
+        hospital_id: currentUser.hospital_id
       }]);
 
       if (error) {
+        if (isNetworkUnavailable(error)) { await queueRequestOffline(); return; }
         btn.disabled = false; btn.textContent = 'Submit Request';
         showToast('Failed: ' + error.message, 'error'); return;
       }
@@ -3391,7 +3830,8 @@ initTheme();
       await db.from('audit_log').insert([{
         equipment_id: currentRequestEquipmentId,
         action: 'Request Submitted',
-        performed_by: currentUser.username
+        performed_by: currentUser.username,
+        hospital_id: currentUser.hospital_id
       }]);
 
       btn.disabled = false; btn.textContent = 'Submit Request';
@@ -3486,8 +3926,30 @@ initTheme();
         showToast('You cannot approve your own request.', 'error');
         return;
       }
+
+      const queueReqDecisionOffline = async () => {
+        await window.MediTrackOffline.enqueue(currentUser.hospital_id, 'update_request', {
+          requestId: id,
+          status,
+          equipmentId,
+          performedBy: currentUser.username
+        });
+        renderRequests((allRequests || []).filter(r => r.id !== id));
+        await saveAllSnapshots();
+        showToast('Decision saved offline — queued for sync', 'info');
+      };
+
+      if (!navigator.onLine) {
+        await queueReqDecisionOffline();
+        return;
+      }
+
       const { error } = await db.from('requests').update({ status }).eq('id', id);
-      if (error) { showToast('Failed: ' + error.message, 'error'); return; }
+      if (error) {
+        if (isNetworkUnavailable(error)) { await queueReqDecisionOffline(); return; }
+        showToast('Failed: ' + error.message, 'error');
+        return;
+      }
 
       // Log to audit_log
       const action = status === 'Approved' ? 'Request Approved' : 'Request Rejected';
@@ -3495,7 +3957,8 @@ initTheme();
         await db.from('audit_log').insert([{
           equipment_id: equipmentId,
           action: action,
-          performed_by: currentUser.username
+          performed_by: currentUser.username,
+          hospital_id: currentUser.hospital_id
         }]);
       }
 
@@ -4243,7 +4706,8 @@ initTheme();
         password_hash: hash,
         role: role || 'Staff',
         department_id: deptId ? parseInt(deptId, 10) : null,
-        is_active: true
+        is_active: true,
+        hospital_id: currentUser.hospital_id
       }]);
 
       if (error) {
@@ -4442,7 +4906,7 @@ initTheme();
               return;
             }
             const { data: ptData, error: ptErr } = await db.from('product_types')
-              .insert([{ name: newPtName, image_url: newPtImg || null }])
+              .insert([{ name: newPtName, image_url: newPtImg || null, hospital_id: currentUser.hospital_id }])
               .select()
               .single();
             if (ptErr) {
@@ -4465,7 +4929,8 @@ initTheme();
           qr_code_id: qrId,
           status: status,
           condition: 'Usable',
-          product_type_id: productTypeId  // v3
+          product_type_id: productTypeId,  // v3
+          hospital_id: currentUser.hospital_id
         }]).select();
 
         if (error) {
@@ -4481,7 +4946,8 @@ initTheme();
         await db.from('audit_log').insert([{
           equipment_id: insertedId,
           action: 'Added new equipment "' + name + '" (' + qrId + ')',
-          performed_by: currentUser.username
+          performed_by: currentUser.username,
+          hospital_id: currentUser.hospital_id
         }]);
 
         showToast('Product "' + name + '" added successfully!', 'success');
@@ -4958,16 +5424,39 @@ initTheme();
     // ==========================================
     (async function boot() {
       const session = getSession();
-      if (session && session.id && session.username && session.role) {
-        // Verify session against database
-        const { data, error } = await db.from('users').select('id').eq('id', session.id).eq('is_active', true).single();
-        if (data && !error) {
+      if (session && session.id && session.username && session.role && session.hospital_id) {
+        setTenantClient(session.hospital_id);
+        if (!navigator.onLine) {
           currentUser = session;
           showAppScreen();
           return;
-        } else {
+        }
+        // Verify session against database within tenant scope
+        try {
+          const { data, error } = await db.from('users').select('id').eq('id', session.id).eq('is_active', true).single();
+          if (data && !error) {
+            currentUser = session;
+            showAppScreen();
+            return;
+          } else if (error && isNetworkUnavailable(error)) {
+            currentUser = session;
+            showAppScreen();
+            return;
+          } else {
+            setTenantClient(null);
+            clearSession();
+          }
+        } catch (netErr) {
+          if (isNetworkUnavailable(netErr)) {
+            currentUser = session;
+            showAppScreen();
+            return;
+          }
+          setTenantClient(null);
           clearSession();
         }
+      } else if (session) {
+        clearSession();
       }
       if (window.location.hash === '#login') {
         if (typeof window.showLoginScreen === 'function') window.showLoginScreen();
@@ -5017,7 +5506,9 @@ initTheme();
         openStickerModal: typeof openStickerModal === 'function' ? openStickerModal : null,
         startScanner: typeof startScanner === 'function' ? startScanner : null,
         stopScanner: typeof stopScanner === 'function' ? stopScanner : null,
-        onScanSuccess: typeof onScanSuccess === 'function' ? onScanSuccess : null
+        onScanSuccess: typeof onScanSuccess === 'function' ? onScanSuccess : null,
+        flushOfflineQueue: typeof flushOfflineQueue === 'function' ? flushOfflineQueue : null,
+        refreshOfflineQueueCount: typeof refreshOfflineQueueCount === 'function' ? refreshOfflineQueueCount : null
       },
       DEPT_ROOMS: typeof DEPT_ROOMS !== 'undefined' ? DEPT_ROOMS : {}
     };

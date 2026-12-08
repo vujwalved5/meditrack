@@ -224,12 +224,14 @@ async function runJob(reportId: number, body: any) {
   }
 
   const row = claimed[0];
+  const hospitalId: number = row.hospital_id ?? 1;
 
-  // Verify the requesting user is still an active Manager (server-side guard)
+  // Verify the requesting user is still an active Manager in this hospital (server-side guard)
   const { data: user, error: uErr } = await db
     .from('users')
     .select('role, is_active')
     .eq('username', row.requested_by)
+    .eq('hospital_id', hospitalId)
     .single();
 
   if (uErr || !user || !user.is_active || user.role !== 'Manager') {
@@ -246,8 +248,8 @@ async function runJob(reportId: number, body: any) {
     const tz = Deno.env.get('APP_TIMEZONE') ?? 'Asia/Kolkata';
     const now = body.date ? new Date(body.date + 'T00:00:00Z') : new Date();
 
-    // Load data via paginated loaders in daily-insights/data.ts
-    const appData = await loadAppData(db, now);
+    // Load data via paginated loaders in daily-insights/data.ts scoped to hospitalId
+    const appData = await loadAppData(db, now, hospitalId);
     const metrics = computeWeeklyMetrics(appData, now, tz);
 
     // Write week bounds to row
@@ -286,6 +288,7 @@ async function runJob(reportId: number, body: any) {
     if (!body.force) {
       const { data: cached } = await db.from('ai_weekly_reports')
         .select('id, result, model')
+        .eq('hospital_id', hospitalId)
         .eq('status', 'done')
         .eq('input_hash', inputHash)
         .neq('model', 'fallback')
@@ -554,14 +557,15 @@ async function runJob(reportId: number, body: any) {
       current_step: null,
     }).eq('id', reportId);
 
-    // ── Retention: keep only the 20 most recent rows ──
+    // ── Retention: keep only the 20 most recent rows per hospital ──
     const { data: keep } = await db
       .from('ai_weekly_reports')
       .select('id')
+      .eq('hospital_id', hospitalId)
       .order('id', { ascending: false })
       .limit(21);
     if (keep && keep.length === 21) {
-      await db.from('ai_weekly_reports').delete().lt('id', keep[20].id);
+      await db.from('ai_weekly_reports').delete().eq('hospital_id', hospitalId).lt('id', keep[20].id);
     }
 
     console.log(`[weekly] Job ${reportId} completed as ${finalStatus}. Model: ${finalModel}`);
@@ -582,7 +586,8 @@ async function runJob(reportId: number, body: any) {
         type: 'weekly_insights',
         outcome: 'failure',
         error_category: 'internal_error',
-        error_message: errStr
+        error_message: errStr,
+        hospital_id: hospitalId,
       });
     } catch (err: any) {
       console.error('[weekly] Failed to insert run log', err);

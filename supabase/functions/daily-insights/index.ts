@@ -54,6 +54,7 @@ Deno.serve(async (req: Request) => {
     dry_run?: boolean;
     show_prompts?: boolean;
     force?: boolean;
+    hospital_id?: number;
   } = {};
   try {
     const text = await req.text();
@@ -75,123 +76,140 @@ Deno.serve(async (req: Request) => {
   const { end: todayEnd } = localDayBounds(todayStr, tz);
   const effectiveNow = body.date ? new Date(todayEnd.getTime() - 1000) : now;
 
-  console.log(`[daily-insights] types=${requestedTypes.join(',')} date=${todayStr} dry_run=${dryRun} force=${forceRun}`);
+  console.log(`[daily-insights] types=${requestedTypes.join(',')} date=${todayStr} dry_run=${dryRun} force=${forceRun} hospital_id=${body.hospital_id ?? 'all'}`);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const db = createClient(supabaseUrl, serviceKey);
 
-  // ── Load data (parallel, DB work) ──
-  let appData: Awaited<ReturnType<typeof loadAppData>>;
-  try {
-    appData = await loadAppData(db, effectiveNow);
-    console.log(`[daily-insights] loaded: ${appData.equipment.length} equipment, ${appData.audit.length} audit rows, ${appData.requests.length} requests`);
-  } catch (err) {
-    console.error('[daily-insights] data load failed:', (err as Error).message);
-    return new Response(JSON.stringify({ error: 'Data load failed', detail: (err as Error).message }), {
+  // ── Resolve active hospitals to process ──
+  let hospitalQuery = db.from('hospitals').select('id, name').eq('is_active', true).order('id');
+  if (typeof body.hospital_id === 'number') {
+    hospitalQuery = hospitalQuery.eq('id', body.hospital_id);
+  }
+  const { data: hospitals, error: hospErr } = await hospitalQuery;
+  if (hospErr) {
+    return new Response(JSON.stringify({ error: 'Hospital lookup failed', detail: hospErr.message }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });
   }
 
-  // ── Compute all facts in parallel ──
-  const [briefMetrics, forgottenItems, rebalancingResult] = await Promise.all([
-    requestedTypes.includes('morning_brief')
-      ? Promise.resolve(computeBriefMetrics(appData, effectiveNow, tz))
-      : Promise.resolve(null),
-    requestedTypes.includes('forgotten_equipment')
-      ? Promise.resolve(computeForgottenItems(appData, effectiveNow))
-      : Promise.resolve(null),
-    requestedTypes.includes('rebalancing')
-      ? Promise.resolve(computeRebalancingCandidates(appData, effectiveNow))
-      : Promise.resolve(null),
-  ]);
+  const hospitalList = (hospitals && hospitals.length > 0) ? hospitals : [{ id: 1, name: 'Default' }];
+  const allOutputs: Record<string, unknown> = {};
 
-  // ── Dry run (no LLM, no DB writes) ──
-  if (dryRun) {
-    const output: Record<string, unknown> = {};
-    for (const type of requestedTypes) {
-      if (type === 'morning_brief' && briefMetrics) {
-        const { payloadJson, payload, trimmed } = toLlmPayload('morning_brief', briefMetrics);
-        const entry: Record<string, unknown> = {
-          status: 'dry_run',
-          full_facts_chars: JSON.stringify(briefMetrics).length,
-          payload_chars: payloadJson.length,
-          est_tokens: Math.round(payloadJson.length / 4),
-          trimmed,
-        };
-        if (showPrompts) entry.payload = payload;
-        output[type] = entry;
-      } else if (type === 'forgotten_equipment' && forgottenItems !== null) {
-        const { payloadJson, payload, trimmed, omittedCount } = toLlmPayload('forgotten_equipment', forgottenItems);
-        const entry: Record<string, unknown> = {
-          status: 'dry_run',
-          full_facts_chars: JSON.stringify(forgottenItems).length,
-          payload_chars: payloadJson.length,
-          est_tokens: Math.round(payloadJson.length / 4),
-          trimmed,
-          omitted_count: omittedCount ?? 0,
-        };
-        if (showPrompts) entry.payload = payload;
-        output[type] = entry;
-      } else if (type === 'rebalancing' && rebalancingResult) {
-        const reb = toLlmPayload('rebalancing', {
-          candidates: rebalancingResult.candidates,
-          historyDays: appData.historyDays,
-        });
-        const entry: Record<string, unknown> = {
-          status: 'dry_run',
-          full_facts_chars: JSON.stringify(rebalancingResult).length,
-          payload_chars: reb.payloadJson.length,
-          est_tokens: Math.round(reb.payloadJson.length / 4),
-          trimmed: reb.trimmed,
-          skip_reason: rebalancingResult.skip_reason,
-        };
-        if (showPrompts) entry.payload = reb.payload;
-        output[type] = entry;
-      }
-    }
-    return new Response(JSON.stringify(output, null, 2), {
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  // ── Shared budget context ──
-  const budgetCtx: BudgetCtx = {
-    totalBudgetMs: LLM_TOTAL_BUDGET_MS(),
-    usedMs: 0,
-  };
-
-  // ── Make LLM calls SEQUENTIALLY in spec order ──
-  const output: Record<string, unknown> = {};
-
-  for (let i = 0; i < requestedTypes.length; i++) {
-    const type = requestedTypes[i];
-
-    // Inter-call gap (except before first)
-    if (i > 0) await new Promise<void>(r => setTimeout(r, LLM_GAP_MS()));
-
+  for (const hosp of hospitalList) {
+    const hospitalId = hosp.id as number;
+    let appData: Awaited<ReturnType<typeof loadAppData>>;
     try {
-      if (type === 'morning_brief') {
-        output[type] = await runBrief(
-          briefMetrics!, appData, db, effectiveNow, todayStr, tz, budgetCtx, forceRun,
-        );
-      } else if (type === 'forgotten_equipment') {
-        output[type] = await runForgotten(
-          forgottenItems!, appData, db, effectiveNow, todayStr, budgetCtx, forceRun,
-        );
-      } else {
-        output[type] = await runRebalancing(
-          rebalancingResult!, appData, db, effectiveNow, todayStr, budgetCtx, forceRun,
-        );
-      }
+      appData = await loadAppData(db, effectiveNow, hospitalId);
+      console.log(`[daily-insights][h=${hospitalId}] loaded: ${appData.equipment.length} equipment, ${appData.audit.length} audit rows, ${appData.requests.length} requests`);
     } catch (err) {
-      console.error(`[daily-insights] ${type} failed:`, (err as Error).message);
-      output[type] = { status: 'error', detail: String(err) };
+      console.error(`[daily-insights][h=${hospitalId}] data load failed:`, (err as Error).message);
+      allOutputs[String(hospitalId)] = { error: 'Data load failed', detail: (err as Error).message };
+      continue;
     }
+
+    // ── Compute all facts in parallel ──
+    const [briefMetrics, forgottenItems, rebalancingResult] = await Promise.all([
+      requestedTypes.includes('morning_brief')
+        ? Promise.resolve(computeBriefMetrics(appData, effectiveNow, tz))
+        : Promise.resolve(null),
+      requestedTypes.includes('forgotten_equipment')
+        ? Promise.resolve(computeForgottenItems(appData, effectiveNow))
+        : Promise.resolve(null),
+      requestedTypes.includes('rebalancing')
+        ? Promise.resolve(computeRebalancingCandidates(appData, effectiveNow))
+        : Promise.resolve(null),
+    ]);
+
+    // ── Dry run (no LLM, no DB writes) ──
+    if (dryRun) {
+      const output: Record<string, unknown> = {};
+      for (const type of requestedTypes) {
+        if (type === 'morning_brief' && briefMetrics) {
+          const { payloadJson, payload, trimmed } = toLlmPayload('morning_brief', briefMetrics);
+          const entry: Record<string, unknown> = {
+            status: 'dry_run',
+            full_facts_chars: JSON.stringify(briefMetrics).length,
+            payload_chars: payloadJson.length,
+            est_tokens: Math.round(payloadJson.length / 4),
+            trimmed,
+          };
+          if (showPrompts) entry.payload = payload;
+          output[type] = entry;
+        } else if (type === 'forgotten_equipment' && forgottenItems !== null) {
+          const { payloadJson, payload, trimmed, omittedCount } = toLlmPayload('forgotten_equipment', forgottenItems);
+          const entry: Record<string, unknown> = {
+            status: 'dry_run',
+            full_facts_chars: JSON.stringify(forgottenItems).length,
+            payload_chars: payloadJson.length,
+            est_tokens: Math.round(payloadJson.length / 4),
+            trimmed,
+            omitted_count: omittedCount ?? 0,
+          };
+          if (showPrompts) entry.payload = payload;
+          output[type] = entry;
+        } else if (type === 'rebalancing' && rebalancingResult) {
+          const reb = toLlmPayload('rebalancing', {
+            candidates: rebalancingResult.candidates,
+            historyDays: appData.historyDays,
+          });
+          const entry: Record<string, unknown> = {
+            status: 'dry_run',
+            full_facts_chars: JSON.stringify(rebalancingResult).length,
+            payload_chars: reb.payloadJson.length,
+            est_tokens: Math.round(reb.payloadJson.length / 4),
+            trimmed: reb.trimmed,
+            skip_reason: rebalancingResult.skip_reason,
+          };
+          if (showPrompts) entry.payload = reb.payload;
+          output[type] = entry;
+        }
+      }
+      allOutputs[String(hospitalId)] = output;
+      continue;
+    }
+
+    // ── Shared budget context ──
+    const budgetCtx: BudgetCtx = {
+      totalBudgetMs: LLM_TOTAL_BUDGET_MS(),
+      usedMs: 0,
+    };
+
+    // ── Make LLM calls SEQUENTIALLY in spec order ──
+    const output: Record<string, unknown> = {};
+
+    for (let i = 0; i < requestedTypes.length; i++) {
+      const type = requestedTypes[i];
+
+      // Inter-call gap (except before first)
+      if (i > 0) await new Promise<void>(r => setTimeout(r, LLM_GAP_MS()));
+
+      try {
+        if (type === 'morning_brief') {
+          output[type] = await runBrief(
+            briefMetrics!, appData, db, effectiveNow, todayStr, tz, budgetCtx, forceRun, hospitalId,
+          );
+        } else if (type === 'forgotten_equipment') {
+          output[type] = await runForgotten(
+            forgottenItems!, appData, db, effectiveNow, todayStr, budgetCtx, forceRun, hospitalId,
+          );
+        } else {
+          output[type] = await runRebalancing(
+            rebalancingResult!, appData, db, effectiveNow, todayStr, budgetCtx, forceRun, hospitalId,
+          );
+        }
+      } catch (err) {
+        console.error(`[daily-insights][h=${hospitalId}] ${type} failed:`, (err as Error).message);
+        output[type] = { status: 'error', detail: String(err) };
+      }
+    }
+
+    allOutputs[String(hospitalId)] = output;
   }
 
-  return new Response(JSON.stringify(output, null, 2), {
+  return new Response(JSON.stringify(allOutputs, null, 2), {
     headers: { 'Content-Type': 'application/json' },
   });
 });
@@ -209,15 +227,16 @@ async function runBrief(
   tz: string,
   budgetCtx: BudgetCtx,
   forceRun: boolean,
+  hospitalId: number,
 ) {
   const { payloadJson, payload, trimmed } = toLlmPayload('morning_brief', metrics);
   const inputHash = await sha256Hex(PROMPT_VERSION + payloadJson);
 
   // Cache check
   if (!forceRun) {
-    const existing = await getExistingRow(db, todayStr, 'morning_brief');
+    const existing = await getExistingRow(db, todayStr, 'morning_brief', hospitalId);
     if (existing && existing.data?.meta?.input_hash === inputHash && existing.model !== 'fallback') {
-      console.log(`[daily-insights] morning_brief cached (hash=${inputHash.slice(0, 8)})`);
+      console.log(`[daily-insights][h=${hospitalId}] morning_brief cached (hash=${inputHash.slice(0, 8)})`);
       return { status: 'cached', model: existing.model };
     }
   }
@@ -233,6 +252,7 @@ async function runBrief(
     () => fallbackBriefAI(metrics as any),
     db,
     budgetCtx,
+    { hospitalId },
   );
 
   const title = result.data.headline;
@@ -240,7 +260,7 @@ async function runBrief(
   const meta = buildMeta(payloadJson, trimmed, result.attempts, inputHash, budgetCtx);
   const dataField = { metrics, ai: result.data, meta };
 
-  await upsertInsight(db, todayStr, 'morning_brief', title, summary, dataField, result.model);
+  await upsertInsight(db, todayStr, 'morning_brief', title, summary, dataField, result.model, hospitalId);
   return buildResponse(result);
 }
 
@@ -252,6 +272,7 @@ async function runForgotten(
   todayStr: string,
   budgetCtx: BudgetCtx,
   forceRun: boolean,
+  hospitalId: number,
 ) {
   if (items.length === 0) {
     await upsertInsight(
@@ -260,6 +281,7 @@ async function runForgotten(
       'No equipment appears to be held unusually long.',
       { items: [], meta: { payload_chars: 0, est_tokens: 0, attempts: [], input_hash: '' } },
       'none',
+      hospitalId,
     );
     return { status: 'skipped', model: 'none' };
   }
@@ -268,7 +290,7 @@ async function runForgotten(
   const inputHash = await sha256Hex(PROMPT_VERSION + payloadJson);
 
   if (!forceRun) {
-    const existing = await getExistingRow(db, todayStr, 'forgotten_equipment');
+    const existing = await getExistingRow(db, todayStr, 'forgotten_equipment', hospitalId);
     if (existing && existing.data?.meta?.input_hash === inputHash && existing.model !== 'fallback') {
       console.log(`[daily-insights] forgotten_equipment cached (hash=${inputHash.slice(0, 8)})`);
       return { status: 'cached', model: existing.model };
@@ -301,6 +323,7 @@ async function runForgotten(
     }),
     db,
     budgetCtx,
+    { hospitalId },
   );
 
   // Merge back: fId alerts → equipment_id-based items
@@ -321,7 +344,7 @@ async function runForgotten(
   const meta = buildMeta(payloadJson, trimmed, result.attempts, inputHash, budgetCtx, { omitted_count: omittedCount });
   const dataField = { items: mergedItems, meta };
 
-  await upsertInsight(db, todayStr, 'forgotten_equipment', 'Forgotten Equipment Alert', summary, dataField, result.model);
+  await upsertInsight(db, todayStr, 'forgotten_equipment', 'Forgotten Equipment Alert', summary, dataField, result.model, hospitalId);
   return buildResponse(result);
 }
 
@@ -333,6 +356,7 @@ async function runRebalancing(
   todayStr: string,
   budgetCtx: BudgetCtx,
   forceRun: boolean,
+  hospitalId: number,
 ) {
   if (skip_reason !== null || candidates.length === 0) {
     const skipMsg = skip_reason ?? 'No rebalancing needed this week.';
@@ -340,6 +364,7 @@ async function runRebalancing(
       db, todayStr, 'rebalancing', 'Rebalancing Check', skipMsg,
       { recommendations: [], meta: { payload_chars: 0, est_tokens: 0, attempts: [], input_hash: '' } },
       'none',
+      hospitalId,
     );
     return { status: 'skipped', model: 'none', detail: skipMsg };
   }
@@ -351,7 +376,7 @@ async function runRebalancing(
   const inputHash = await sha256Hex(PROMPT_VERSION + payloadJson);
 
   if (!forceRun) {
-    const existing = await getExistingRow(db, todayStr, 'rebalancing');
+    const existing = await getExistingRow(db, todayStr, 'rebalancing', hospitalId);
     if (existing && existing.data?.meta?.input_hash === inputHash && existing.model !== 'fallback') {
       console.log(`[daily-insights] rebalancing cached (hash=${inputHash.slice(0, 8)})`);
       return { status: 'cached', model: existing.model };
@@ -380,6 +405,7 @@ async function runRebalancing(
     () => fallbackRebalancingAI(llmCandidates as any),
     db,
     budgetCtx,
+    { hospitalId },
   );
 
   const recMap = new Map(result.data.recommendations.map(r => [r.candidate_id, r]));
@@ -394,7 +420,7 @@ async function runRebalancing(
   const meta = buildMeta(payloadJson, trimmed, result.attempts, inputHash, budgetCtx);
   const dataField = { recommendations: mergedRecs, meta };
 
-  await upsertInsight(db, todayStr, 'rebalancing', 'Department Rebalancing Suggestion', summary, dataField, result.model);
+  await upsertInsight(db, todayStr, 'rebalancing', 'Department Rebalancing Suggestion', summary, dataField, result.model, hospitalId);
   return buildResponse(result);
 }
 
@@ -438,12 +464,13 @@ function buildResponse<T>(result: { model: string; usedFallback: boolean; attemp
   };
 }
 
-async function getExistingRow(db: any, insightDate: string, type: string): Promise<any | null> {
+async function getExistingRow(db: any, insightDate: string, type: string, hospitalId: number): Promise<any | null> {
   const { data, error } = await db
     .from('ai_insights')
     .select('id, model, data')
     .eq('insight_date', insightDate)
     .eq('type', type)
+    .eq('hospital_id', hospitalId)
     .order('id', { ascending: false })
     .limit(1);
   if (error || !data?.length) return null;
@@ -462,6 +489,7 @@ async function upsertInsight(
   summary: string,
   data: Record<string, unknown>,
   model: string,
+  hospitalId: number,
 ) {
   // 1. INSERT new row first
   const { data: inserted, error: insErr } = await db.from('ai_insights').insert([{
@@ -471,6 +499,7 @@ async function upsertInsight(
     summary,
     data,
     model,
+    hospital_id: hospitalId,
   }]).select('id');
 
   if (insErr) {
@@ -479,13 +508,14 @@ async function upsertInsight(
 
   const newId: number = inserted?.[0]?.id;
 
-  // 2. Delete older rows (keep only the just-inserted row)
+  // 2. Delete older rows for this hospital (keep only the just-inserted row)
   if (newId) {
     const { error: delErr } = await db
       .from('ai_insights')
       .delete()
       .eq('insight_date', insightDate)
       .eq('type', type)
+      .eq('hospital_id', hospitalId)
       .lt('id', newId);
 
     if (delErr) {
@@ -493,5 +523,5 @@ async function upsertInsight(
     }
   }
 
-  console.log(`[db] upserted ${type} for ${insightDate} (model=${model})`);
+  console.log(`[db][h=${hospitalId}] upserted ${type} for ${insightDate} (model=${model})`);
 }

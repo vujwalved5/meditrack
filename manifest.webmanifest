@@ -1,0 +1,19 @@
+{
+  "name": "MediTrack · Hospital Equipment Tracking",
+  "short_name": "MediTrack",
+  "description": "Offline-first real-time hospital equipment tracking, QR check-in/out, and clinical operations.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F7FA",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

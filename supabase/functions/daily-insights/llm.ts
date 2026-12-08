@@ -309,6 +309,7 @@ export async function writeRunLog(
     outcome: string; http_status: number; error_category: string | null;
     latency_ms: number; prompt_chars: number; est_tokens: number;
     error_message?: string;
+    hospital_id?: number;
   },
 ): Promise<void> {
   try {
@@ -324,6 +325,7 @@ export async function writeRunLog(
       prompt_chars: row.prompt_chars,
       est_tokens: row.est_tokens,
       error_message: row.error_message,
+      ...(row.hospital_id !== undefined ? { hospital_id: row.hospital_id } : {}),
     }]);
   } catch {
     // Log write failure must never break the run
@@ -390,6 +392,7 @@ export async function callLLM<T>(
     logType?: string;
     thinkingBudget?: number;
     systemPrompt?: string;
+    hospitalId?: number;
   }
 ): Promise<LLMResult<T>> {
   const primary = opts?.modelOverride?.primary ?? getPrimaryConfig();
@@ -448,7 +451,7 @@ export async function callLLM<T>(
 
     attempts.push(rec);
     // Fire-and-forget log write
-    writeRunLog(db, { type: opts?.logType ?? feature, ...rec });
+    writeRunLog(db, { type: opts?.logType ?? feature, ...rec, ...(opts?.hospitalId !== undefined ? { hospital_id: opts.hospitalId } : {}) });
 
     return { result: res, rec };
   }

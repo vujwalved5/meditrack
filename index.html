@@ -7,7 +7,13 @@
   <title>MediTrack · Hospital Equipment Tracking</title>
   <meta name="description" content="Real-time hospital equipment visibility with role-based access control." />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#F5F7FA" id="theme-color-meta" />
+  <meta name="theme-color" content="#0F766E" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MediTrack" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
@@ -854,6 +860,11 @@
         <div class="login-error" id="login-error" role="alert"></div>
         <form id="login-form" onsubmit="event.preventDefault(); doLogin();" novalidate>
           <div class="form-group">
+            <label class="form-label" for="login-hospital-slug">Hospital Code <span style="font-weight:400;color:var(--text-3);">(optional)</span></label>
+            <input id="login-hospital-slug" class="form-input" type="text" placeholder="Auto-detect or enter hospital code"
+              autocomplete="organization" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          </div>
+          <div class="form-group">
             <label class="form-label" for="login-username">Username</label>
             <input id="login-username" class="form-input" type="text" placeholder="Enter username" autocomplete="username"
               autocapitalize="none" autocorrect="off" spellcheck="false" />
@@ -869,7 +880,39 @@
           </div>
           <button type="submit" class="login-btn" id="login-btn">Sign In</button>
         </form>
-        <div class="login-footer">Authorized hospital staff only</div>
+        <form id="onboard-form" onsubmit="event.preventDefault(); doOnboardHospital();" novalidate style="display:none;">
+          <div class="form-group">
+            <label class="form-label" for="onboard-hospital-name">Hospital Name</label>
+            <input id="onboard-hospital-name" class="form-input" type="text" placeholder="e.g. St. Jude Medical Center" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="onboard-hospital-slug">Hospital Code</label>
+            <input id="onboard-hospital-slug" class="form-input" type="text" placeholder="e.g. st-jude-medical"
+              autocapitalize="none" autocorrect="off" spellcheck="false" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="onboard-admin-username">Manager Username</label>
+            <input id="onboard-admin-username" class="form-input" type="text" placeholder="Create admin username"
+              autocapitalize="none" autocorrect="off" spellcheck="false" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="onboard-admin-password">Manager Password</label>
+            <div class="pw-wrap">
+              <input id="onboard-admin-password" class="form-input" type="password" placeholder="At least 6 characters"
+                autocomplete="new-password" />
+              <button type="button" class="pw-toggle" aria-pressed="false" aria-label="Show password"
+                onclick="togglePasswordVisibility(this, 'onboard-admin-password')">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="login-btn" id="onboard-btn">Create Hospital Workspace</button>
+        </form>
+        <div class="login-footer" style="display:flex;flex-direction:column;gap:6px;align-items:center;">
+          <button type="button" id="toggle-onboard-btn" onclick="toggleOnboardForm()"
+            style="background:none;border:none;color:var(--primary);font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 4px;">
+            New hospital? Register workspace
+          </button>
+          <span>Authorized hospital staff only</span>
+        </div>
       </div>
     </div>
   </div>
@@ -902,6 +945,7 @@
               </svg>
             </div>
             <span class="header-title">MediTrack</span>
+            <span id="header-hospital-badge" class="header-hospital-badge" style="display:none;font-size:11.5px;font-weight:600;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:2px 9px;margin-left:8px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
           </div>
         </div>
 
@@ -959,6 +1003,7 @@
               <div class="menu-header-item">
                 <div id="avatar-menu-name" style="font-weight:600;color:var(--text);">User</div>
                 <div id="avatar-menu-role" style="font-size:12px;color:var(--text-2);margin-top:2px;">Role</div>
+                <div id="avatar-menu-hospital" style="font-size:11.5px;color:var(--text-3);margin-top:3px;"></div>
               </div>
               <button type="button" class="menu-btn-item" id="menu-theme-btn" role="menuitem"
                 onclick="toggleThemeFromMenu()">
@@ -2008,9 +2053,19 @@
   <!-- ============================================================
        APPLICATION SCRIPT
   ============================================================ -->
+  <script src="offline-db.js"></script>
   <script src="home.js"></script>
   <script src="app.js"></script>
   <script src="mobile.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch((err) => {
+          console.warn('[PWA] Service Worker registration failed:', err);
+        });
+      });
+    }
+  </script>
 
 </body>
 
