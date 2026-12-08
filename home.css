@@ -27,6 +27,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 40px;
   background: var(--surface, #fff);
   border: 1px solid var(--border, #e2e8f0);
   color: var(--text-2, #64748b);

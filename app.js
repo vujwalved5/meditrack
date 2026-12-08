@@ -807,8 +807,8 @@ initTheme();
       root.dataset.theme = effective;
       if (metaColor) metaColor.setAttribute('content', effective === 'dark' ? '#0B1220' : '#F5F7FA');
       // Update all toggle button icons
-      const iconId = effective === 'dark' ? '#i-moon' : ((!theme || theme === 'system') ? '#i-monitor' : '#i-sun');
-      document.querySelectorAll('.theme-toggle svg').forEach(svg => {
+      const iconId = effective === 'dark' ? '#i-moon' : '#i-sun';
+      document.querySelectorAll('.theme-toggle svg, #theme-toggle svg').forEach(svg => {
         svg.innerHTML = `<use href="${iconId}"/>`;
       });
       const themeToggle = document.getElementById('theme-toggle');
@@ -818,16 +818,15 @@ initTheme();
     }
 
     function cycleTheme() {
-      let current;
-      try { current = localStorage.getItem('meditrack_theme'); } catch(e) { current = null; }
-      const next = current === 'light' ? 'dark' : current === 'dark' ? 'system' : 'light';
+      const currentEffective = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = currentEffective === 'dark' ? 'light' : 'dark';
       try {
         localStorage.setItem('meditrack_theme', next);
       } catch(e) {}
       _applyTheme(next);
       const textEl = document.getElementById('menu-theme-text');
       if (textEl) {
-        textEl.textContent = next === 'dark' ? 'Switch to Light' : (next === 'light' ? 'Switch to System' : 'Switch to Dark');
+        textEl.textContent = next === 'dark' ? 'Switch to Light' : 'Switch to Dark';
       }
     }
 
@@ -881,6 +880,9 @@ initTheme();
       if (homeEl) homeEl.style.display = 'none';
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('app-screen').style.display = 'block';
+      if (window.location.hash === '#login') {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
       if (typeof updateHomeUserStatus === 'function') updateHomeUserStatus();
 
       document.getElementById('header-username').textContent = currentUser.username;
@@ -907,10 +909,10 @@ initTheme();
       if (menuName) menuName.textContent = currentUser.username;
       if (menuRole) menuRole.textContent = currentUser.role;
 
-      const curTheme = localStorage.getItem('meditrack_theme') || 'system';
+      const curEffective = document.documentElement.getAttribute('data-theme') || 'light';
       const menuThemeText = document.getElementById('menu-theme-text');
       if (menuThemeText) {
-        menuThemeText.textContent = curTheme === 'dark' ? 'Switch to Light' : (curTheme === 'light' ? 'Switch to System' : 'Switch to Dark');
+        menuThemeText.textContent = curEffective === 'dark' ? 'Switch to Light' : 'Switch to Dark';
       }
 
       const addEqBtn = document.getElementById('add-eq-btn');

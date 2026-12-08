@@ -4510,3 +4510,132 @@ code.asset-code {
 .kpi-grid {
   display: none !important;
 }
+
+
+/* ============================================================
+   INNER UI POLISH PASS (Desktop + Modals + Contrast)
+   ============================================================ */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.app-shell,
+.main-content,
+.eq-table-panel,
+.layout {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Align login top-right theme toggle with Back to Home button */
+.login-theme-toggle {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+/* Fix vertical text centering inside native <select> controls */
+.eq-sort-select,
+.audit-filter-select,
+.condition-select,
+.form-select,
+.table-pagination select {
+  line-height: normal;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.table-pagination select {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* Wrap department and product-type filter pills cleanly instead of hard-clipping */
+.dept-filter-group {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.product-chips-section .product-tiles-grid {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+/* Keep "All 63" and type pills horizontal, never stacked vertically */
+.product-chips-section .product-tile {
+  flex-direction: row;
+  flex-shrink: 0;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Add Equipment Modal: hide new product type form unless "+ New product type..." is chosen */
+.new-pt-form {
+  display: none;
+  margin-top: 12px;
+}
+
+.new-pt-form.show {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Scan QR Modal: inline manual entry row + camera fallback space */
+.manual-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.manual-entry-row .form-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.manual-entry-row .btn-primary {
+  flex-shrink: 0;
+  white-space: nowrap;
+  height: var(--h-ctl);
+  padding: 0 18px;
+  border-radius: var(--r-ctl);
+  border: none;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.manual-entry-row .btn-primary:hover {
+  background: var(--primary-strong);
+}
+
+#scanner-container:empty {
+  display: none;
+}
+
+/* Disabled primary button contrast (Manage Users & forms) */
+.btn-primary:disabled {
+  opacity: 1;
+  background: #6f94c4;
+  border-color: #6f94c4;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn-primary:disabled {
+  opacity: 1;
+  background: #273a52;
+  border-color: #364e6b;
+  color: #a9bfd6;
+}

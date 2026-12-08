@@ -120,7 +120,7 @@
     document.documentElement.classList.remove('m-boot');
 
     closeAllSheets(false);
-    stopMobileScanner();
+    stopMobileCamera();
 
     const shell = document.getElementById('m-app');
     if (shell) shell.innerHTML = '';

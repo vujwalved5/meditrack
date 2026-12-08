@@ -1353,3 +1353,38 @@
     }
   }
 }
+
+
+/* ============================================================
+   MOBILE INNER UI POLISH PASS
+   ============================================================ */
+@media (max-width: 767px) {
+  #m-app {
+    padding-bottom: calc(var(--m-nav-h) + var(--m-safe-bottom) + 40px);
+  }
+
+  .m-sheet-backdrop {
+    z-index: 1000;
+  }
+
+  .m-sheet {
+    background: var(--surface, #ffffff);
+    opacity: 1;
+  }
+
+  [data-theme="dark"] .m-sheet,
+  [data-theme="dark"] .m-sheet-footer {
+    background: #1B1C1F;
+  }
+
+  .m-more-actions button,
+  .m-user-actions button,
+  .m-more button {
+    white-space: nowrap;
+  }
+
+  .m-manual-input::placeholder,
+  #m-manual-qr::placeholder {
+    text-transform: none;
+  }
+}
