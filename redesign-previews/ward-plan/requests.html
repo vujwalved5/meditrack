@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MediTrack, hospital intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Reuse exact Linoleum and Ink tokens & header shell from Floor Map -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="requests.css">
+</head>
+<body class="rq-body">
+  <!-- 1.75px stroke SVG icon sprite (reused from Floor Map, zero emojis) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"></path>
+        <path d="M10 20a2 2 0 0 0 4 0"></path>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path>
+      </symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="14" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="3.5" y="14" width="6.5" height="6.5" rx="1"></rect>
+        <path d="M14 14h2.5v2.5H14zM18.5 14H20.5v2.5H18.5zM14 18.5h2.5V20.5H14zM18 18h2.5v2.5H18z"></path>
+      </symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 21V4"></path>
+        <path d="M5 4h12l-2.5 4.5L17 13H5"></path>
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="18" r="2.2"></circle>
+        <circle cx="18" cy="6" r="2.2"></circle>
+        <path d="M8.2 18H12a2 2 0 0 0 2-2V8a2 2 0 0 1 2-2"></path>
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21s-6.5-5.8-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.2-6.5 11-6.5 11z"></path>
+        <circle cx="12" cy="10" r="2.2"></circle>
+      </symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 13l2.2-6h11.6L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"></path>
+        <path d="M4 13h4.5l1.5 2.5h4L15.5 13H20"></path>
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16"></path>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ONE SHARED 56px HEADER -->
+  <header class="app-header rq-header">
+    <div class="header-left">
+      <a href="index.html" class="brand" aria-label="MediTrack Floor Map">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="currentColor" stroke-width="2.2"></rect>
+            <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"></path>
+          </svg>
+        </span>
+        <span class="brand-name">MediTrack</span>
+      </a>
+      <span class="live-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Live</span>
+      </span>
+    </div>
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a class="nav-item" href="index.html">Floor Map</a>
+      <a class="nav-item" href="ai-insights.html" data-nav-insights>Insights</a>
+      <a class="nav-item" href="#equipment">Equipment <span class="nav-count">61</span></a>
+      <a class="nav-item active" href="requests.html" aria-current="page">Requests <span class="nav-count" id="rq-nav-count">4</span></a>
+      <a class="nav-item" href="audit-log.html">Audit Log</a>
+      <a class="nav-item" href="users.html">Users</a>
+    </nav>
+
+    <div class="header-right">
+      <button type="button" class="search-trigger rq-desktop-only" aria-label="Search assets, rooms, or people (Ctrl+K)">
+        <svg width="16" height="16"><use href="#i-search"></use></svg>
+        <span class="search-trigger-label">Search</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+
+      <button type="button" class="icon-btn" aria-label="Pending requests notifications">
+        <svg width="18" height="18"><use href="#i-bell"></use></svg>
+        <span class="bell-badge" id="rq-bell-count">4</span>
+      </button>
+
+      <button type="button" class="icon-btn rq-desktop-only" id="rq-btn-theme" aria-label="Toggle dark theme">
+        <svg width="18" height="18" id="rq-theme-icon"><use href="#i-moon"></use></svg>
+      </button>
+
+      <button type="button" class="user-btn rq-desktop-only" id="rq-btn-user" aria-label="Switch user role">
+        <span class="user-initials" id="rq-user-initials">DR</span>
+        <span class="user-name" id="rq-user-name">Dr. Rao</span>
+      </button>
+
+      <a class="scan-btn rq-desktop-only" href="scanner.html">
+        <svg width="18" height="18"><use href="#i-qr"></use></svg>
+        <span>Scan QR</span>
+      </a>
+
+      <button type="button" class="icon-btn rq-mobile-only" id="rq-btn-menu" aria-label="Open menu">
+        <svg width="20" height="20"><use href="#i-menu"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="rq-main">
+    <div class="rq-page-head">
+      <div>
+        <h1 class="rq-title">Requests</h1>
+        <p class="rq-sub" id="rq-role-note">Signed in as Dr. Rao (Manager). Managers review requests and cannot submit new ones.</p>
+      </div>
+      <span class="rq-sample-tag">Sample routes marked</span>
+    </div>
+
+    <div class="rq-grid">
+      <!-- LEFT COLUMN: Tabs (Pending, Approved, Rejected) + Request Cards -->
+      <section class="rq-list-col" aria-label="Request queue list">
+        <div class="rq-tabs" role="tablist" aria-label="Request status">
+          <button type="button" class="rq-tab active" data-tab="Pending" role="tab" aria-selected="true">
+            <span>Pending</span>
+            <span class="rq-tab-count" id="tab-count-pending">4</span>
+          </button>
+          <button type="button" class="rq-tab" data-tab="Approved" role="tab" aria-selected="false">
+            <span>Approved</span>
+            <span class="rq-tab-count" id="tab-count-approved">1</span>
+          </button>
+          <button type="button" class="rq-tab" data-tab="Rejected" role="tab" aria-selected="false">
+            <span>Rejected</span>
+            <span class="rq-tab-count" id="tab-count-rejected">1</span>
+          </button>
+        </div>
+
+        <div class="rq-cards" id="rq-cards"></div>
+      </section>
+
+      <!-- RIGHT COLUMN: Route Preview (sticky on desktop; hidden on mobile until Locate opens sheet) -->
+      <aside class="rq-preview-col" id="rq-preview-desktop" aria-label="Route preview">
+        <div class="rq-preview-card" id="rq-preview-panel">
+          <!-- Rendered dynamically -->
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Sheet for Route Preview (opened from Locate) -->
+  <div class="rq-sheet-backdrop" id="rq-sheet-backdrop" hidden>
+    <div class="rq-sheet" role="dialog" aria-modal="true" aria-labelledby="rq-sheet-heading">
+      <div class="rq-sheet-grab" aria-hidden="true"><span></span></div>
+      <div class="rq-sheet-head">
+        <h2 id="rq-sheet-heading" class="rq-sheet-title">Route preview</h2>
+        <button type="button" class="icon-btn" id="rq-sheet-close" aria-label="Close route preview">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="rq-sheet-body" id="rq-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- User / Role / Theme Menu Overlay -->
+  <div class="rq-overlay" id="rq-menu-overlay" hidden>
+    <div class="rq-menu-panel" role="dialog" aria-modal="true" aria-labelledby="rq-menu-title">
+      <div class="rq-menu-head">
+        <h2 id="rq-menu-title" class="rq-menu-title">Preview account</h2>
+        <button type="button" class="icon-btn" id="rq-menu-close" aria-label="Close menu">
+          <svg width="18" height="18"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="rq-menu-group">
+        <div class="rq-menu-label">Switch user</div>
+        <div class="rq-menu-choices">
+          <button type="button" class="rq-choice-btn" data-user="dr.rao">Dr. Rao (Manager)</button>
+          <button type="button" class="rq-choice-btn" data-user="dr.anand">dr.anand (Senior Doctor, owns REQ-102)</button>
+          <button type="button" class="rq-choice-btn" data-user="nurse.priya">nurse.priya (Staff)</button>
+        </div>
+      </div>
+      <div class="rq-menu-group">
+        <button type="button" class="rq-choice-btn" id="rq-menu-theme">Switch to dark theme</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rq-toast" id="rq-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="blueprint.js"></script>
+  <script src="requests.js"></script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MediTrack, hospital intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Reuse exact Linoleum and Ink tokens & 56px header shell from Floor Map -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="users.css">
+</head>
+<body class="us-body">
+  <!-- 1.75px stroke SVG icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"></path>
+        <path d="M10 20a2 2 0 0 0 4 0"></path>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path>
+      </symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="14" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="3.5" y="14" width="6.5" height="6.5" rx="1"></rect>
+        <path d="M14 14h2.5v2.5H14zM18.5 14H20.5v2.5H18.5zM14 18.5h2.5V20.5H14zM18 18h2.5v2.5H18z"></path>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14"></path>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16"></path>
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+        <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+        <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ONE SHARED 56px HEADER -->
+  <header class="app-header us-header">
+    <div class="header-left">
+      <a href="index.html" class="brand" aria-label="MediTrack Floor Map">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="currentColor" stroke-width="2.2"></rect>
+            <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"></path>
+          </svg>
+        </span>
+        <span class="brand-name">MediTrack</span>
+      </a>
+      <span class="live-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Live</span>
+      </span>
+    </div>
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a class="nav-item" href="index.html">Floor Map</a>
+      <a class="nav-item" href="ai-insights.html" data-nav-insights>Insights</a>
+      <a class="nav-item" href="#equipment">Equipment <span class="nav-count">61</span></a>
+      <a class="nav-item" href="requests.html">Requests <span class="nav-count">4</span></a>
+      <a class="nav-item" href="audit-log.html">Audit Log</a>
+      <a class="nav-item active" href="users.html" aria-current="page">Users</a>
+    </nav>
+
+    <div class="header-right">
+      <button type="button" class="search-trigger us-desktop-only" aria-label="Search (Ctrl+K)">
+        <svg width="16" height="16"><use href="#i-search"></use></svg>
+        <span class="search-trigger-label">Search</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Pending requests notifications">
+        <svg width="18" height="18"><use href="#i-bell"></use></svg>
+        <span class="bell-badge">4</span>
+      </button>
+      <button type="button" class="icon-btn us-desktop-only" id="us-btn-theme" aria-label="Toggle dark theme">
+        <svg width="18" height="18" id="us-theme-icon"><use href="#i-moon"></use></svg>
+      </button>
+      <button type="button" class="user-btn us-desktop-only" id="us-btn-user" aria-label="Switch role">
+        <span class="user-initials" id="us-user-initials">DR</span>
+        <span class="user-name" id="us-user-name">Dr. Rao</span>
+      </button>
+      <a class="scan-btn us-desktop-only" href="scanner.html">
+        <svg width="18" height="18"><use href="#i-qr"></use></svg>
+        <span>Scan QR</span>
+      </a>
+      <button type="button" class="icon-btn us-mobile-only" id="us-btn-menu" aria-label="Open menu">
+        <svg width="20" height="20"><use href="#i-menu"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="us-main">
+    <!-- Non-Manager Blocked View -->
+    <section class="us-blocked" id="us-blocked" hidden aria-label="Access restricted">
+      <span class="us-blocked-icon" aria-hidden="true">
+        <svg width="26" height="26"><use href="#i-lock"></use></svg>
+      </span>
+      <h1 class="us-blocked-title">User management is for managers.</h1>
+      <p class="us-blocked-sub">Return to the floor map to locate or request equipment.</p>
+      <a href="index.html" class="us-btn-primary">Go to Floor Map</a>
+    </section>
+
+    <!-- Manager View -->
+    <section id="us-workspace">
+      <div class="us-page-head">
+        <div>
+          <h1 class="us-title">Users</h1>
+          <p class="us-sub" id="us-sub">Accounts use usernames and one-time temporary passwords (no email stored).</p>
+        </div>
+        <button type="button" class="us-btn-primary" id="us-open-add">
+          <svg width="17" height="17"><use href="#i-plus"></use></svg>
+          <span>Add user</span>
+        </button>
+      </div>
+
+      <div class="us-grid">
+        <!-- LEFT: Filters + Users Table / Mobile Two-line List -->
+        <div class="us-left-col">
+          <div class="us-toolbar">
+            <input type="text" id="us-search" class="us-input" placeholder="Search username, role, or department" aria-label="Search users">
+            <div class="us-status-pills" role="tablist" aria-label="Filter users by status">
+              <button type="button" class="us-pill active" data-status="all" role="tab" aria-selected="true">All <span id="us-cnt-all">0</span></button>
+              <button type="button" class="us-pill" data-status="active" role="tab" aria-selected="false">Active <span id="us-cnt-active">0</span></button>
+              <button type="button" class="us-pill" data-status="inactive" role="tab" aria-selected="false">Inactive <span id="us-cnt-inactive">0</span></button>
+            </div>
+          </div>
+
+          <div class="us-table-wrap us-desktop-only" id="us-table-wrap">
+            <table class="us-table" aria-label="Hospital user accounts">
+              <thead>
+                <tr>
+                  <th class="col-user">Username</th>
+                  <th class="col-role">Role</th>
+                  <th class="col-dept">Department</th>
+                  <th class="col-status">Status</th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="us-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="us-mobile-list us-mobile-only" id="us-mobile-list"></div>
+
+          <div class="us-state-box" id="us-state-box" hidden></div>
+        </div>
+
+        <!-- RIGHT: Compact "What each role can do" panel -->
+        <aside class="us-matrix-card" aria-label="What each role can do">
+          <h2 class="us-matrix-title">What each role can do</h2>
+          <div class="us-matrix-list">
+            <div class="us-matrix-row">
+              <span class="us-role-tag">Manager</span>
+              <p class="us-matrix-desc">Approve or reject requests, edit condition, audit log, users, daily and weekly insights. Cannot submit requests.</p>
+            </div>
+            <div class="us-matrix-row">
+              <span class="us-role-tag">Senior Doctor</span>
+              <p class="us-matrix-desc">Submit and approve requests, audit log, daily insights.</p>
+            </div>
+            <div class="us-matrix-row">
+              <span class="us-role-tag">Staff</span>
+              <p class="us-matrix-desc">Submit requests, approve other people's requests.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add User Modal -->
+  <div class="us-overlay" id="us-add-modal" hidden>
+    <div class="us-dialog" role="dialog" aria-modal="true" aria-labelledby="us-add-title">
+      <div class="us-dialog-head">
+        <h2 id="us-add-title" class="us-dialog-title">Add user</h2>
+        <button type="button" class="icon-btn" id="us-add-close" aria-label="Close add user">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <form class="us-dialog-body" id="us-add-form" novalidate>
+        <label class="us-field">
+          <span>Username</span>
+          <input type="text" id="us-new-username" class="us-input" placeholder="nurse.kiran" autocomplete="off">
+        </label>
+        <label class="us-field">
+          <span>Role</span>
+          <select id="us-new-role" class="us-input">
+            <option value="Staff">Staff</option>
+            <option value="Senior Doctor">Senior Doctor</option>
+            <option value="Manager">Manager</option>
+          </select>
+        </label>
+        <label class="us-field">
+          <span>Department</span>
+          <select id="us-new-dept" class="us-input"></select>
+        </label>
+        <p class="us-form-error" id="us-add-error" role="alert" hidden></p>
+        <div class="us-temp-pw" id="us-temp-pw-wrap" hidden>
+          <div class="us-temp-label">Share this password once. It will not be shown again.</div>
+          <div class="us-temp-row">
+            <span class="us-temp-code mono" id="us-temp-pw-box"></span>
+            <button type="button" class="us-btn-secondary" id="us-copy-pw">
+              <svg width="15" height="15"><use href="#i-copy"></use></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+        <div class="us-dialog-foot">
+          <button type="button" class="us-btn-secondary" id="us-add-cancel">Cancel</button>
+          <button type="submit" class="us-btn-primary" id="us-add-submit">Create user</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Dialog (Role Change effect / Deactivate / Reactivate / Last-manager guard) -->
+  <div class="us-overlay" id="us-confirm-modal" hidden>
+    <div class="us-dialog" role="dialog" aria-modal="true" aria-labelledby="us-confirm-title">
+      <div class="us-dialog-head">
+        <h2 id="us-confirm-title" class="us-dialog-title">Confirm change</h2>
+        <button type="button" class="icon-btn" id="us-confirm-close" aria-label="Close confirmation">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="us-dialog-body">
+        <p class="us-confirm-text" id="us-confirm-text"></p>
+        <div class="us-dialog-foot">
+          <button type="button" class="us-btn-secondary" id="us-confirm-cancel">Cancel</button>
+          <button type="button" class="us-btn-primary" id="us-confirm-ok">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Password Modal (matches app.js:4770) -->
+  <div class="us-overlay" id="us-reset-modal" hidden>
+    <div class="us-dialog" role="dialog" aria-modal="true" aria-labelledby="us-reset-title">
+      <div class="us-dialog-head">
+        <h2 id="us-reset-title" class="us-dialog-title">Reset password</h2>
+        <button type="button" class="icon-btn" id="us-reset-close" aria-label="Close reset password">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <form class="us-dialog-body" id="us-reset-form" novalidate>
+        <p class="us-confirm-text" id="us-reset-for"></p>
+        <label class="us-field">
+          <span>New password (at least 6 characters)</span>
+          <input type="password" id="us-reset-pw" class="us-input" autocomplete="new-password">
+        </label>
+        <p class="us-form-error" id="us-reset-error" role="alert" hidden></p>
+        <div class="us-dialog-foot">
+          <button type="button" class="us-btn-secondary" id="us-reset-cancel">Cancel</button>
+          <button type="submit" class="us-btn-primary">Reset password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile User Detail Sheet (edit role, reset password, deactivate/reactivate) -->
+  <div class="us-overlay us-overlay-bottom" id="us-detail-sheet" hidden>
+    <div class="us-sheet" role="dialog" aria-modal="true" aria-labelledby="us-ds-title">
+      <div class="us-sheet-grab" aria-hidden="true"><span></span></div>
+      <div class="us-dialog-head">
+        <div>
+          <h2 id="us-ds-title" class="us-dialog-title"></h2>
+          <p class="us-sub" id="us-ds-sub" style="margin:0"></p>
+        </div>
+        <button type="button" class="icon-btn" id="us-ds-close" aria-label="Close user details">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="us-dialog-body" id="us-ds-body"></div>
+    </div>
+  </div>
+
+  <!-- Role / Theme Preview Menu -->
+  <div class="us-overlay us-overlay-menu" id="us-menu-overlay" hidden>
+    <div class="us-menu-panel" role="dialog" aria-modal="true" aria-labelledby="us-menu-title">
+      <div class="us-dialog-head">
+        <h2 id="us-menu-title" class="us-dialog-title">Preview account</h2>
+        <button type="button" class="icon-btn" id="us-menu-close" aria-label="Close menu">
+          <svg width="18" height="18"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="us-menu-group">
+        <div class="us-menu-label">Role</div>
+        <div class="us-menu-choices">
+          <button type="button" class="us-choice-btn" data-viewrole="Manager">Manager</button>
+          <button type="button" class="us-choice-btn" data-viewrole="Senior Doctor">Senior Doctor</button>
+          <button type="button" class="us-choice-btn" data-viewrole="Staff">Staff</button>
+        </div>
+      </div>
+      <div class="us-menu-group">
+        <button type="button" class="us-choice-btn" id="us-menu-theme">Switch to dark theme</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="us-toast" id="us-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="users.js"></script>
+</body>
+</html>

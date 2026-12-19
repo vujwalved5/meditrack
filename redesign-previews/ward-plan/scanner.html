@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MediTrack, hospital intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Reuse exact Linoleum and Ink tokens from Floor Map prototype -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="scanner.css">
+</head>
+<body class="sc-body">
+  <!-- 1.75px stroke SVG icon sprite (reused from Floor Map, zero emojis) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"></path>
+      </symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="14" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="3.5" y="14" width="6.5" height="6.5" rx="1"></rect>
+        <path d="M14 14h2.5v2.5H14zM18.5 14H20.5v2.5H18.5zM14 18.5h2.5V20.5H14zM18 18h2.5v2.5H18z"></path>
+      </symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.5" y="5.5" width="19" height="13" rx="2"></rect>
+        <path d="M6.5 9.5h.01M10 9.5h.01M13.5 9.5h.01M17 9.5h.01M6.5 13h.01M17 13h.01M9.5 14.5h5"></path>
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"></path>
+        <path d="M4 4.5v4h4"></path>
+        <path d="M12 8v4l2.8 1.8"></path>
+      </symbol>
+      <symbol id="i-camera-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3l18 18"></path>
+        <path d="M10.5 6h3.5l1.5 2H19a2 2 0 0 1 2 2v7"></path>
+        <path d="M17.5 19H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2"></path>
+        <path d="M9.8 10.6a3 3 0 0 0 3.6 3.6"></path>
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5L21 19.5H3Z"></path>
+        <path d="M12 10v4"></path>
+        <circle cx="12" cy="16.8" r="0.7" fill="currentColor"></circle>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"></path>
+        <path d="M10 20a2 2 0 0 0 4 0"></path>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+      </symbol>
+
+      <!-- Medical product type icons (exact match to desktop Floor Map) -->
+      <symbol id="pt-ventilator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v6M9.5 10c-2.8 0-4.5 2.2-4.5 5 0 2.5 1.2 4 3 4 1.8 0 2.8-1 3.2-2.5L12 13"></path>
+        <path d="M14.5 10c2.8 0 4.5 2.2 4.5 5 0 2.5-1.2 4-3 4-1.8 0-2.8-1-3.2-2.5L12 13"></path>
+      </symbol>
+      <symbol id="pt-pump" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="4" width="12" height="16" rx="2"></rect>
+        <path d="M9 8h6M9 12h6M12 15.5v1.5"></path>
+        <path d="M3.5 10H6M18 14h2.5"></path>
+      </symbol>
+      <symbol id="pt-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4.5" width="18" height="12.5" rx="2"></rect>
+        <path d="M5.5 11h3l1.5-3 2 6 1.5-3h5"></path>
+        <path d="M9 20h6M12 17v3"></path>
+      </symbol>
+      <symbol id="pt-defib" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+        <path d="M12.5 8l-3 4.5h3l-1 3.5 3-4.5h-3z"></path>
+      </symbol>
+      <symbol id="pt-wheelchair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10" cy="5.5" r="1.5"></circle>
+        <path d="M10 9v5h5.5l2 5"></path>
+        <path d="M10 11h4"></path>
+        <circle cx="9.5" cy="16" r="4"></circle>
+      </symbol>
+      <symbol id="pt-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 18V7M21 18v-5a2 2 0 0 0-2-2H9v7"></path>
+        <path d="M3 14h18M6.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"></path>
+      </symbol>
+      <symbol id="pt-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="4.5" width="14" height="12.5" rx="1.5"></rect>
+        <path d="M5 9h14M5 13h14M8.5 17v2.5M15.5 17v2.5"></path>
+      </symbol>
+      <symbol id="pt-imaging" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+        <circle cx="12" cy="12" r="4.5"></circle>
+        <circle cx="12" cy="12" r="1.5"></circle>
+      </symbol>
+      <symbol id="pt-oxygen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="6" width="8" height="14" rx="3"></rect>
+        <path d="M12 6V3.5M9.5 3.5h5M8 12h8"></path>
+      </symbol>
+      <symbol id="pt-suction" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 19h12M7.5 19v-7a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v7"></path>
+        <path d="M12 10V6.5a2 2 0 0 1 4 0V8"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- SHARED 56px HEADER SHELL (visible behind desktop modal) -->
+  <header class="app-header sc-desktop-header" aria-label="Hospital navigation">
+    <div class="header-left">
+      <a href="index.html" class="brand" aria-label="MediTrack Floor Map">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="currentColor" stroke-width="2.2"></rect>
+            <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"></path>
+          </svg>
+        </span>
+        <span class="brand-name">MediTrack</span>
+      </a>
+      <span class="live-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Live</span>
+      </span>
+    </div>
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a class="nav-item" href="index.html">Floor Map</a>
+      <a class="nav-item" href="ai-insights.html" data-nav-insights>Insights</a>
+      <a class="nav-item" href="#equipment">Equipment <span class="nav-count" id="sc-nav-eq">61</span></a>
+      <a class="nav-item" href="requests.html">Requests <span class="nav-count" id="sc-nav-req">4</span></a>
+      <a class="nav-item" href="audit-log.html">Audit Log</a>
+      <a class="nav-item" href="users.html">Users</a>
+    </nav>
+
+    <div class="header-right">
+      <button type="button" class="search-trigger" aria-label="Search (Ctrl+K)">
+        <svg width="16" height="16"><use href="#i-search"></use></svg>
+        <span class="search-trigger-label">Search</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Pending requests notifications">
+        <svg width="18" height="18"><use href="#i-bell"></use></svg>
+        <span class="bell-badge">4</span>
+      </button>
+      <button type="button" class="icon-btn" id="sc-desktop-theme" aria-label="Toggle dark theme">
+        <svg width="18" height="18" id="sc-theme-icon"><use href="#i-moon"></use></svg>
+      </button>
+      <button type="button" class="user-btn" id="sc-user-pill" aria-label="Signed in user">
+        <span class="user-initials" id="sc-user-initials">DM</span>
+        <span class="user-name" id="sc-user-label">dr.mehta</span>
+      </button>
+      <button type="button" class="scan-btn" id="sc-reopen-modal">
+        <svg width="18" height="18"><use href="#i-qr"></use></svg>
+        <span>Scan QR</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Desktop backdrop canvas (shown when modal is open or closed) -->
+  <div class="sc-desktop-backdrop" aria-hidden="true">
+    <div class="sc-backdrop-card">
+      <div class="sc-backdrop-title">QR Scanner prototype</div>
+      <p class="sc-backdrop-text">Signed in as <strong id="sc-bd-user">dr.mehta</strong> (<span id="sc-bd-role">Senior Doctor</span>). Open the scanner or jump directly to any state below.</p>
+      <div class="sc-backdrop-links">
+        <button type="button" class="sc-bd-chip" data-jump="viewfinder">Viewfinder</button>
+        <button type="button" class="sc-bd-chip" data-jump="result-available">Available</button>
+        <button type="button" class="sc-bd-chip" data-jump="result-mine">Held by me</button>
+        <button type="button" class="sc-bd-chip" data-jump="result-other">Held by other</button>
+        <button type="button" class="sc-bd-chip" data-jump="result-fault">Out of order</button>
+        <button type="button" class="sc-bd-chip" data-jump="manual">Manual entry</button>
+        <button type="button" class="sc-bd-chip" data-jump="error-permission">Camera denied</button>
+        <button type="button" class="sc-bd-chip" data-jump="error-unrecognised">Unrecognised code</button>
+        <button type="button" class="sc-bd-chip" data-jump="error-notfound">Not found</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       QR SCANNER SHELL
+       Phone (<= 760px): full-bleed viewport
+       Desktop (>= 761px): centred modal with overlay shadow
+       ============================================================ -->
+  <div class="sc-overlay" id="sc-overlay" role="dialog" aria-modal="true" aria-labelledby="sc-dialog-title">
+    <div class="sc-shell" id="sc-shell" data-mode="viewfinder">
+      <h1 id="sc-dialog-title" class="sr-only">Scan equipment QR code</h1>
+
+      <!-- (1) DARK VIEWFINDER (the one dark surface; keeps dark palette chrome) -->
+      <section class="sc-viewfinder" id="sc-viewfinder" aria-label="Camera viewfinder">
+        <!-- Real camera feed layer (falls back silently to dark matte surface in prototype) -->
+        <video class="sc-camera-feed" id="sc-video" playsinline muted hidden></video>
+
+        <!-- Subtle vignette mask framing the square scan zone (no glow, no glass, no animation) -->
+        <div class="sc-vf-top">
+          <div class="sc-vf-title">Scan QR</div>
+          <button type="button" class="sc-vf-close" id="sc-btn-close" aria-label="Close scanner">
+            <svg width="22" height="22"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+
+        <div class="sc-vf-center">
+          <div class="sc-guide-frame" aria-hidden="true">
+            <span class="sc-corner sc-tl"></span>
+            <span class="sc-corner sc-tr"></span>
+            <span class="sc-corner sc-bl"></span>
+            <span class="sc-corner sc-br"></span>
+            <div class="sc-guide-hint-label mono" id="sc-guide-status">Camera ready</div>
+          </div>
+          <p class="sc-vf-instruction">Align the asset QR label inside the square</p>
+        </div>
+
+        <div class="sc-vf-bottom">
+          <button type="button" class="sc-vf-manual-btn" id="sc-btn-to-manual">
+            <svg width="20" height="20"><use href="#i-keyboard"></use></svg>
+            <span>Type the asset ID instead</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- (2) RESULT CARD (slides up from bottom over viewfinder) -->
+      <section class="sc-sheet" id="sc-result-sheet" aria-label="Scan result" hidden>
+        <div class="sc-sheet-grab" aria-hidden="true"><span></span></div>
+        <div id="sc-result-content"></div>
+      </section>
+
+      <!-- (3) MANUAL ENTRY SHEET -->
+      <section class="sc-panel-screen" id="sc-manual-screen" aria-label="Enter asset ID manually" hidden>
+        <div class="sc-panel-head">
+          <button type="button" class="sc-icon-btn" id="sc-manual-back" aria-label="Back to camera">
+            <svg width="20" height="20"><use href="#i-back"></use></svg>
+          </button>
+          <h2 class="sc-panel-title">Type the asset ID</h2>
+          <button type="button" class="sc-icon-btn" id="sc-manual-close" aria-label="Close scanner">
+            <svg width="20" height="20"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+
+        <form class="sc-manual-form" id="sc-manual-form" novalidate>
+          <label class="sc-label" for="sc-manual-input">Asset ID</label>
+          <input
+            type="text"
+            id="sc-manual-input"
+            class="sc-input mono"
+            placeholder="MT-ICU-003"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-describedby="sc-manual-help sc-manual-error"
+          >
+          <p class="sc-help" id="sc-manual-help">Printed below the QR code on the equipment label.</p>
+          <p class="sc-field-error" id="sc-manual-error" role="alert" hidden></p>
+
+          <button type="submit" class="sc-btn-primary" id="sc-manual-submit">Find device</button>
+          <button type="button" class="sc-btn-secondary" id="sc-manual-camera">Use camera instead</button>
+        </form>
+      </section>
+
+      <!-- (4) ERRORS: camera permission denied | code not recognised | device not found -->
+      <section class="sc-panel-screen" id="sc-error-screen" aria-label="Scanner message" hidden>
+        <div class="sc-panel-head">
+          <span style="width:44px;flex-shrink:0" aria-hidden="true"></span>
+          <h2 class="sc-panel-title" id="sc-error-header">Scanner</h2>
+          <button type="button" class="sc-icon-btn" id="sc-error-close" aria-label="Close scanner">
+            <svg width="20" height="20"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="sc-error-body" id="sc-error-body"></div>
+      </section>
+
+      <!-- (5) ROOM PICKER (opened from "Check out" when Available) -->
+      <section class="sc-panel-screen" id="sc-picker-screen" aria-label="Choose room for checkout" hidden>
+        <div class="sc-panel-head">
+          <button type="button" class="sc-icon-btn" id="sc-picker-back" aria-label="Back to device">
+            <svg width="20" height="20"><use href="#i-back"></use></svg>
+          </button>
+          <h2 class="sc-panel-title">Choose a room</h2>
+          <button type="button" class="sc-icon-btn" id="sc-picker-close" aria-label="Close scanner">
+            <svg width="20" height="20"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="sc-picker-body" id="sc-picker-body"></div>
+      </section>
+
+      <!-- (6) FULL HISTORY (opened from "View full history") -->
+      <section class="sc-panel-screen" id="sc-history-screen" aria-label="Equipment history" hidden>
+        <div class="sc-panel-head">
+          <button type="button" class="sc-icon-btn" id="sc-history-back" aria-label="Back to device">
+            <svg width="20" height="20"><use href="#i-back"></use></svg>
+          </button>
+          <h2 class="sc-panel-title">Full history</h2>
+          <button type="button" class="sc-icon-btn" id="sc-history-close" aria-label="Close scanner">
+            <svg width="20" height="20"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="sc-history-body" id="sc-history-body"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast confirmation (overlay shadow allowed) -->
+  <div class="sc-toast" id="sc-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="scanner.js"></script>
+</body>
+</html>

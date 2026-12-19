@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MediTrack, hospital intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Reuse Linoleum and Ink tokens and base styles from desktop Floor Map -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body class="m-body">
+  <!-- Inline 1.75px stroke SVG icon sprite (reused from desktop, zero emojis) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"></path>
+        <path d="M10 20a2 2 0 0 0 4 0"></path>
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16"></path>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path>
+      </symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="14" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="3.5" y="14" width="6.5" height="6.5" rx="1"></rect>
+        <path d="M14 14h2.5v2.5H14zM18.5 14H20.5v2.5H18.5zM14 18.5h2.5V20.5H14zM18 18h2.5v2.5H18z"></path>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14"></path>
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M5 12h14"></path>
+      </symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path>
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"></path>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </symbol>
+      <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.5 6.5L9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"></path>
+        <path d="M9 4v13.5M15 6.5V20"></path>
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1"></rect>
+        <rect x="13.5" y="3.5" width="7" height="7" rx="1"></rect>
+        <rect x="3.5" y="13.5" width="7" height="7" rx="1"></rect>
+        <rect x="13.5" y="13.5" width="7" height="7" rx="1"></rect>
+      </symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 13l2.2-6h11.6L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"></path>
+        <path d="M4 13h4.5l1.5 2.5h4L15.5 13H20"></path>
+      </symbol>
+      <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <circle cx="5.5" cy="12" r="1.5" fill="currentColor"></circle>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+        <circle cx="18.5" cy="12" r="1.5" fill="currentColor"></circle>
+      </symbol>
+      <symbol id="i-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"></path>
+        <path d="M9 9h6M9 13h6M9 17h4"></path>
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9.5" cy="8.5" r="3"></circle>
+        <path d="M3.5 19c1.2-3.2 3.3-4.6 6-4.6s4.8 1.4 6 4.6"></path>
+        <circle cx="17" cy="9.5" r="2.2"></circle>
+        <path d="M16 14.8c2 .3 3.5 1.5 4.5 3.8"></path>
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 17l5-5 4 4 7-8"></path>
+        <path d="M16 8h4v4"></path>
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"></path>
+        <path d="M4 4.5v4h4"></path>
+        <path d="M12 8v4l2.8 1.8"></path>
+      </symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 21V4"></path>
+        <path d="M5 4h12l-2.5 4.5L17 13H5"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- 56px HEADER: logo, Live dot, bell, menu -->
+  <header class="m-header">
+    <div class="m-header-left">
+      <a href="#floor-map" class="brand m-brand" aria-label="MediTrack Floor Map">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="currentColor" stroke-width="2.2"></rect>
+            <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"></path>
+          </svg>
+        </span>
+        <span class="brand-name">MediTrack</span>
+      </a>
+      <span class="live-pill" title="Connected to floor plan state">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Live</span>
+      </span>
+    </div>
+
+    <div class="m-header-right">
+      <button type="button" class="m-icon-btn" id="m-btn-bell" aria-label="Pending requests">
+        <svg width="20" height="20"><use href="#i-bell"></use></svg>
+        <span class="m-badge" id="m-bell-count">4</span>
+      </button>
+      <button type="button" class="m-icon-btn" id="m-btn-menu" aria-label="Open menu" aria-expanded="false" aria-controls="m-menu-overlay">
+        <svg width="20" height="20"><use href="#i-menu"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- HORIZONTALLY SCROLLING WARD CHIPS -->
+  <div class="m-chips-bar" role="tablist" aria-label="Select ward">
+    <button type="button" class="m-chip" data-ward="ALL" role="tab" aria-selected="false">All wards</button>
+    <button type="button" class="m-chip active" data-ward="ICU" role="tab" aria-selected="true">ICU</button>
+    <button type="button" class="m-chip" data-ward="General Ward" role="tab" aria-selected="false">General Ward</button>
+    <button type="button" class="m-chip" data-ward="Emergency" role="tab" aria-selected="false">Emergency</button>
+    <button type="button" class="m-chip" data-ward="Operation Theatre" role="tab" aria-selected="false">Operation Theatre</button>
+    <button type="button" class="m-chip" data-ward="Maternity Ward" role="tab" aria-selected="false">Maternity Ward</button>
+    <button type="button" class="m-chip" data-ward="Radiology" role="tab" aria-selected="false">Radiology</button>
+  </div>
+
+  <!-- PLAN STAGE (fills remaining height between chips and sheet/dock) -->
+  <main class="m-stage" id="m-stage" aria-label="Hospital ward floor plan">
+    <div class="m-viewport" id="m-viewport">
+      <svg id="m-plan-svg" role="img" aria-label="Ward floor plan" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <!-- Dedicated 44px+ zoom bar BELOW plan canvas (never overlaps rooms or tokens) -->
+    <div class="m-zoom-strip" id="m-zoom-bar" aria-label="Map zoom controls">
+      <span class="m-zoom-ward" id="m-zoom-ward-label">ICU</span>
+      <div class="m-zoom-bar">
+        <button type="button" class="m-zoom-btn" id="m-zoom-out" aria-label="Zoom out">
+          <svg width="18" height="18"><use href="#i-minus"></use></svg>
+        </button>
+        <button type="button" class="m-zoom-btn" id="m-zoom-in" aria-label="Zoom in">
+          <svg width="18" height="18"><use href="#i-plus"></use></svg>
+        </button>
+        <button type="button" class="m-zoom-btn m-zoom-fit" id="m-zoom-fit" aria-label="Fit ward plan to screen">
+          <svg width="16" height="16"><use href="#i-fit"></use></svg>
+          <span>Fit</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- THREE-SNAP BOTTOM SHEET: peek | half | full -->
+  <section class="m-sheet" id="m-sheet" data-snap="peek" aria-label="Ward devices and inspector">
+    <button type="button" class="m-sheet-handle" id="m-sheet-handle" aria-label="Cycle sheet height (peek, list, details)" aria-expanded="false">
+      <span class="m-grabber" aria-hidden="true"></span>
+    </button>
+
+    <!-- Peek summary row (always visible in peek, compact bar in half) -->
+    <div class="m-sheet-peek" id="m-sheet-peek">
+      <!-- Rendered dynamically: "n need attention" + oldest pending request -->
+    </div>
+
+    <!-- Half: ward device list sorted Fault, Due, In use, Ready -->
+    <div class="m-sheet-body" id="m-sheet-half" hidden>
+      <!-- Rendered dynamically -->
+    </div>
+
+    <!-- Full: selected device inspector -->
+    <div class="m-sheet-body" id="m-sheet-full" hidden>
+      <!-- Rendered dynamically -->
+    </div>
+  </section>
+
+  <!-- THUMB DOCK: Floor Map, Equipment, Scan QR (centre ink 56px), Requests (count), More -->
+  <nav class="m-dock" aria-label="Primary navigation">
+    <button type="button" class="m-dock-btn active" id="m-dock-map" aria-current="page">
+      <svg width="20" height="20"><use href="#i-map"></use></svg>
+      <span>Floor Map</span>
+    </button>
+    <button type="button" class="m-dock-btn" id="m-dock-eq">
+      <svg width="20" height="20"><use href="#i-grid"></use></svg>
+      <span>Equipment</span>
+    </button>
+    <button type="button" class="m-dock-scan" id="m-dock-scan" aria-label="Scan QR code">
+      <svg width="24" height="24"><use href="#i-qr"></use></svg>
+    </button>
+    <button type="button" class="m-dock-btn" id="m-dock-req">
+      <span class="m-dock-icon-wrap">
+        <svg width="20" height="20"><use href="#i-inbox"></use></svg>
+        <span class="m-dock-badge" id="m-dock-req-count">4</span>
+      </span>
+      <span>Requests</span>
+    </button>
+    <button type="button" class="m-dock-btn" id="m-dock-more" aria-expanded="false" aria-controls="m-more-overlay">
+      <svg width="20" height="20"><use href="#i-more"></use></svg>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <!-- OVERLAY: Header Menu (Theme, Role switcher, Search, Nav) -->
+  <div class="m-overlay" id="m-menu-overlay" hidden>
+    <div class="m-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="m-menu-title">
+      <div class="m-overlay-head">
+        <div>
+          <h2 id="m-menu-title" class="m-overlay-title">Dr. Rao</h2>
+          <span class="m-role-outline" id="m-menu-role-label">Manager</span>
+        </div>
+        <button type="button" class="m-icon-btn" id="m-close-menu" aria-label="Close menu">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="m-menu-section">
+        <button type="button" class="m-menu-row" id="m-menu-theme">
+          <svg width="18" height="18" id="m-theme-icon"><use href="#i-moon"></use></svg>
+          <span id="m-theme-label">Switch to dark theme</span>
+        </button>
+        <button type="button" class="m-menu-row" id="m-menu-locate">
+          <svg width="18" height="18"><use href="#i-search"></use></svg>
+          <span>Search assets and rooms</span>
+        </button>
+      </div>
+
+      <div class="m-menu-section">
+        <div class="m-menu-label">Preview role</div>
+        <div class="m-role-group" role="radiogroup" aria-label="Preview user role">
+          <button type="button" class="m-role-btn active" data-role="Manager" role="radio" aria-checked="true">Manager</button>
+          <button type="button" class="m-role-btn" data-role="Senior Doctor" role="radio" aria-checked="false">Senior Doctor</button>
+          <button type="button" class="m-role-btn" data-role="Staff" role="radio" aria-checked="false">Staff</button>
+        </div>
+      </div>
+
+      <div class="m-menu-section" id="m-menu-pages">
+        <!-- Populated by role -->
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY: More sheet (Insights, Audit Log, Users shown by role) -->
+  <div class="m-overlay m-overlay-bottom" id="m-more-overlay" hidden>
+    <div class="m-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="m-more-title">
+      <div class="m-overlay-head">
+        <div>
+          <h2 id="m-more-title" class="m-overlay-title">More pages</h2>
+          <p class="m-overlay-sub" id="m-more-role-sub">Shown for Manager</p>
+        </div>
+        <button type="button" class="m-icon-btn" id="m-close-more" aria-label="Close more pages">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="m-more-list" id="m-more-list">
+        <!-- Populated dynamically by role -->
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY: Pending Requests Sheet -->
+  <div class="m-overlay m-overlay-bottom" id="m-req-overlay" hidden>
+    <div class="m-modal-sheet m-modal-tall" role="dialog" aria-modal="true" aria-labelledby="m-req-title">
+      <div class="m-overlay-head">
+        <div>
+          <h2 id="m-req-title" class="m-overlay-title">Pending requests</h2>
+          <p class="m-overlay-sub" id="m-req-sub">4 waiting on an answer</p>
+        </div>
+        <button type="button" class="m-icon-btn" id="m-close-req" aria-label="Close requests">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="m-req-list" id="m-req-list"></div>
+    </div>
+  </div>
+
+  <!-- OVERLAY: Full History Drawer for selected device -->
+  <div class="m-overlay m-overlay-bottom" id="m-history-overlay" hidden>
+    <div class="m-modal-sheet m-modal-tall" role="dialog" aria-modal="true" aria-labelledby="m-hist-title">
+      <div class="m-overlay-head">
+        <div>
+          <h2 id="m-hist-title" class="m-overlay-title">Equipment history</h2>
+          <p class="m-overlay-sub mono" id="m-hist-sub"></p>
+        </div>
+        <button type="button" class="m-icon-btn" id="m-close-history" aria-label="Close history">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="m-hist-list" id="m-hist-list"></div>
+    </div>
+  </div>
+
+  <!-- OVERLAY: Search / Locate -->
+  <div class="m-overlay" id="m-search-overlay" hidden>
+    <div class="m-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="m-search-title">
+      <h2 id="m-search-title" class="sr-only">Search assets and rooms</h2>
+      <div class="m-search-head">
+        <svg width="18" height="18"><use href="#i-search"></use></svg>
+        <input type="text" id="m-search-input" class="m-search-input" placeholder="Search asset ID, device, or room" autocomplete="off" aria-label="Search assets or rooms">
+        <button type="button" class="m-icon-btn" id="m-close-search" aria-label="Close search">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="m-search-results" id="m-search-results" role="listbox" aria-label="Search results"></div>
+    </div>
+  </div>
+
+  <!-- Toast (overlay shadow allowed) -->
+  <div class="m-toast" id="m-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Reuse real data and blueprint from desktop Floor Map -->
+  <script src="data.js"></script>
+  <script src="blueprint.js"></script>
+  <script src="mobile.js"></script>
+</body>
+</html>

@@ -289,7 +289,7 @@
       $('sheet-peek-title').textContent = `${state.selectedRoom.dept}, ${state.selectedRoom.room}`;
       $('sheet-peek-meta').textContent = 'Tap to inspect';
     } else {
-      $('sheet-peek-title').textContent = `${pending} pending requests, ${attention} due or fault`;
+      $('sheet-peek-title').textContent = `${attention} need attention, ${pending} pending`;
       $('sheet-peek-meta').textContent = state.sheetOpen ? 'Tap to close' : 'Tap to open';
     }
   }
@@ -1152,12 +1152,79 @@
     return `<span class="status-badge st-${st}">${shapeSvg}<span>${stateLabel(st)}</span></span>`;
   }
 
+  function formatCheckoutClock(hoursAgo) {
+    if (hoursAgo == null) return null;
+    const d = new Date(Date.now() - hoursAgo * 3600 * 1000);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
   function renderTriageView() {
     const reqs = [...state.requests].sort((a, b) => (a.priority === 'Urgent' ? -1 : 1) - (b.priority === 'Urgent' ? -1 : 1));
-    const alerts = state.equipment
+
+    // Needs attention: Fault, Due, held over 24h, and Urgent requests — each with one-sentence reason + Locate
+    const deviceAlerts = state.equipment
       .map(eq => ({ eq, st: getSemanticState(eq) }))
-      .filter(x => x.st === 'fault' || x.st === 'due')
-      .sort((a, b) => statePriority(b.st) - statePriority(a.st));
+      .filter(x => x.st === 'fault' || x.st === 'due' || (x.eq.status === 'In Use' && x.eq.hoursAgo >= STALE_CHECKOUT_HOURS))
+      .sort((a, b) => {
+        const diff = statePriority(b.st) - statePriority(a.st);
+        if (diff !== 0) return diff;
+        return (b.eq.hoursAgo || 0) - (a.eq.hoursAgo || 0);
+      })
+      .map(({ eq, st }) => {
+        const roomLabel = eq.room === 'Other / Unspecified' ? 'location not set' : eq.room;
+        let reason = '';
+        if (st === 'fault') {
+          reason = `Marked out of order in ${eq.dept} (${roomLabel}) and cannot be checked out.`;
+        } else if (eq.status === 'In Use' && eq.hoursAgo >= STALE_CHECKOUT_HOURS) {
+          reason = `Held in ${eq.dept}, ${roomLabel} for ${formatTimer(eq.hoursAgo)}, past the 24-hour mark.`;
+        } else if (eq.condition === 'Needs Maintenance') {
+          reason = `Marked needs maintenance in ${eq.dept} (${roomLabel}).`;
+        } else {
+          reason = `Needs review in ${eq.dept}, ${roomLabel}.`;
+        }
+        return {
+          kind: 'device',
+          eqId: eq.id,
+          title: eq.name,
+          subId: eq.id,
+          badgeHtml: `<span class="status-badge st-${st}">${stateLabel(st)}</span>`,
+          reason
+        };
+      });
+
+    const urgentReqAlerts = reqs
+      .filter(r => r.priority === 'Urgent')
+      .map(r => {
+        const eq = state.equipment.find(e => e.id === r.equipmentId);
+        return {
+          kind: 'request',
+          eqId: r.equipmentId,
+          title: eq ? eq.name : r.equipmentId,
+          subId: r.equipmentId,
+          badgeHtml: `<span class="priority-tag priority-urgent"><svg width="11" height="11"><use href="#i-flag"></use></svg><span>Urgent</span></span>`,
+          reason: `Requested ${r.createdAgo} by ${r.requestedBy} for ${r.dept}: ${r.note}.`
+        };
+      });
+
+    const attentionItems = [...deviceAlerts, ...urgentReqAlerts];
+
+    const attentionHtml = attentionItems.length
+      ? attentionItems.map(item => `
+        <div class="attn-row">
+          <div class="attn-top">
+            <div class="attn-head-left">
+              <span class="attn-title">${esc(item.title)}</span>
+              <span class="mono-sm attn-id">${esc(item.subId)}</span>
+            </div>
+            ${item.badgeHtml}
+          </div>
+          <div class="attn-bottom">
+            <p class="attn-reason">${esc(item.reason)}</p>
+            <button type="button" class="req-btn-locate attn-locate" data-action="locate" data-eq="${esc(item.eqId)}">Locate</button>
+          </div>
+        </div>
+      `).join('')
+      : `<div class="req-meta" style="padding:12px 0">Nothing needs attention right now. Select a ward below to inspect equipment.</div>`;
 
     const reqHtml = reqs.length
       ? reqs.map(r => {
@@ -1185,27 +1252,7 @@
             </div>
           `;
         }).join('')
-      : `<div class="req-meta" style="padding:12px 0">No pending equipment requests.</div>`;
-
-    const alertHtml = alerts.map(({ eq, st }) => {
-      const label = st === 'fault'
-        ? 'Out of order'
-        : (eq.condition === 'Needs Maintenance' ? 'Needs maintenance' : 'Overdue 24h');
-      const rightHtml = eq.status === 'In Use'
-        ? `<span class="alert-right">${esc(formatTimer(eq.hoursAgo))}</span>`
-        : `<span class="alert-action-label">Locate</span>`;
-      const roomLabel = eq.room === 'Other / Unspecified' ? 'Location not set' : eq.room;
-      return `
-        <button type="button" class="alert-row" data-action="inspect" data-eq="${esc(eq.id)}">
-          <span class="alert-status-col"><span class="status-badge st-${st}">${stateLabel(st)}</span></span>
-          <span class="alert-body">
-            <span class="alert-title" style="display:block">${esc(eq.name)}</span>
-            <span class="alert-meta" style="display:block"><span class="mono">${esc(eq.id)}</span>, ${esc(eq.dept)}, ${esc(roomLabel)}, ${label}</span>
-          </span>
-          ${rightHtml}
-        </button>
-      `;
-    }).join('');
+      : `<div class="req-meta" style="padding:12px 0">No pending requests. New ones appear here, or check Ready by ward below.</div>`;
 
     const wardRowsHtml = DEPARTMENTS.map(dept => {
       const items = state.equipment.filter(e => e.dept === dept);
@@ -1215,7 +1262,7 @@
       return `
         <button type="button" class="ward-row" data-action="wing" data-wing="${esc(dept)}">
           <span class="ward-row-name">${esc(dept)}</span>
-          <span class="ward-row-counts">${c.ready} ready, ${c.in_use} in use</span>
+          <span class="ward-row-counts">${c.ready} of ${items.length} ready</span>
           <span class="ward-bar" aria-hidden="true">
             <span class="ward-bar-seg-ready" style="width:${(c.ready / total) * 100}%"></span>
             <span class="ward-bar-seg-inuse" style="width:${(c.in_use / total) * 100}%"></span>
@@ -1229,6 +1276,14 @@
     wbScrollEl.innerHTML = `
       <div class="wb-section">
         <div class="wb-heading-row">
+          <h2 class="wb-heading">Needs attention</h2>
+          <span class="wb-subcount">${attentionItems.length} items</span>
+        </div>
+        <div class="triage-list">${attentionHtml}</div>
+      </div>
+
+      <div class="wb-section">
+        <div class="wb-heading-row">
           <h2 class="wb-heading">Pending requests</h2>
           <span class="wb-subcount">${reqs.length} waiting</span>
         </div>
@@ -1237,15 +1292,7 @@
 
       <div class="wb-section">
         <div class="wb-heading-row">
-          <h2 class="wb-heading">Fault and overdue</h2>
-          <span class="wb-subcount">${alerts.length} items</span>
-        </div>
-        <div class="triage-list">${alertHtml}</div>
-      </div>
-
-      <div class="wb-section">
-        <div class="wb-heading-row">
-          <h2 class="wb-heading">Ward readiness</h2>
+          <h2 class="wb-heading">Ready by ward</h2>
           <span class="wb-subcount">${state.equipment.length} total</span>
         </div>
         <div class="triage-list">${wardRowsHtml}</div>
@@ -1337,11 +1384,15 @@
     const pathInfo = roomObj ? findPath(state.you.node, roomObj.routeNode) : { meters: 0, seconds: 0 };
     const colocated = state.equipment.filter(e => e.dept === eq.dept && e.room === eq.room);
 
-    const lastSeenTag = eq.status === 'Available'
-      ? (eq.locationKind === 'last_seen'
-          ? `<span class="insp-lastseen">Last seen ${esc(eq.lastSeenAt || 'earlier')}</span>`
-          : (eq.locationKind === 'holding' ? `<span class="insp-lastseen">Holding area (location unknown)</span>` : `<span class="insp-lastseen">In department store</span>`))
-      : '';
+    const checkoutClock = formatCheckoutClock(eq.hoursAgo);
+    const locationSourceLine = eq.room === 'Other / Unspecified'
+      ? 'Room not set at last check-out'
+      : (eq.status === 'In Use'
+          ? `Room chosen at check-out${checkoutClock ? `, ${checkoutClock}` : ''}`
+          : (eq.locationKind === 'last_seen'
+              ? `Room chosen at last check-out, ${esc(eq.lastSeenAt || 'earlier')}`
+              : 'In department store'));
+    const lastSeenTag = `<span class="insp-source-line">${locationSourceLine}</span>`;
 
     const agePct = eq.hoursAgo != null ? Math.min(100, Math.round((eq.hoursAgo / STALE_CHECKOUT_HOURS) * 100)) : 0;
     const ageColor = eq.hoursAgo >= 24 ? 'var(--st-fault)' : (eq.hoursAgo >= 12 ? 'var(--st-due)' : 'var(--st-inuse)');
@@ -1425,11 +1476,11 @@
       </div>
 
       <div class="insp-actions">
-        <button type="button" class="btn-primary" id="btn-open-picker">${eq.status === 'In Use' ? 'Move room' : 'Check out to bed'}</button>
+        <button type="button" class="btn-primary" id="btn-open-picker">${eq.status === 'In Use' ? 'Move room' : 'Check out'}</button>
         <div class="insp-actions-row">
           <button type="button" class="btn-secondary" id="btn-draw-route">Show path</button>
           ${eq.status === 'In Use'
-            ? `<button type="button" class="btn-secondary" id="btn-release-eq">Release</button>`
+            ? `<button type="button" class="btn-secondary" id="btn-release-eq">Release equipment</button>`
             : `<button type="button" class="btn-secondary" id="btn-set-you">Set as You</button>`}
         </div>
       </div>
@@ -1814,7 +1865,6 @@
   document.querySelectorAll('[data-stub]').forEach(a => {
     a.addEventListener('click', e => {
       e.preventDefault();
-      showToast(`${a.dataset.stub} is outside this single-screen Floor Map prototype.`);
     });
   });
 

@@ -120,12 +120,181 @@
   ].map(item => ({ ...item, icon: iconFor(item.name) }));
 
   // Pending transfer/use requests (note: real schema has no destination room yet, so requester dept is shown)
-  const INITIAL_REQUESTS = [
-    { id: 'REQ-104', equipmentId: 'MT-ICU-003', requestedBy: 'dr.rajeev', dept: 'Emergency', priority: 'Urgent', status: 'Pending', createdAgo: '4m ago', note: 'Trauma intake needs ventilator support' },
-    { id: 'REQ-103', equipmentId: 'MT-MW-006', requestedBy: 'nurse.deepa', dept: 'Maternity Ward', priority: 'Urgent', status: 'Pending', createdAgo: '18m ago', note: 'Confirming status after 12h hold' },
-    { id: 'REQ-102', equipmentId: 'MT-OT-007', requestedBy: 'dr.anand', dept: 'Operation Theatre', priority: 'Normal', status: 'Pending', createdAgo: '32m ago', note: 'Scheduled case in Theatre 3' },
-    { id: 'REQ-101', equipmentId: 'MT-GW-006', requestedBy: 'nurse.sunita', dept: 'General Ward', priority: 'Normal', status: 'Pending', createdAgo: '1h ago', note: '48h check-in review requested' }
+  // Sample origin/destination snapshots are explicitly flagged `isSampleRoute: true`.
+  const SEED_REQUESTS = [
+    {
+      id: 'REQ-104',
+      equipmentId: 'MT-ICU-003',
+      requestedBy: 'dr.rajeev',
+      dept: 'Emergency',
+      priority: 'Urgent',
+      status: 'Pending',
+      createdAgo: '4m ago',
+      note: 'Trauma intake needs ventilator support',
+      originDept: 'ICU', originRoom: 'Bed 4',
+      destinationDept: 'Emergency', destinationRoom: 'Trauma Room',
+      isSampleRoute: true
+    },
+    {
+      id: 'REQ-103',
+      equipmentId: 'MT-MW-006',
+      requestedBy: 'nurse.deepa',
+      dept: 'Maternity Ward',
+      priority: 'Urgent',
+      status: 'Pending',
+      createdAgo: '18m ago',
+      note: 'Confirming status after 12h hold',
+      originDept: 'Maternity Ward', originRoom: 'Delivery Room 1',
+      destinationDept: null, destinationRoom: null,
+      isSampleRoute: false
+    },
+    {
+      id: 'REQ-102',
+      equipmentId: 'MT-OT-007',
+      requestedBy: 'dr.anand',
+      dept: 'Operation Theatre',
+      priority: 'Normal',
+      status: 'Pending',
+      createdAgo: '32m ago',
+      note: 'Scheduled case in Theatre 3',
+      originDept: 'Operation Theatre', originRoom: 'Recovery Room',
+      destinationDept: 'Operation Theatre', destinationRoom: 'Theatre 3',
+      isSampleRoute: true
+    },
+    {
+      id: 'REQ-101',
+      equipmentId: 'MT-GW-006',
+      requestedBy: 'nurse.sunita',
+      dept: 'General Ward',
+      priority: 'Normal',
+      status: 'Pending',
+      createdAgo: '1h ago',
+      note: '48h check-in review requested',
+      originDept: 'General Ward', originRoom: 'Room 101',
+      destinationDept: 'General Ward', destinationRoom: 'Room 104',
+      isSampleRoute: true
+    },
+    {
+      id: 'REQ-099',
+      equipmentId: 'MT-ICU-002',
+      requestedBy: 'nurse.priya',
+      dept: 'ICU',
+      priority: 'Normal',
+      status: 'Approved',
+      createdAgo: '3h ago',
+      decidedBy: 'Dr. Rao',
+      decidedAgo: '2h ago',
+      note: 'Moved for infusion setup',
+      originDept: 'ICU', originRoom: 'Equipment Store',
+      destinationDept: 'ICU', destinationRoom: 'Bed 2',
+      isSampleRoute: true
+    },
+    {
+      id: 'REQ-098',
+      equipmentId: 'MT-EM-003',
+      requestedBy: 'dr.rajeev',
+      dept: 'Emergency',
+      priority: 'Urgent',
+      status: 'Rejected',
+      createdAgo: '5h ago',
+      decidedBy: 'Dr. Rao',
+      decidedAgo: '4h ago',
+      rejectReason: 'Device needed here',
+      note: 'Requested for Triage backup',
+      originDept: 'Emergency', originRoom: 'Triage',
+      destinationDept: null, destinationRoom: null,
+      isSampleRoute: false
+    }
   ];
+
+  const INITIAL_REQUESTS = SEED_REQUESTS.filter(r => r.status === 'Pending');
+
+  // Seed users matching existing accounts across the prototype (usernames only, no emails)
+  const SEED_USERS = [
+    { id: 1, username: 'dr.rao', name: 'Dr. Rao', initials: 'DR', role: 'Manager', dept: 'ICU', active: true },
+    { id: 2, username: 'dr.mehta', name: 'Dr. Mehta', initials: 'DM', role: 'Senior Doctor', dept: 'ICU', active: true },
+    { id: 3, username: 'dr.sharma', name: 'Dr. Sharma', initials: 'DS', role: 'Senior Doctor', dept: 'Operation Theatre', active: true },
+    { id: 4, username: 'nurse.priya', name: 'Nurse Priya', initials: 'NP', role: 'Staff', dept: 'ICU', active: true },
+    { id: 5, username: 'nurse.sunita', name: 'Nurse Sunita', initials: 'NS', role: 'Staff', dept: 'General Ward', active: true },
+    { id: 6, username: 'dr.rajeev', name: 'Dr. Rajeev', initials: 'RJ', role: 'Senior Doctor', dept: 'Emergency', active: true },
+    { id: 7, username: 'tech.arjun', name: 'Tech Arjun', initials: 'TA', role: 'Staff', dept: 'Radiology', active: true },
+    { id: 8, username: 'nurse.deepa', name: 'Nurse Deepa', initials: 'ND', role: 'Staff', dept: 'Maternity Ward', active: true },
+    { id: 9, username: 'nurse.kavya', name: 'Nurse Kavya', initials: 'NK', role: 'Staff', dept: 'Emergency', active: false },
+    { id: 10, username: 'dr.anand', name: 'Dr. Anand', initials: 'DA', role: 'Senior Doctor', dept: 'Operation Theatre', active: true }
+  ];
+
+  const ROLE_DEFAULTS = {
+    'Manager': { id: 1, username: 'dr.rao', name: 'Dr. Rao', initials: 'DR', role: 'Manager', dept: 'ICU' },
+    'Senior Doctor': { id: 2, username: 'dr.mehta', name: 'Dr. Mehta', initials: 'DM', role: 'Senior Doctor', dept: 'ICU' },
+    'Staff': { id: 4, username: 'nurse.priya', name: 'Nurse Priya', initials: 'NP', role: 'Staff', dept: 'ICU' }
+  };
+
+  // Real sample entries using ONLY app.js action strings & real rooms
+  const SEED_AUDIT_LOG = [
+    { id: 18, equipmentId: 'MT-ICU-003', device: 'Ventilator C', dept: 'ICU', action: 'Checked Out', room: 'Bed 4', person: 'dr.mehta', absTime: '19 Dec, 18:14', relTime: '38m ago', daysAgo: 0 },
+    { id: 17, equipmentId: 'MT-ICU-003', device: 'Ventilator C', dept: 'ICU', action: 'Request Submitted', room: null, person: 'dr.rajeev', absTime: '19 Dec, 18:10', relTime: '42m ago', daysAgo: 0 },
+    { id: 16, equipmentId: 'MT-RD-008', device: 'Portable Monitor B', dept: 'Radiology', action: 'Condition Changed', statusHint: 'fault', detail: 'Out of Order', room: null, person: 'dr.rao', absTime: '19 Dec, 16:40', relTime: '2h ago', daysAgo: 0 },
+    { id: 15, equipmentId: 'MT-MW-006', device: 'Birthing Bed A', dept: 'Maternity Ward', action: 'Request Submitted', room: null, person: 'nurse.deepa', absTime: '19 Dec, 15:52', relTime: '3h ago', daysAgo: 0 },
+    { id: 14, equipmentId: 'MT-ICU-005', device: 'Syringe Pump A', dept: 'ICU', action: 'Checked Out', room: 'Bed 4', person: 'nurse.priya', absTime: '19 Dec, 15:30', relTime: '3h ago', daysAgo: 0 },
+    { id: 13, equipmentId: 'MT-EM-006', device: 'Crash Cart B', dept: 'Emergency', action: 'Checked Out', room: 'Trauma Room', person: 'dr.rajeev', absTime: '19 Dec, 14:45', relTime: '4h ago', daysAgo: 0 },
+    { id: 12, equipmentId: 'MT-OT-007', device: 'Infusion Pump C', dept: 'Operation Theatre', action: 'Request Submitted', room: null, person: 'dr.anand', absTime: '19 Dec, 14:20', relTime: '4h ago', daysAgo: 0 },
+    { id: 11, equipmentId: 'MT-ICU-008', device: 'Patient Monitor B', dept: 'ICU', action: 'Condition Changed', statusHint: 'due', detail: 'Needs Maintenance', room: null, person: 'dr.rao', absTime: '19 Dec, 12:08', relTime: '6h ago', daysAgo: 0 },
+    { id: 10, equipmentId: 'MT-OT-001', device: 'Anaesthesia Machine A', dept: 'Operation Theatre', action: 'Checked Out', room: 'Theatre 1', person: 'dr.sharma', absTime: '19 Dec, 11:30', relTime: '7h ago', daysAgo: 0 },
+    { id: 9, equipmentId: 'MT-RD-001', device: 'Portable X-Ray Unit A', dept: 'Radiology', action: 'Checked Out', room: 'X-Ray Room', person: 'tech.arjun', absTime: '19 Dec, 10:15', relTime: '8h ago', daysAgo: 0 },
+    { id: 8, equipmentId: 'MT-ICU-002', device: 'Infusion Pump A', dept: 'ICU', action: 'Request Approved', room: null, person: 'dr.rao', absTime: '19 Dec, 09:40', relTime: '9h ago', daysAgo: 0 },
+    { id: 7, equipmentId: 'MT-EM-003', device: 'Portable Monitor', dept: 'Emergency', action: 'Request Rejected', room: null, person: 'dr.rao', absTime: '18 Dec, 22:12', relTime: '20h ago', daysAgo: 1 },
+    { id: 6, equipmentId: 'MT-GW-006', device: 'Hospital Bed A', dept: 'General Ward', action: 'Checked Out', room: 'Room 101', person: 'nurse.sunita', absTime: '17 Dec, 18:00', relTime: '2d ago', daysAgo: 2 },
+    { id: 5, equipmentId: 'MT-GW-011', device: 'Nebulizer A', dept: 'General Ward', action: 'Condition Changed', statusHint: 'due', detail: 'Needs Maintenance', room: null, person: 'dr.rao', absTime: '17 Dec, 14:22', relTime: '2d ago', daysAgo: 2 },
+    { id: 4, equipmentId: 'MT-ICU-001', device: 'Ventilator A', dept: 'ICU', action: 'Released', room: 'Bed 1', person: 'dr.mehta', absTime: '16 Dec, 16:05', relTime: '3d ago', daysAgo: 3 },
+    { id: 3, equipmentId: 'MT-MW-001', device: 'Foetal Monitor A', dept: 'Maternity Ward', action: 'Checked Out', room: 'Labour Room 1', person: 'nurse.deepa', absTime: '15 Dec, 09:18', relTime: '4d ago', daysAgo: 4 },
+    { id: 2, equipmentId: 'MT-RD-009', device: 'Oxygen Concentrator B', dept: 'Radiology', action: 'Added new equipment "Oxygen Concentrator B" (MT-RD-009)', room: null, person: 'dr.rao', absTime: '11 Dec, 11:02', relTime: '8d ago', daysAgo: 8 },
+    { id: 1, equipmentId: 'MT-OT-013', device: 'Suction Unit C', dept: 'Operation Theatre', action: 'Condition Changed', statusHint: 'due', detail: 'Needs Maintenance', room: null, person: 'dr.rao', absTime: '02 Dec, 15:44', relTime: '17d ago', daysAgo: 17 }
+  ];
+
+  const REJECT_REASONS = [
+    'Device needed here',
+    'Already returned',
+    'Duplicate request',
+    'Wrong device'
+  ];
+
+  const ACTION_OPTIONS = [
+    'Checked Out',
+    'Released',
+    'Condition Changed',
+    'Request Submitted',
+    'Request Approved',
+    'Request Rejected',
+    'Added new equipment'
+  ];
+
+  // Sample typical hold baselines (hours) for active devices — labeled Sample in UI
+  const SAMPLE_TYPICAL_HOLD_HOURS = {
+    'MT-GW-006': 18.0,
+    'MT-GW-008': 18.0,
+    'MT-MW-006': 8.0,
+    'MT-ICU-007': 6.0
+  };
+
+  // Sample 7-day check-out counts (audit log sample series, labeled Sample in UI)
+  const CHECKOUT_DAYS = [
+    { day: '13 Dec', count: 14 },
+    { day: '14 Dec', count: 18 },
+    { day: '15 Dec', count: 21 },
+    { day: '16 Dec', count: 19 },
+    { day: '17 Dec', count: 24 },
+    { day: '18 Dec', count: 22 },
+    { day: '19 Dec', count: 16 }
+  ];
+
+  const INITIAL_RECENT_ROOMS = {
+    'ICU': ['Bed 3', 'Bed 6', "Nurses' Station"],
+    'General Ward': ['Room 102', 'Room 105', 'Equipment Store'],
+    'Emergency': ['Bay 2', 'Resus Bay', 'Triage'],
+    'Operation Theatre': ['Theatre 2', 'Recovery Room', 'Scrub Area'],
+    'Maternity Ward': ['Labour Room 2', 'Delivery Room 2', 'NICU'],
+    'Radiology': ['X-Ray Room', 'Ultrasound Room', 'Reporting Room']
+  };
 
   // Semantic state classifier (separates In Use from Fault, respects STALE_CHECKOUT_HOURS = 24)
   function getSemanticState(item) {
@@ -163,6 +332,15 @@
     DEPT_ROOMS,
     EQUIPMENT,
     INITIAL_REQUESTS,
+    SEED_REQUESTS,
+    SEED_USERS,
+    ROLE_DEFAULTS,
+    SEED_AUDIT_LOG,
+    REJECT_REASONS,
+    ACTION_OPTIONS,
+    SAMPLE_TYPICAL_HOLD_HOURS,
+    CHECKOUT_DAYS,
+    INITIAL_RECENT_ROOMS,
     getSemanticState,
     stateLabel,
     formatTimer,

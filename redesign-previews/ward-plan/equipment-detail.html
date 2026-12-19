@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MediTrack, hospital intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Reuse exact Linoleum and Ink tokens & header shell from Floor Map -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="equipment-detail.css">
+</head>
+<body class="ed-body">
+  <!-- 1.75px stroke SVG icon sprite (reused from Floor Map, zero emojis) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"></path>
+        <path d="M10 20a2 2 0 0 0 4 0"></path>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path>
+      </symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="14" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="3.5" y="14" width="6.5" height="6.5" rx="1"></rect>
+        <path d="M14 14h2.5v2.5H14zM18.5 14H20.5v2.5H18.5zM14 18.5h2.5V20.5H14zM18 18h2.5v2.5H18z"></path>
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"></path>
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="18" r="2.2"></circle>
+        <circle cx="18" cy="6" r="2.2"></circle>
+        <path d="M8.2 18H12a2 2 0 0 0 2-2V8a2 2 0 0 1 2-2"></path>
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"></path>
+        <path d="M4 4.5v4h4"></path>
+        <path d="M12 8v4l2.8 1.8"></path>
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16"></path>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </symbol>
+      <symbol id="pt-ventilator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v6M9.5 10c-2.8 0-4.5 2.2-4.5 5 0 2.5 1.2 4 3 4 1.8 0 2.8-1 3.2-2.5L12 13"></path>
+        <path d="M14.5 10c2.8 0 4.5 2.2 4.5 5 0 2.5-1.2 4-3 4-1.8 0-2.8-1-3.2-2.5L12 13"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ONE SHARED 56px HEADER -->
+  <header class="app-header ed-header">
+    <div class="header-left">
+      <a href="index.html" class="brand" aria-label="MediTrack Floor Map">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="currentColor" stroke-width="2.2"></rect>
+            <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"></path>
+          </svg>
+        </span>
+        <span class="brand-name">MediTrack</span>
+      </a>
+      <span class="live-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Live</span>
+      </span>
+    </div>
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a class="nav-item" href="index.html">Floor Map</a>
+      <a class="nav-item" href="ai-insights.html" data-nav-insights>Insights</a>
+      <a class="nav-item active" href="#equipment" aria-current="page">Equipment <span class="nav-count">61</span></a>
+      <a class="nav-item" href="requests.html">Requests <span class="nav-count">4</span></a>
+      <a class="nav-item" href="audit-log.html">Audit Log</a>
+      <a class="nav-item" href="users.html">Users</a>
+    </nav>
+
+    <div class="header-right">
+      <button type="button" class="search-trigger" id="ed-btn-search" aria-label="Search assets, rooms, or people (Ctrl+K)">
+        <svg width="16" height="16"><use href="#i-search"></use></svg>
+        <span class="search-trigger-label">Search</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+
+      <button type="button" class="icon-btn" id="ed-btn-bell" aria-label="Pending requests notifications">
+        <svg width="18" height="18"><use href="#i-bell"></use></svg>
+        <span class="bell-badge">4</span>
+      </button>
+
+      <button type="button" class="icon-btn ed-desktop-only" id="ed-btn-theme" aria-label="Toggle dark theme">
+        <svg width="18" height="18" id="ed-theme-icon"><use href="#i-moon"></use></svg>
+      </button>
+
+      <button type="button" class="user-btn ed-desktop-only" id="ed-btn-user" aria-label="User role menu">
+        <span class="user-initials" id="ed-user-initials">DR</span>
+        <span class="user-name" id="ed-user-name">Dr. Rao</span>
+      </button>
+
+      <a class="scan-btn ed-desktop-only" href="scanner.html">
+        <svg width="18" height="18"><use href="#i-qr"></use></svg>
+        <span>Scan QR</span>
+      </a>
+
+      <button type="button" class="icon-btn ed-mobile-only" id="ed-btn-menu" aria-label="Open menu">
+        <svg width="20" height="20"><use href="#i-menu"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN PAGE CONTENT -->
+  <main class="ed-main">
+    <div class="ed-top-row">
+      <a href="index.html" class="ed-back-link">
+        <svg width="18" height="18"><use href="#i-back"></use></svg>
+        <span>Back to Equipment</span>
+      </a>
+      <span class="ed-role-pill" id="ed-role-indicator">Manager</span>
+    </div>
+
+    <!-- Two columns on desktop (60% left / 40% right); single column on mobile (plan first) -->
+    <div class="ed-grid">
+      <!-- LEFT 60%: "Where it is" plan crop + live timer 24h bar + audit history timeline -->
+      <section class="ed-col-left" aria-label="Location and audit history">
+        <div class="ed-section">
+          <div class="ed-section-head">
+            <h2 class="ed-section-title">Where it is</h2>
+            <span class="ed-route-meta" id="ed-route-meta">
+              <svg width="15" height="15" aria-hidden="true"><use href="#i-route"></use></svg>
+              <span class="mono" id="ed-distance-text">—</span>
+            </span>
+          </div>
+
+          <div class="ed-plan-frame">
+            <svg id="ed-crop-svg" role="img" aria-label="ICU department floor plan crop showing Bed 4 and walking path from Nurses' Station" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+
+          <div class="ed-plan-caption" id="ed-plan-caption">
+            <span>Dashed path from <strong>You</strong> (ICU, Nurses' Station) to <strong>Bed 4</strong>.</span>
+          </div>
+        </div>
+
+        <!-- Live timer & 24-hour forgotten-device mark -->
+        <div class="ed-section" id="ed-timer-section">
+          <div class="ed-section-head">
+            <h2 class="ed-section-title">Hold timer</h2>
+            <span class="ed-timer-big mono" id="ed-timer-bar-readout">04h 18m 00s</span>
+          </div>
+          <div class="ed-age-wrap">
+            <div class="ed-age-track" role="progressbar" aria-label="Hold duration against 24-hour threshold" aria-valuemin="0" aria-valuemax="24" id="ed-age-track">
+              <div class="ed-age-fill" id="ed-age-fill"></div>
+              <span class="ed-age-mark" aria-hidden="true"></span>
+            </div>
+            <div class="ed-age-labels">
+              <span class="mono">0h</span>
+              <span class="mono">12h</span>
+              <span class="mono ed-mark-label">24h mark</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Usage summary computed from the device's audit log -->
+        <div class="ed-section" id="ed-usage-section">
+          <div class="ed-section-head">
+            <h2 class="ed-section-title">Usage</h2>
+            <span class="ed-section-sub">From audit log</span>
+          </div>
+          <dl class="ed-usage-grid" id="ed-usage-grid"></dl>
+        </div>
+
+        <!-- History timeline from audit log -->
+        <div class="ed-section" id="ed-history-section">
+          <div class="ed-section-head">
+            <h2 class="ed-section-title">History</h2>
+            <span class="ed-section-sub" id="ed-history-count">4 entries</span>
+          </div>
+          <ol class="ed-timeline" id="ed-timeline" aria-label="Audit log history"></ol>
+        </div>
+      </section>
+
+      <!-- RIGHT 40%: Identity, plain fact list, Manager condition segmented control, actions -->
+      <aside class="ed-col-right" aria-label="Device summary and actions">
+        <div class="ed-identity">
+          <span class="ed-prod-icon" aria-hidden="true">
+            <svg width="26" height="26"><use href="#pt-ventilator"></use></svg>
+          </span>
+          <div class="ed-id-copy">
+            <h1 class="ed-device-name" id="ed-device-name">Ventilator B</h1>
+            <div class="ed-device-id mono" id="ed-device-id">MT-ICU-003</div>
+          </div>
+        </div>
+
+        <div class="ed-status-row" id="ed-status-row">
+          <!-- Status shape + label badge, condition text -->
+        </div>
+
+        <dl class="ed-facts" id="ed-facts">
+          <!-- Plain fact list: Department, Room, Held by, Since, Timer -->
+        </dl>
+
+        <!-- Manager-only 3-way condition segmented control with status shapes -->
+        <div class="ed-cond-block" id="ed-cond-block" hidden>
+          <div class="ed-cond-label" id="ed-cond-label">Condition</div>
+          <div class="ed-segmented" role="radiogroup" aria-labelledby="ed-cond-label" id="ed-cond-control">
+            <!-- Populated dynamically with status shapes -->
+          </div>
+        </div>
+
+        <!-- Desktop inline actions (mirrored in pinned bottom bar on mobile) -->
+        <div class="ed-actions-desktop" id="ed-actions-desktop"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Mobile pinned bottom action bar -->
+  <div class="ed-mobile-bar" id="ed-mobile-bar" aria-label="Device actions"></div>
+
+  <!-- User / Role / Theme Menu Overlay -->
+  <div class="ed-overlay" id="ed-menu-overlay" hidden>
+    <div class="ed-menu-panel" role="dialog" aria-modal="true" aria-labelledby="ed-menu-title">
+      <div class="ed-menu-head">
+        <h2 id="ed-menu-title" class="ed-menu-title">Account and preview</h2>
+        <button type="button" class="icon-btn" id="ed-menu-close" aria-label="Close menu">
+          <svg width="18" height="18"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="ed-menu-group">
+        <div class="ed-menu-label">Role</div>
+        <div class="ed-menu-choices">
+          <button type="button" class="ed-choice-btn" data-role="Manager">Manager</button>
+          <button type="button" class="ed-choice-btn" data-role="Senior Doctor">Senior Doctor</button>
+          <button type="button" class="ed-choice-btn" data-role="Staff">Staff</button>
+        </div>
+      </div>
+      <div class="ed-menu-group">
+        <div class="ed-menu-label">Scenario</div>
+        <div class="ed-menu-choices ed-menu-wrap">
+          <button type="button" class="ed-choice-btn" data-scenario="active">In use (4h 18m)</button>
+          <button type="button" class="ed-choice-btn" data-scenario="lastseen">Available (last seen)</button>
+          <button type="button" class="ed-choice-btn" data-scenario="overdue">Past 24h (Due)</button>
+          <button type="button" class="ed-choice-btn" data-scenario="fault">Out of Order (Fault)</button>
+        </div>
+      </div>
+      <div class="ed-menu-group">
+        <button type="button" class="ed-menu-action" id="ed-menu-theme">
+          <svg width="18" height="18"><use href="#i-moon"></use></svg>
+          <span id="ed-menu-theme-text">Switch to dark theme</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast (overlay shadow allowed) -->
+  <div class="ed-toast" id="ed-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Reuse real Floor Map architectural blueprint & walking graph -->
+  <script src="data.js"></script>
+  <script src="blueprint.js"></script>
+  <script src="equipment-detail.js"></script>
+</body>
+</html>

@@ -2,18 +2,30 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MediTrack — Ward Plan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MediTrack, hospital intelligence</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Reuse exact Linoleum and Ink tokens, components, and page styles -->
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="equipment-detail.css">
+  <link rel="stylesheet" href="requests.css">
+  <link rel="stylesheet" href="audit-log.css">
+  <link rel="stylesheet" href="users.css">
+  <link rel="stylesheet" href="ai-insights.css">
+  <link rel="stylesheet" href="scanner.css">
+  <link rel="stylesheet" href="room-picker.css">
+  <link rel="stylesheet" href="states.css">
+  <link rel="stylesheet" href="app-shell.css">
+  <link rel="stylesheet" href="equipment.css">
 </head>
 <body>
-  <!-- Inline 1.75px stroke SVG icon sprite (zero emojis) -->
+  <!-- Single inline 1.75px stroke SVG icon sprite (zero emojis, zero sparkles) -->
   <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
     <defs>
-      <!-- UI icons -->
       <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="7"></circle>
         <path d="M20 20l-3.5-3.5"></path>
@@ -66,7 +78,7 @@
       <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 12.5l4.5 4.5L19 7.5"></path>
       </symbol>
-      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="8"></circle>
         <path d="M12 7.5V12l3 2"></path>
       </symbol>
@@ -77,6 +89,12 @@
       <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"></path>
       </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1"></rect>
+        <rect x="13.5" y="3.5" width="7" height="7" rx="1"></rect>
+        <rect x="3.5" y="13.5" width="7" height="7" rx="1"></rect>
+        <rect x="13.5" y="13.5" width="7" height="7" rx="1"></rect>
+      </symbol>
       <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 13l2.2-6h11.6L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"></path>
         <path d="M4 13h4.5l1.5 2.5h4L15.5 13H20"></path>
@@ -84,9 +102,92 @@
       <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
         <path d="M4 7h16M4 12h16M4 17h16"></path>
       </symbol>
+      <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <circle cx="5.5" cy="12" r="1.5" fill="currentColor"></circle>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+        <circle cx="18.5" cy="12" r="1.5" fill="currentColor"></circle>
+      </symbol>
       <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 21V4"></path>
         <path d="M5 4h12l-2.5 4.5L17 13H5"></path>
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"></path>
+        <path d="M4 4.5v4h4"></path>
+        <path d="M12 8v4l2.8 1.8"></path>
+      </symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"></path>
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+        <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+        <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+      </symbol>
+      <symbol id="i-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"></path>
+        <path d="M9 9h6M9 13h6M9 17h4"></path>
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9.5" cy="8.5" r="3"></circle>
+        <path d="M3.5 19c1.2-3.2 3.3-4.6 6-4.6s4.8 1.4 6 4.6"></path>
+        <circle cx="17" cy="9.5" r="2.2"></circle>
+        <path d="M16 14.8c2 .3 3.5 1.5 4.5 3.8"></path>
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 17l5-5 4 4 7-8"></path>
+        <path d="M16 8h4v4"></path>
+      </symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.5" y="5.5" width="19" height="13" rx="2"></rect>
+        <path d="M6.5 9.5h.01M10 9.5h.01M13.5 9.5h.01M17 9.5h.01M6.5 13h.01M17 13h.01M9.5 14.5h5"></path>
+      </symbol>
+      <symbol id="i-camera-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3l18 18"></path>
+        <path d="M10.5 6h3.5l1.5 2H19a2 2 0 0 1 2 2v7"></path>
+        <path d="M17.5 19H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2"></path>
+        <path d="M9.8 10.6a3 3 0 0 0 3.6 3.6"></path>
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5L21 19.5H3Z"></path>
+        <path d="M12 10v4"></path>
+        <circle cx="12" cy="16.8" r="0.7" fill="currentColor"></circle>
+      </symbol>
+      <symbol id="i-wifi-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 2l20 20"></path>
+        <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
+        <path d="M5 12.8a10 10 0 0 1 5.2-2.6M16.7 11a10 10 0 0 1 2.3 1.8"></path>
+        <path d="M2 8.8a15 15 0 0 1 4.2-2.8M11 5.1A15 15 0 0 1 22 8.8"></path>
+        <circle cx="12" cy="20" r="0.8" fill="currentColor"></circle>
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 11a8 8 0 1 0-2 5.4"></path>
+        <path d="M20 5v6h-6"></path>
+      </symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12a8 8 0 1 1 2.3 5.6"></path>
+        <path d="M4 16v-4h4"></path>
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4"></path>
+        <path d="M10 16l-4-4 4-4"></path>
+        <path d="M6 12h10"></path>
+      </symbol>
+      <symbol id="i-columns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2"></rect>
+        <path d="M9.5 4.5v15M14.5 4.5v15"></path>
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9.5l6 6 6-6"></path>
+      </symbol>
+      <symbol id="i-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 14.5l6-6 6 6"></path>
+      </symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 9.5l4-4 4 4M8 14.5l4 4 4-4"></path>
       </symbol>
 
       <!-- Medical product type icons (1.75px stroke, no emojis) -->
@@ -138,10 +239,10 @@
     </defs>
   </svg>
 
-  <!-- ONE SHARED 56px HEADER -->
-  <header class="app-header">
+  <!-- ONE SHARED 56px HEADER (built once, never redrawn across pages) -->
+  <header class="app-header" id="app-header" hidden>
     <div class="header-left">
-      <a href="#floor-map" class="brand" aria-label="MediTrack Floor Map">
+      <a href="#/map" class="brand" aria-label="MediTrack Floor Map">
         <span class="brand-mark" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
             <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="currentColor" stroke-width="2.2"></rect>
@@ -150,19 +251,20 @@
         </span>
         <span class="brand-name">MediTrack</span>
       </a>
-      <span class="live-pill" title="Connected to floor plan state">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span>Live</span>
+      <span class="live-pill" id="header-conn-pill" title="Data connection state">
+        <span class="live-dot" id="header-live-dot" aria-hidden="true"></span>
+        <span id="header-conn-label">Live</span>
       </span>
     </div>
 
-    <nav class="header-nav" aria-label="Primary navigation">
-      <a class="nav-item active" href="#floor-map" aria-current="page">Floor Map</a>
-      <a class="nav-item" href="#equipment" data-stub="Equipment directory">Equipment <span class="nav-count" id="nav-eq-count">61</span></a>
-      <a class="nav-item" href="#requests" data-stub="Requests queue">Requests <span class="nav-count" id="nav-req-count">4</span></a>
-      <a class="nav-item" href="#audit" data-stub="Audit log">Audit Log</a>
-      <a class="nav-item" href="#users" data-stub="User management">Users</a>
-      <a class="nav-item" href="#ai" data-stub="AI insights">AI Insights</a>
+    <nav class="header-nav" id="header-nav" aria-label="Primary navigation">
+      <a class="nav-item active" href="#/map" data-nav-id="map" aria-current="page">Floor Map</a>
+      <a class="nav-item" href="#/equipment" data-nav-id="equipment">Equipment <span class="nav-count" id="nav-eq-count">61</span></a>
+      <a class="nav-item" href="#/requests" data-nav-id="requests">Requests <span class="nav-count" id="nav-req-count">4</span></a>
+      <a class="nav-item" href="#/audit-log" data-nav-id="audit-log">Audit Log</a>
+      <a class="nav-item" href="#/users" data-nav-id="users">Users</a>
+      <a class="nav-item" href="#/insights" data-nav-id="insights">AI Insights</a>
+      <span class="nav-underline" id="nav-underline" aria-hidden="true"></span>
     </nav>
 
     <div class="header-right">
@@ -172,18 +274,18 @@
         <kbd>Ctrl+K</kbd>
       </button>
 
-      <button type="button" class="icon-btn" id="btn-bell" aria-label="Pending requests notifications">
+      <button type="button" class="icon-btn" id="btn-bell" aria-label="Pending requests notifications" aria-expanded="false" aria-controls="bell-popover">
         <svg width="18" height="18"><use href="#i-bell"></use></svg>
         <span class="bell-badge" id="bell-count">4</span>
       </button>
 
-      <button type="button" class="icon-btn" id="btn-theme" aria-label="Switch to Night shift theme" title="Toggle Night shift">
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Switch to dark theme" title="Toggle theme">
         <svg width="18" height="18" id="theme-icon"><use href="#i-moon"></use></svg>
       </button>
 
-      <button type="button" class="user-btn" id="btn-user" aria-label="Signed in as Dr. Rao, Manager">
-        <span class="user-initials">DR</span>
-        <span class="user-name">Dr. Rao</span>
+      <button type="button" class="user-btn" id="btn-user" aria-label="Open user menu" aria-expanded="false" aria-controls="user-popover">
+        <span class="user-initials" id="header-user-initials">DR</span>
+        <span class="user-name" id="header-user-name">Dr. Rao</span>
       </button>
 
       <button type="button" class="scan-btn" id="btn-scan-qr">
@@ -193,142 +295,68 @@
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE: FULL-HEIGHT MAP + ~400px WORKBENCH -->
-  <main class="workspace">
-    <!-- MAP REGION -->
-    <section class="map-stage" aria-label="Hospital Ward Plan">
-      <!-- Top overlay toolbar: Wing jump (desktop + mobile chips) + semantic status legend -->
-      <div class="map-topbar">
-        <div class="wing-chips" id="wing-chips" role="tablist" aria-label="Jump to ward">
-          <button type="button" class="wing-chip active" data-wing="ALL" role="tab" aria-selected="true">All wards</button>
-          <button type="button" class="wing-chip" data-wing="ICU" role="tab" aria-selected="false">ICU</button>
-          <button type="button" class="wing-chip" data-wing="General Ward" role="tab" aria-selected="false">General Ward</button>
-          <button type="button" class="wing-chip" data-wing="Emergency" role="tab" aria-selected="false">Emergency</button>
-          <button type="button" class="wing-chip" data-wing="Operation Theatre" role="tab" aria-selected="false">Operation Theatre</button>
-          <button type="button" class="wing-chip" data-wing="Maternity Ward" role="tab" aria-selected="false">Maternity Ward</button>
-          <button type="button" class="wing-chip" data-wing="Radiology" role="tab" aria-selected="false">Radiology</button>
-        </div>
+  <!-- Slim connection banner under header (shown only when Offline / Reconnecting via States page) -->
+  <div class="app-net-banner" id="app-net-banner" role="status" aria-live="polite" hidden>
+    <svg width="16" height="16" id="app-net-icon" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+    <span id="app-net-text"></span>
+  </div>
 
-        <div class="legend-strip" aria-label="Equipment status key">
-          <button type="button" class="legend-item" data-filter="all" aria-pressed="true">
-            <span>All</span>
-            <span class="legend-count" id="lg-all">61</span>
-          </button>
-          <button type="button" class="legend-item" data-filter="ready" aria-pressed="false">
-            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-              <circle cx="8" cy="8" r="6" fill="var(--room)" stroke="var(--st-ready)" stroke-width="2"></circle>
-              <path d="M5.2 8.2l1.8 1.8 3.8-3.8" fill="none" stroke="var(--st-ready)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-            <span>Ready</span>
-            <span class="legend-count" id="lg-ready">0</span>
-          </button>
-          <button type="button" class="legend-item" data-filter="in_use" aria-pressed="false">
-            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-              <rect x="2" y="2" width="12" height="12" rx="3" fill="var(--st-inuse)"></rect>
-              <circle cx="8" cy="8" r="3.4" fill="none" stroke="var(--on-inuse)" stroke-width="1.4"></circle>
-              <path d="M8 6.2V8l1.4.9" fill="none" stroke="var(--on-inuse)" stroke-width="1.4" stroke-linecap="round"></path>
-            </svg>
-            <span>In use</span>
-            <span class="legend-count" id="lg-inuse">0</span>
-          </button>
-          <button type="button" class="legend-item" data-filter="due" aria-pressed="false">
-            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 2L14.5 13.5H1.5Z" fill="var(--st-due)" stroke="var(--room)" stroke-width="0.6" stroke-linejoin="round"></path>
-              <path d="M8 6.2v3.2" stroke="var(--on-due)" stroke-width="1.6" stroke-linecap="round"></path>
-              <circle cx="8" cy="11.4" r="0.85" fill="var(--on-due)"></circle>
-            </svg>
-            <span>Due</span>
-            <span class="legend-count" id="lg-due">0</span>
-          </button>
-          <button type="button" class="legend-item" data-filter="fault" aria-pressed="false">
-            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 1.2L14.8 8L8 14.8L1.2 8Z" fill="var(--st-fault)"></path>
-              <path d="M8 5v3.6" stroke="var(--on-fault)" stroke-width="1.8" stroke-linecap="round"></path>
-              <circle cx="8" cy="10.9" r="0.95" fill="var(--on-fault)"></circle>
-            </svg>
-            <span>Fault</span>
-            <span class="legend-count" id="lg-fault">0</span>
-          </button>
-        </div>
-      </div>
+  <!-- Dynamic route outlet (only region swapped on route change) -->
+  <main id="view-root" class="view-root"></main>
 
-      <!-- Desktop + Tablet full architectural SVG viewport -->
-      <div class="svg-viewport" id="svg-viewport">
-        <svg id="floor-svg" role="img" aria-label="Ward Plan architectural floor map showing six hospital departments, beds, corridors, and equipment positions" xmlns="http://www.w3.org/2000/svg"></svg>
-
-        <!-- Active walking route readout banner (shown only during Locate) -->
-        <div class="route-banner" id="route-banner" hidden>
-          <svg width="16" height="16"><use href="#i-route"></use></svg>
-          <span id="route-banner-text"></span>
-          <button type="button" class="text-btn" id="btn-clear-route">Clear path</button>
-        </div>
-      </div>
-
-      <!-- Dedicated map control bar OUTSIDE the plan area (never covers any room) -->
-      <div class="map-bottombar" aria-label="Map zoom and current location">
-        <div class="zoom-controls" aria-label="Map zoom controls">
-          <div class="zoom-level-readout" id="zoom-level-label" title="Current semantic zoom level">Floor</div>
-          <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Zoom out">
-            <svg width="16" height="16"><use href="#i-minus"></use></svg>
-          </button>
-          <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Zoom in">
-            <svg width="16" height="16"><use href="#i-plus"></use></svg>
-          </button>
-          <button type="button" class="zoom-btn zoom-fit" id="btn-zoom-fit" aria-label="Fit entire floor plan">
-            <svg width="15" height="15"><use href="#i-fit"></use></svg>
-            <span>Fit</span>
-          </button>
-        </div>
-
-        <div class="you-chip" id="you-chip">
-          <span class="you-dot" aria-hidden="true"></span>
-          <span>You are at <strong id="you-location-label">ICU, Nurses' Station</strong></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- RIGHT WORKBENCH (~400px Desktop / Bottom Sheet Mobile) -->
-    <aside class="workbench" id="workbench" aria-label="Triage and device inspector">
-      <button type="button" class="sheet-handle-btn" id="sheet-handle-btn" aria-expanded="false" aria-controls="workbench-scroll">
-        <span class="sheet-grabber" aria-hidden="true"></span>
-        <span class="sheet-peek-row">
-          <span class="sheet-peek-title" id="sheet-peek-title">4 pending requests</span>
-          <span class="sheet-peek-meta" id="sheet-peek-meta">Tap to open</span>
-        </span>
-      </button>
-
-      <div class="workbench-scroll" id="workbench-scroll">
-        <!-- Rendered dynamically: Triage view (default) OR Device/Room Inspector -->
-      </div>
-    </aside>
-  </main>
-
-  <!-- MOBILE THUMB DOCK (390px) -->
-  <nav class="mobile-dock" aria-label="Mobile navigation">
-    <button type="button" class="dock-btn active" id="dock-map" aria-current="page">
+  <!-- Shared phone thumb dock (auto-shown <= 780px when authenticated) -->
+  <nav class="m-dock" id="mobile-dock" aria-label="Mobile navigation" hidden>
+    <button type="button" class="m-dock-btn active" id="m-dock-map" data-dock="map" aria-current="page">
       <svg width="20" height="20"><use href="#i-map"></use></svg>
-      <span>Map</span>
+      <span>Floor Map</span>
     </button>
-    <button type="button" class="dock-btn" id="dock-requests">
-      <svg width="20" height="20"><use href="#i-inbox"></use></svg>
+    <button type="button" class="m-dock-btn" id="m-dock-eq" data-dock="equipment">
+      <svg width="20" height="20"><use href="#i-grid"></use></svg>
+      <span>Equipment</span>
+    </button>
+    <button type="button" class="m-dock-scan" id="m-dock-scan" aria-label="Scan QR code">
+      <svg width="24" height="24"><use href="#i-qr"></use></svg>
+    </button>
+    <button type="button" class="m-dock-btn" id="m-dock-req" data-dock="requests">
+      <span class="m-dock-icon-wrap">
+        <svg width="20" height="20"><use href="#i-inbox"></use></svg>
+        <span class="m-dock-badge" id="m-dock-req-count">4</span>
+      </span>
       <span>Requests</span>
-      <span class="dock-badge" id="dock-req-badge">4</span>
     </button>
-    <button type="button" class="dock-scan-btn" id="dock-scan-qr" aria-label="Scan QR code">
-      <svg width="20" height="20"><use href="#i-qr"></use></svg>
-      <span>Scan QR</span>
-    </button>
-    <button type="button" class="dock-btn" id="dock-search">
-      <svg width="20" height="20"><use href="#i-search"></use></svg>
-      <span>Locate</span>
-    </button>
-    <button type="button" class="dock-btn" id="dock-theme">
-      <svg width="20" height="20" id="dock-theme-icon"><use href="#i-moon"></use></svg>
-      <span>Theme</span>
+    <button type="button" class="m-dock-btn" id="m-dock-more" data-dock="more" aria-expanded="false" aria-controls="more-sheet">
+      <svg width="20" height="20"><use href="#i-more"></use></svg>
+      <span>More</span>
     </button>
   </nav>
 
-  <!-- INTERACTION 2: CTRL+K LOCATE PALETTE (overlay shadow allowed) -->
+  <!-- USER MENU POPOVER (with Demo tools, Reset sample data, Sign out) -->
+  <div class="popover-backdrop" id="user-popover" hidden>
+    <div class="popover-panel" id="user-popover-panel" role="dialog" aria-modal="false" aria-label="Account and demo tools"></div>
+  </div>
+
+  <!-- BELL NOTIFICATIONS POPOVER (desktop) / BOTTOM SHEET (phone) -->
+  <div class="popover-backdrop bell-backdrop" id="bell-popover" hidden>
+    <div class="popover-panel popover-bell" id="bell-popover-panel" role="dialog" aria-modal="false" aria-label="Notifications"></div>
+  </div>
+
+  <!-- MOBILE MORE SHEET -->
+  <div class="m-overlay m-overlay-bottom" id="more-sheet" hidden>
+    <div class="m-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="more-sheet-title">
+      <div class="m-overlay-head">
+        <div>
+          <h2 id="more-sheet-title" class="m-overlay-title">More pages</h2>
+          <p class="m-overlay-sub" id="more-sheet-sub"></p>
+        </div>
+        <button type="button" class="m-icon-btn" id="more-sheet-close" aria-label="Close menu">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="m-more-list" id="more-sheet-list"></div>
+    </div>
+  </div>
+
+  <!-- SHARED CTRL+K LOCATE PALETTE -->
   <div class="modal-backdrop" id="locate-modal" role="dialog" aria-modal="true" aria-labelledby="locate-title" hidden>
     <div class="modal-panel locate-panel">
       <div class="locate-head">
@@ -347,49 +375,171 @@
     </div>
   </div>
 
-  <!-- INTERACTION 3: ROOM PICKER MINI-PLAN (tap the bed) -->
-  <div class="modal-backdrop" id="picker-modal" role="dialog" aria-modal="true" aria-labelledby="picker-title" hidden>
-    <div class="modal-panel picker-panel">
-      <div class="picker-head">
-        <div>
-          <h2 id="picker-title" class="picker-title">Choose a bed or room</h2>
-          <p class="picker-subtitle" id="picker-subtitle">Tap an open room to check out this device</p>
+  <!-- SHARED QR SCANNER OVERLAY -->
+  <div class="sc-overlay" id="sc-overlay" role="dialog" aria-modal="true" aria-labelledby="sc-dialog-title" hidden>
+    <div class="sc-shell" id="sc-shell" data-mode="viewfinder">
+      <h1 id="sc-dialog-title" class="sr-only">Scan equipment QR code</h1>
+
+      <section class="sc-viewfinder" id="sc-viewfinder" aria-label="Camera viewfinder">
+        <video class="sc-camera-feed" id="sc-video" playsinline muted hidden></video>
+        <div class="sc-vf-top">
+          <div class="sc-vf-title">Scan QR</div>
+          <button type="button" class="sc-vf-close" id="sc-btn-close" aria-label="Close scanner">
+            <svg width="22" height="22"><use href="#i-close"></use></svg>
+          </button>
         </div>
-        <button type="button" class="icon-btn-sm" id="btn-close-picker" aria-label="Close room picker">
-          <svg width="16" height="16"><use href="#i-close"></use></svg>
+        <div class="sc-vf-center">
+          <div class="sc-guide-frame" aria-hidden="true">
+            <span class="sc-corner sc-tl"></span>
+            <span class="sc-corner sc-tr"></span>
+            <span class="sc-corner sc-bl"></span>
+            <span class="sc-corner sc-br"></span>
+            <div class="sc-guide-hint-label mono" id="sc-guide-status">Camera ready</div>
+          </div>
+          <p class="sc-vf-instruction">Align the asset QR label inside the square</p>
+        </div>
+        <div class="sc-vf-bottom">
+          <button type="button" class="sc-vf-manual-btn" id="sc-btn-to-manual">
+            <svg width="20" height="20"><use href="#i-keyboard"></use></svg>
+            <span>Type the asset ID instead</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="sc-sheet" id="sc-result-sheet" aria-label="Scan result" hidden>
+        <div class="sc-sheet-grab" aria-hidden="true"><span></span></div>
+        <div id="sc-result-content"></div>
+      </section>
+
+      <section class="sc-panel-screen" id="sc-manual-screen" aria-label="Enter asset ID manually" hidden>
+        <div class="sc-panel-head">
+          <button type="button" class="sc-icon-btn" id="sc-manual-back" aria-label="Back to camera">
+            <svg width="20" height="20"><use href="#i-back"></use></svg>
+          </button>
+          <h2 class="sc-panel-title">Type the asset ID</h2>
+          <button type="button" class="sc-icon-btn" id="sc-manual-close" aria-label="Close scanner">
+            <svg width="20" height="20"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <form class="sc-manual-form" id="sc-manual-form" novalidate>
+          <label class="sc-label" for="sc-manual-input">Asset ID</label>
+          <input
+            type="text"
+            id="sc-manual-input"
+            class="sc-input mono"
+            placeholder="MT-ICU-002"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-describedby="sc-manual-help sc-manual-error"
+          >
+          <p class="sc-help" id="sc-manual-help">Printed below the QR code on the equipment label.</p>
+          <p class="sc-field-error" id="sc-manual-error" role="alert" hidden></p>
+          <button type="submit" class="sc-btn-primary" id="sc-manual-submit">Find device</button>
+          <button type="button" class="sc-btn-secondary" id="sc-manual-camera">Use camera instead</button>
+        </form>
+      </section>
+
+      <section class="sc-panel-screen" id="sc-error-screen" aria-label="Scanner message" hidden>
+        <div class="sc-panel-head">
+          <span style="width:44px;flex-shrink:0" aria-hidden="true"></span>
+          <h2 class="sc-panel-title" id="sc-error-header">Scanner</h2>
+          <button type="button" class="sc-icon-btn" id="sc-error-close" aria-label="Close scanner">
+            <svg width="20" height="20"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="sc-error-body" id="sc-error-body"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- SHARED ROOM PICKER (Tap-the-bed mini-plan modal / phone bottom sheet) -->
+  <div class="rp-overlay" id="rp-overlay" role="dialog" aria-modal="true" aria-labelledby="rp-title" hidden>
+    <div class="rp-sheet" id="rp-sheet">
+      <div class="rp-grabber-row" aria-hidden="true"><span></span></div>
+      <div class="rp-head">
+        <div class="rp-head-copy">
+          <h1 id="rp-title" class="rp-title">Where is this device going?</h1>
+          <p class="rp-sub" id="rp-sub"></p>
+        </div>
+        <button type="button" class="rp-close-btn" id="rp-btn-close" aria-label="Close room picker">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
         </button>
       </div>
-
-      <div class="picker-recents" id="picker-recents" aria-label="Recent rooms"></div>
-
-      <div class="picker-svg-wrap">
-        <svg id="picker-svg" role="group" aria-label="Department mini-plan for selecting a bed or room" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="rp-recents-bar" aria-label="Recent rooms">
+        <span class="rp-recents-label">Recent</span>
+        <div class="rp-recents-chips" id="rp-recents-chips"></div>
       </div>
-
-      <div class="picker-legend">
-        <span class="picker-key"><span class="pk-box pk-open"></span>Open bed or room</span>
-        <span class="picker-key"><span class="pk-box pk-occ"></span>Occupied (dimmed)</span>
-        <span class="picker-key"><span class="pk-box pk-hold"></span>Unknown holding</span>
-      </div>
-
-      <div class="picker-foot">
-        <div class="picker-selection" id="picker-selection">No room selected yet</div>
-        <div class="picker-actions">
-          <button type="button" class="btn-secondary" id="btn-cancel-picker">Cancel</button>
-          <button type="button" class="btn-primary" id="btn-confirm-picker" disabled>Assign room</button>
+      <div class="rp-body">
+        <div class="rp-plan-wrap" id="rp-plan-wrap">
+          <svg id="rp-plan-svg" role="group" aria-label="Department mini-plan for selecting a bed or room" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
+        <div class="rp-unknown-wrap">
+          <button type="button" class="rp-unknown-btn" id="rp-unknown-btn" aria-pressed="false">Not sure of the room</button>
+        </div>
+        <div class="rp-legend" aria-label="Plan key">
+          <span class="rp-key"><span class="rp-sw rp-sw-free"></span>Free</span>
+          <span class="rp-key"><span class="rp-sw rp-sw-occ"></span>Occupied</span>
+          <span class="rp-key"><span class="rp-sw rp-sw-sel"></span>Selected</span>
+        </div>
+      </div>
+      <div class="rp-foot">
+        <button type="button" class="rp-btn-cancel" id="rp-btn-cancel">Cancel</button>
+        <button type="button" class="rp-btn-confirm" id="rp-btn-confirm" disabled>Select a room</button>
       </div>
     </div>
   </div>
 
-  <!-- Minimal tooltip for hover inspection (overlay shadow allowed) -->
+  <!-- SHARED REQUEST EQUIPMENT MODAL -->
+  <div class="modal-backdrop" id="request-modal" role="dialog" aria-modal="true" aria-labelledby="req-modal-title" hidden>
+    <div class="modal-panel" style="max-width:440px">
+      <div class="us-dialog-head">
+        <h2 id="req-modal-title" class="us-dialog-title">Request equipment</h2>
+        <button type="button" class="icon-btn" id="req-modal-close" aria-label="Close request dialog">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <form class="req-modal-body" id="req-modal-form" novalidate>
+        <div id="req-modal-device-summary" style="font-size:14px;color:var(--ink-2)"></div>
+        <div class="req-modal-field">
+          <span>Priority</span>
+          <div class="req-pri-group" role="radiogroup" aria-label="Request priority">
+            <button type="button" class="req-pri-btn is-active" data-req-pri="Normal" role="radio" aria-checked="true">Normal</button>
+            <button type="button" class="req-pri-btn" data-req-pri="Urgent" role="radio" aria-checked="false">Urgent</button>
+          </div>
+        </div>
+        <label class="req-modal-field">
+          <span>Note</span>
+          <input type="text" id="req-modal-note" class="req-modal-input" placeholder="Why do you need this device?" autocomplete="off">
+        </label>
+        <p class="us-form-error" id="req-modal-error" role="alert" hidden></p>
+        <div class="us-dialog-foot">
+          <button type="button" class="btn-secondary" id="req-modal-cancel">Cancel</button>
+          <button type="submit" class="btn-primary" id="req-modal-submit">Submit request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Global hover tooltip & toast -->
   <div class="map-tooltip" id="map-tooltip" role="tooltip" hidden></div>
+  <div class="app-toast" id="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Accessible toast notification (overlay shadow allowed) -->
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
+  <!-- Core data, blueprint, store, helpers, overlays, views, router -->
   <script src="data.js"></script>
   <script src="blueprint.js"></script>
-  <script src="app.js"></script>
+  <script src="store.js"></script>
+  <script src="ui-helpers.js"></script>
+  <script src="overlays.js"></script>
+  <script src="views/login.js"></script>
+  <script src="views/map.js"></script>
+  <script src="views/equipment.js"></script>
+  <script src="views/equipment-detail.js"></script>
+  <script src="views/requests.js"></script>
+  <script src="views/audit-log.js"></script>
+  <script src="views/users.js"></script>
+  <script src="views/insights.js"></script>
+  <script src="views/states.js"></script>
+  <script src="shell.js"></script>
 </body>
 </html>

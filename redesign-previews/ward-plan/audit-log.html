@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MediTrack, hospital intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Reuse exact Linoleum and Ink tokens & 56px header shell from Floor Map -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="audit-log.css">
+</head>
+<body class="al-body">
+  <!-- 1.75px stroke SVG icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"></path>
+        <path d="M10 20a2 2 0 0 0 4 0"></path>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path>
+      </symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="14" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="3.5" y="14" width="6.5" height="6.5" rx="1"></rect>
+        <path d="M14 14h2.5v2.5H14zM18.5 14H20.5v2.5H18.5zM14 18.5h2.5V20.5H14zM18 18h2.5v2.5H18z"></path>
+      </symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"></path>
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21s-6.5-5.8-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.2-6.5 11-6.5 11z"></path>
+        <circle cx="12" cy="10" r="2.2"></circle>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16"></path>
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+        <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ONE SHARED 56px HEADER -->
+  <header class="app-header al-header">
+    <div class="header-left">
+      <a href="index.html" class="brand" aria-label="MediTrack Floor Map">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="currentColor" stroke-width="2.2"></rect>
+            <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"></path>
+          </svg>
+        </span>
+        <span class="brand-name">MediTrack</span>
+      </a>
+      <span class="live-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Live</span>
+      </span>
+    </div>
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a class="nav-item" href="index.html">Floor Map</a>
+      <a class="nav-item" href="ai-insights.html" data-nav-insights>Insights</a>
+      <a class="nav-item" href="#equipment">Equipment <span class="nav-count">61</span></a>
+      <a class="nav-item" href="requests.html">Requests <span class="nav-count">4</span></a>
+      <a class="nav-item active" href="audit-log.html" aria-current="page">Audit Log</a>
+      <a class="nav-item" href="users.html">Users</a>
+    </nav>
+
+    <div class="header-right">
+      <button type="button" class="search-trigger al-desktop-only" aria-label="Search (Ctrl+K)">
+        <svg width="16" height="16"><use href="#i-search"></use></svg>
+        <span class="search-trigger-label">Search</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Pending requests notifications">
+        <svg width="18" height="18"><use href="#i-bell"></use></svg>
+        <span class="bell-badge">4</span>
+      </button>
+      <button type="button" class="icon-btn al-desktop-only" id="al-btn-theme" aria-label="Toggle dark theme">
+        <svg width="18" height="18" id="al-theme-icon"><use href="#i-moon"></use></svg>
+      </button>
+      <button type="button" class="user-btn al-desktop-only" id="al-btn-user" aria-label="Switch role">
+        <span class="user-initials" id="al-user-initials">DR</span>
+        <span class="user-name" id="al-user-name">Dr. Rao</span>
+      </button>
+      <a class="scan-btn al-desktop-only" href="scanner.html">
+        <svg width="18" height="18"><use href="#i-qr"></use></svg>
+        <span>Scan QR</span>
+      </a>
+      <button type="button" class="icon-btn al-mobile-only" id="al-btn-menu" aria-label="Open menu">
+        <svg width="20" height="20"><use href="#i-menu"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="al-main">
+    <!-- Staff Blocked View -->
+    <section class="al-blocked" id="al-blocked" hidden aria-label="Access restricted">
+      <span class="al-blocked-icon" aria-hidden="true">
+        <svg width="26" height="26"><use href="#i-lock"></use></svg>
+      </span>
+      <h1 class="al-blocked-title">The audit log is for managers and senior doctors.</h1>
+      <p class="al-blocked-sub">Return to the floor map to locate equipment or check device availability.</p>
+      <a href="index.html" class="al-btn-primary">Go to Floor Map</a>
+    </section>
+
+    <!-- Manager & Senior Doctor View -->
+    <section id="al-workspace">
+      <div class="al-page-head">
+        <div>
+          <h1 class="al-title">Audit Log</h1>
+          <p class="al-sub" id="al-count-sub">18 entries</p>
+        </div>
+
+        <button type="button" class="al-mobile-filter-btn al-mobile-only" id="al-open-filters">
+          <svg width="18" height="18"><use href="#i-filter"></use></svg>
+          <span>Filters</span>
+        </button>
+      </div>
+
+      <!-- Desktop Filter Controls -->
+      <div class="al-filters al-desktop-only" aria-label="Filter audit log">
+        <label class="al-field">
+          <span class="sr-only">Device or asset ID</span>
+          <input type="text" id="al-f-search" class="al-input" placeholder="Device or asset ID">
+        </label>
+        <label class="al-field">
+          <span class="sr-only">Person</span>
+          <select id="al-f-person" class="al-select" aria-label="Filter by person"></select>
+        </label>
+        <label class="al-field">
+          <span class="sr-only">Action</span>
+          <select id="al-f-action" class="al-select" aria-label="Filter by action"></select>
+        </label>
+        <label class="al-field">
+          <span class="sr-only">Department</span>
+          <select id="al-f-dept" class="al-select" aria-label="Filter by department"></select>
+        </label>
+        <label class="al-field">
+          <span class="sr-only">Date range</span>
+          <select id="al-f-date" class="al-select" aria-label="Filter by date range">
+            <option value="all">All dates</option>
+            <option value="today">Today</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Applied filter chips + Clear filters -->
+      <div class="al-chips-bar" id="al-chips-bar" hidden>
+        <div class="al-chips" id="al-chips"></div>
+        <button type="button" class="al-clear-btn" id="al-clear-filters">Clear filters</button>
+      </div>
+
+      <!-- Desktop Dense 40px Table with sticky header -->
+      <div class="al-table-wrap al-desktop-only" id="al-table-wrap">
+        <table class="al-table" aria-label="Equipment audit log">
+          <thead>
+            <tr>
+              <th class="col-time">Time</th>
+              <th class="col-action">Action</th>
+              <th class="col-device">Device</th>
+              <th class="col-room">Room</th>
+              <th class="col-person">Person</th>
+              <th class="col-dept">Department</th>
+            </tr>
+          </thead>
+          <tbody id="al-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Two-line List -->
+      <div class="al-mobile-list al-mobile-only" id="al-mobile-list"></div>
+
+      <!-- Shared Empty / Error State container -->
+      <div class="al-state-box" id="al-state-box" hidden></div>
+    </section>
+  </main>
+
+  <!-- Mobile Filter Bottom Sheet -->
+  <div class="al-overlay al-overlay-bottom" id="al-filter-sheet" hidden>
+    <div class="al-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="al-fs-title">
+      <div class="al-sheet-grab" aria-hidden="true"><span></span></div>
+      <div class="al-sheet-head">
+        <h2 id="al-fs-title" class="al-sheet-title">Filters</h2>
+        <button type="button" class="icon-btn" id="al-close-filters" aria-label="Close filters">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="al-sheet-body">
+        <label class="al-sheet-field">
+          <span>Device or asset ID</span>
+          <input type="text" id="al-m-search" class="al-input" placeholder="MT-ICU-003 or Ventilator">
+        </label>
+        <label class="al-sheet-field">
+          <span>Person</span>
+          <select id="al-m-person" class="al-select"></select>
+        </label>
+        <label class="al-sheet-field">
+          <span>Action</span>
+          <select id="al-m-action" class="al-select"></select>
+        </label>
+        <label class="al-sheet-field">
+          <span>Department</span>
+          <select id="al-m-dept" class="al-select"></select>
+        </label>
+        <label class="al-sheet-field">
+          <span>Date range</span>
+          <select id="al-m-date" class="al-select">
+            <option value="all">All dates</option>
+            <option value="today">Today</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+          </select>
+        </label>
+      </div>
+      <div class="al-sheet-foot">
+        <button type="button" class="al-btn-secondary" id="al-m-clear">Clear filters</button>
+        <button type="button" class="al-btn-primary" id="al-m-apply">Apply filters</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Role / Theme Preview Menu -->
+  <div class="al-overlay" id="al-menu-overlay" hidden>
+    <div class="al-menu-panel" role="dialog" aria-modal="true" aria-labelledby="al-menu-title">
+      <div class="al-sheet-head">
+        <h2 id="al-menu-title" class="al-sheet-title">Preview account</h2>
+        <button type="button" class="icon-btn" id="al-menu-close" aria-label="Close menu">
+          <svg width="18" height="18"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="al-menu-group">
+        <div class="al-menu-label">Role</div>
+        <div class="al-menu-choices">
+          <button type="button" class="al-choice-btn" data-role="Manager">Manager</button>
+          <button type="button" class="al-choice-btn" data-role="Senior Doctor">Senior Doctor</button>
+          <button type="button" class="al-choice-btn" data-role="Staff">Staff</button>
+        </div>
+      </div>
+      <div class="al-menu-group">
+        <button type="button" class="al-choice-btn" id="al-menu-theme">Switch to dark theme</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="al-toast" id="al-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="audit-log.js"></script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+/* ============================================================
+   MediTrack — Room Picker (Tap-the-bed) ("Linoleum and Ink")
+   Reuses exact colour tokens, radii, and type from styles.css.
+   Phone (<= 760px): bottom sheet.
+   Desktop (>= 761px): centred modal over 56px header shell.
+   ============================================================ */
+
+.rp-body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rp-desktop-header {
+  display: none;
+}
+
+.rp-backdrop-canvas {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--canvas);
+}
+
+.rp-backdrop-card {
+  max-width: 520px;
+  width: 100%;
+  padding: 22px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--hairline-strong);
+}
+
+.rp-bd-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rp-bd-text {
+  margin: 6px 0 14px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.rp-bd-devices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rp-bd-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--room);
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rp-bd-btn:hover {
+  border-color: var(--ink);
+}
+
+/* ============================================================
+   OVERLAY & MOBILE BOTTOM SHEET
+   ============================================================ */
+.rp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--overlay-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+
+.rp-overlay[hidden] {
+  display: none;
+}
+
+.rp-sheet {
+  width: 100%;
+  max-height: 92dvh;
+  background: var(--panel);
+  color: var(--ink);
+  border-top: 1px solid var(--hairline-strong);
+  border-radius: 12px 12px 0 0;
+  box-shadow: var(--shadow-overlay);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.rp-grabber-row {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+  flex-shrink: 0;
+}
+
+.rp-grabber-row span {
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--ink-3);
+  opacity: 0.5;
+}
+
+.rp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px 10px 16px;
+  border-bottom: 1px solid var(--hairline);
+  flex-shrink: 0;
+}
+
+.rp-head-copy {
+  min-width: 0;
+}
+
+.rp-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.rp-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.rp-close-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.rp-close-btn:hover {
+  background: var(--canvas);
+}
+
+/* Recent chips row */
+.rp-recents-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--hairline);
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.rp-recents-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.rp-recents-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+
+.rp-recents-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rp-chip {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1.25px solid var(--hairline-strong);
+  background: var(--room);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rp-chip:hover {
+  border-color: var(--ink);
+}
+
+.rp-chip.is-selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+/* Mini-plan body */
+.rp-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: var(--canvas);
+}
+
+.rp-plan-wrap {
+  width: 100%;
+  max-width: 440px;
+}
+
+#rp-plan-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+/* SVG room interactivity */
+.rp-room-g {
+  cursor: pointer;
+}
+
+.rp-room-g.is-occupied {
+  cursor: not-allowed;
+}
+
+.rp-room-g:focus-visible {
+  outline: none;
+}
+
+.rp-room-g:focus-visible .rp-focus-ring {
+  opacity: 1;
+}
+
+/* Quiet "Not sure of the room" text button under plan */
+.rp-unknown-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.rp-unknown-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border: 1.5px solid transparent;
+}
+
+.rp-unknown-btn:hover {
+  color: var(--ink);
+}
+
+.rp-unknown-btn.is-selected {
+  color: var(--ink);
+  background: var(--panel);
+  border-color: var(--ink);
+  text-decoration: none;
+}
+
+/* Plan key */
+.rp-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 2px 4px 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.rp-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rp-sw {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.rp-sw-free {
+  background: var(--room);
+  border: 1.5px solid var(--wall);
+}
+
+.rp-sw-occ {
+  background: var(--corridor);
+  border: 1.5px dashed var(--ink-3);
+}
+
+.rp-sw-sel {
+  background: var(--room);
+  border: 2.5px solid var(--ink);
+}
+
+/* Footer: Cancel beside primary button */
+.rp-foot {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 12px 16px 14px;
+  background: var(--panel);
+  border-top: 1px solid var(--hairline);
+}
+
+.rp-btn-cancel {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: var(--room);
+  color: var(--ink);
+  border: 1.5px solid var(--hairline-strong);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rp-btn-cancel:hover {
+  border-color: var(--ink);
+}
+
+.rp-btn-confirm {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-btn-confirm:disabled {
+  background: var(--corridor);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+/* Toast */
+.rp-toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 20px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: var(--shadow-overlay);
+  z-index: 90;
+}
+
+/* ============================================================
+   DESKTOP MODAL (>= 761px)
+   ============================================================ */
+@media (min-width: 761px) {
+  .rp-desktop-header {
+    display: flex;
+  }
+
+  .rp-overlay {
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+  }
+
+  .rp-sheet {
+    width: 500px;
+    max-height: min(820px, calc(100dvh - 32px));
+    border-radius: 12px;
+    border: 1px solid var(--hairline-strong);
+    padding-bottom: 0;
+  }
+
+  .rp-plan-wrap {
+    max-width: 372px;
+  }
+
+  .rp-grabber-row {
+    display: none;
+  }
+
+  .rp-head {
+    padding: 16px 10px 12px 20px;
+  }
+
+  .rp-recents-bar {
+    padding: 10px 20px;
+  }
+
+  .rp-body {
+    padding: 16px 20px 10px;
+  }
+
+  .rp-foot {
+    padding: 14px 20px;
+  }
+
+  .rp-toast {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    min-width: 280px;
+    max-width: 440px;
+  }
+}

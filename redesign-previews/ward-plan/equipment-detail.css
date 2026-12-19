@@ -1,0 +1,754 @@
+/* ============================================================
+   MediTrack — Equipment Detail ("Linoleum and Ink")
+   Reuses exact palette tokens, type, and 56px header from styles.css.
+   Desktop (1440px): two columns (60% left / 40% right).
+   Mobile (390px): single column, plan first, pinned bottom action bar.
+   ============================================================ */
+
+.ed-body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.ed-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.ed-mobile-only {
+  display: none;
+}
+
+/* Main container */
+.ed-main {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+  flex: 1;
+}
+
+.ed-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ed-back-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 0;
+  text-decoration: none;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ed-back-link:hover {
+  color: var(--ink);
+}
+
+.ed-role-pill {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1.25px solid var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--panel);
+}
+
+/* Desktop two-column split: Left 60% / Right 40% */
+.ed-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.ed-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.ed-col-right {
+  background: var(--panel);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  position: sticky;
+  top: 76px;
+}
+
+/* Left panels (single flat surface, no card-in-card) */
+.ed-section {
+  background: var(--panel);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.ed-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ed-section-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ed-section-sub {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.ed-route-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* Plan crop frame */
+.ed-plan-frame {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--canvas);
+  overflow: hidden;
+}
+
+#ed-crop-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ed-plan-caption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* Live timer & 24-hour threshold bar */
+.ed-timer-big {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ed-age-wrap {
+  padding-top: 4px;
+}
+
+.ed-age-track {
+  position: relative;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--corridor);
+  overflow: visible;
+}
+
+.ed-age-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.2s ease;
+}
+
+.ed-age-mark {
+  position: absolute;
+  right: 0;
+  top: -5px;
+  bottom: -5px;
+  width: 2.5px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+.ed-age-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.ed-mark-label {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Audit history timeline (hairline rows, no nested cards) */
+.ed-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.ed-tl-item {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hairline);
+  align-items: start;
+}
+
+.ed-tl-item:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.ed-tl-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 4px;
+  background: var(--ink);
+  margin-top: 5px;
+  justify-self: center;
+}
+
+.ed-tl-action {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ed-tl-meta {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.ed-tl-time {
+  font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+/* Right column identity */
+.ed-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ed-prod-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--room);
+  border: 1.25px solid var(--hairline-strong);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ed-id-copy {
+  min-width: 0;
+}
+
+.ed-device-name {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.ed-device-id {
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* Status badge row */
+.ed-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ed-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ed-status-badge.st-ready {
+  background: var(--st-ready-tint);
+  color: var(--st-ready-text);
+  border: 1px solid var(--st-ready);
+}
+
+.ed-status-badge.st-in_use {
+  background: var(--st-inuse-tint);
+  color: var(--st-inuse-text);
+  border: 1px solid var(--st-inuse);
+}
+
+.ed-status-badge.st-due {
+  background: var(--st-due-tint);
+  color: var(--st-due-text);
+  border: 1px solid var(--st-due);
+}
+
+.ed-status-badge.st-fault {
+  background: var(--st-fault);
+  color: var(--on-fault);
+  border: 1px solid var(--st-fault);
+}
+
+.ed-condition-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* Plain fact list */
+.ed-facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ed-fact-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ed-fact-row:last-child {
+  border-bottom: none;
+}
+
+.ed-fact-row dt {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.ed-fact-row dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: right;
+}
+
+.ed-fact-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+/* Usage block computed from audit log */
+.ed-usage-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ed-usage-cell {
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+.ed-usage-cell dt {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.ed-usage-cell dd {
+  margin: 4px 0 0;
+  font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Manager 3-way condition segmented control with status shapes */
+.ed-cond-block {
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.ed-cond-block[hidden] {
+  display: none;
+}
+
+.ed-cond-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.ed-segmented {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.ed-seg-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1.25px solid var(--hairline-strong);
+  background: var(--room);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.ed-seg-btn:hover {
+  border-color: var(--ink);
+}
+
+.ed-seg-btn.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+  font-weight: 700;
+}
+
+/* Actions */
+.ed-actions-desktop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.ed-btn-primary {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ed-btn-primary:disabled {
+  background: var(--corridor);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.ed-btn-secondary {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--room);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ed-action-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* Mobile pinned bottom action bar (hidden on desktop) */
+.ed-mobile-bar {
+  display: none;
+}
+
+/* Menu overlay */
+.ed-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-bg);
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 64px 16px 16px;
+}
+
+.ed-overlay[hidden] {
+  display: none;
+}
+
+.ed-menu-panel {
+  width: 100%;
+  max-width: 360px;
+  background: var(--panel);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-overlay);
+  overflow: hidden;
+}
+
+.ed-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px 10px 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ed-menu-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ed-menu-group {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ed-menu-group:last-child {
+  border-bottom: none;
+}
+
+.ed-menu-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+
+.ed-menu-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.ed-menu-wrap {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.ed-choice-btn {
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1.25px solid var(--hairline-strong);
+  background: var(--room);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ed-choice-btn.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.ed-menu-action {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1.25px solid var(--hairline-strong);
+  background: var(--room);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Toast */
+.ed-toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-overlay);
+  z-index: 90;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   MOBILE (<= 900px / 390px): single column, plan first, pinned bar
+   ============================================================ */
+@media (max-width: 900px) {
+  .ed-header .header-nav,
+  .ed-header .search-trigger,
+  .ed-desktop-only {
+    display: none;
+  }
+
+  .ed-mobile-only {
+    display: inline-flex;
+  }
+
+  .ed-header {
+    padding: 0 8px 0 12px;
+    gap: 8px;
+  }
+
+  .ed-header .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ed-main {
+    padding: 12px 12px 104px;
+  }
+
+  .ed-top-row {
+    margin-bottom: 10px;
+  }
+
+  .ed-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  /* Plan FIRST, then Identity/Facts/Condition, then History */
+  .ed-col-left {
+    display: contents;
+  }
+
+  .ed-col-left > .ed-section:first-child {
+    order: 1;
+  }
+
+  .ed-col-right {
+    order: 2;
+    position: static;
+    padding: 18px 16px;
+  }
+
+  #ed-timer-section {
+    order: 3;
+  }
+
+  #ed-usage-section {
+    order: 4;
+  }
+
+  #ed-history-section {
+    order: 5;
+  }
+
+  .ed-section {
+    padding: 16px;
+  }
+
+  .ed-actions-desktop {
+    display: none;
+  }
+
+  .ed-mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--hairline-strong);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .ed-mobile-bar .ed-btn-primary,
+  .ed-mobile-bar .ed-btn-secondary {
+    flex: 1;
+    min-height: 48px;
+    font-size: 14px;
+    padding: 0 10px;
+  }
+
+  .ed-toast {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    bottom: 80px;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-age-fill {
+    transition: none !important;
+  }
+}

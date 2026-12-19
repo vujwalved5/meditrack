@@ -11,16 +11,16 @@
    ============================================================ */
 
 (function () {
-  const VIEWBOX = { w: 1400, h: 940 };
+  const VIEWBOX = { w: 1400, h: 1060 };
 
   // Ward bounding boxes for wing jump & mobile single-ward framing
   const WARDS = {
     'ICU':               { label: 'ICU',               x: 24,   y: 24,  w: 712, h: 408, pad: 16 },
     'Emergency':         { label: 'Emergency',         x: 844,  y: 24,  w: 532, h: 408, pad: 16 },
-    'General Ward':      { label: 'General Ward',      x: 24,   y: 508, w: 382, h: 408, pad: 14 },
-    'Operation Theatre': { label: 'Operation Theatre', x: 422,  y: 508, w: 350, h: 408, pad: 14 },
-    'Maternity Ward':    { label: 'Maternity Ward',    x: 788,  y: 508, w: 344, h: 408, pad: 14 },
-    'Radiology':         { label: 'Radiology',         x: 1148, y: 508, w: 228, h: 408, pad: 14 }
+    'General Ward':      { label: 'General Ward',      x: 24,   y: 508, w: 382, h: 520, pad: 14 },
+    'Operation Theatre': { label: 'Operation Theatre', x: 422,  y: 508, w: 350, h: 520, pad: 14 },
+    'Maternity Ward':    { label: 'Maternity Ward',    x: 788,  y: 508, w: 344, h: 520, pad: 14 },
+    'Radiology':         { label: 'Radiology',         x: 1148, y: 508, w: 228, h: 520, pad: 14 }
   };
 
   // Corridor floor polygons (distinct linoleum tone #D8D7CC / #0F1719)
@@ -142,33 +142,33 @@
       labelPos: { x: 1274, y: 44 }, tokenBox: { x: 1272, y: 86, w: 98, h: 96 }, routeNode: 'em_store'
     },
     {
-      dept: 'Emergency', room: 'Bay 1', x: 844, y: 262, w: 106, h: 170, kind: 'bay',
+      dept: 'Emergency', room: 'Bay 1', x: 844, y: 262, w: 99, h: 170, kind: 'bay',
       fixture: 'trolley', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.72, w: 26 },
-      labelPos: { x: 853, y: 284 }, tokenBox: { x: 850, y: 318, w: 94, h: 102 }, routeNode: 'em_b1'
+      labelPos: { x: 852, y: 284 }, tokenBox: { x: 849, y: 318, w: 89, h: 102 }, routeNode: 'em_b1'
     },
     {
-      dept: 'Emergency', room: 'Bay 2', x: 950, y: 262, w: 106, h: 170, kind: 'bay',
+      dept: 'Emergency', room: 'Bay 2', x: 943, y: 262, w: 99, h: 170, kind: 'bay',
       fixture: 'trolley', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.72, w: 26 },
-      labelPos: { x: 959, y: 284 }, tokenBox: { x: 956, y: 318, w: 94, h: 102 }, routeNode: 'em_b2'
+      labelPos: { x: 951, y: 284 }, tokenBox: { x: 948, y: 318, w: 89, h: 102 }, routeNode: 'em_b2'
     },
     {
-      dept: 'Emergency', room: 'Bay 3', x: 1056, y: 262, w: 106, h: 170, kind: 'bay',
+      dept: 'Emergency', room: 'Bay 3', x: 1042, y: 262, w: 99, h: 170, kind: 'bay',
       fixture: 'trolley', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.72, w: 26 },
-      labelPos: { x: 1065, y: 284 }, tokenBox: { x: 1062, y: 318, w: 94, h: 102 }, routeNode: 'em_b3'
+      labelPos: { x: 1050, y: 284 }, tokenBox: { x: 1047, y: 318, w: 89, h: 102 }, routeNode: 'em_b3'
     },
     {
-      dept: 'Emergency', room: 'Bay 4', x: 1162, y: 262, w: 104, h: 170, kind: 'bay',
+      dept: 'Emergency', room: 'Bay 4', x: 1141, y: 262, w: 99, h: 170, kind: 'bay',
       fixture: 'trolley', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.72, w: 26 },
-      labelPos: { x: 1171, y: 284 }, tokenBox: { x: 1168, y: 318, w: 92, h: 102 }, routeNode: 'em_b4'
+      labelPos: { x: 1149, y: 284 }, tokenBox: { x: 1146, y: 318, w: 89, h: 102 }, routeNode: 'em_b4'
     },
     {
-      dept: 'Emergency', room: 'Other / Unspecified', x: 1266, y: 262, w: 110, h: 170, kind: 'holding',
+      dept: 'Emergency', room: 'Other / Unspecified', x: 1240, y: 262, w: 136, h: 170, kind: 'holding',
       door: { side: 'top', pos: 0.76, w: 26 },
-      labelPos: { x: 1274, y: 284 }, tokenBox: { x: 1272, y: 320, w: 98, h: 100 }, routeNode: 'em_hold'
+      labelPos: { x: 1248, y: 284 }, tokenBox: { x: 1246, y: 318, w: 124, h: 102 }, routeNode: 'em_hold'
     },
 
     // ========================================================
@@ -198,31 +198,31 @@
       labelPos: { x: 36, y: 713 }, tokenBox: { x: 156, y: 686, w: 238, h: 44 }, routeNode: 'gw_corr'
     },
     {
-      dept: 'General Ward', room: 'Room 104', x: 24, y: 734, w: 108, h: 182,
+      dept: 'General Ward', room: 'Room 104', x: 24, y: 734, w: 108, h: 194,
       fixture: 'gw-bed', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.72, w: 26 },
-      labelPos: { x: 32, y: 758 }, tokenBox: { x: 30, y: 790, w: 96, h: 114 }, routeNode: 'gw_104'
+      labelPos: { x: 32, y: 758 }, tokenBox: { x: 30, y: 790, w: 96, h: 126 }, routeNode: 'gw_104'
     },
     {
-      dept: 'General Ward', room: 'Room 105', x: 132, y: 734, w: 92, h: 182,
+      dept: 'General Ward', room: 'Room 105', x: 132, y: 734, w: 92, h: 194,
       fixture: 'gw-bed', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.72, w: 24 },
-      labelPos: { x: 140, y: 758 }, tokenBox: { x: 138, y: 790, w: 80, h: 114 }, routeNode: 'gw_105'
+      labelPos: { x: 140, y: 758 }, tokenBox: { x: 138, y: 790, w: 80, h: 126 }, routeNode: 'gw_105'
     },
     {
-      dept: 'General Ward', room: "Nurses' Station", x: 224, y: 734, w: 92, h: 92, kind: 'station',
+      dept: 'General Ward', room: "Nurses' Station", x: 224, y: 734, w: 92, h: 194, kind: 'station',
       door: { side: 'top', pos: 0.72, w: 24, open: true },
-      labelPos: { x: 232, y: 753 }, tokenBox: { x: 228, y: 782, w: 84, h: 38 }, routeNode: 'gw_station'
+      labelPos: { x: 232, y: 758 }, tokenBox: { x: 228, y: 790, w: 84, h: 126 }, routeNode: 'gw_station'
     },
     {
-      dept: 'General Ward', room: 'Equipment Store', x: 316, y: 734, w: 90, h: 92, kind: 'store',
+      dept: 'General Ward', room: 'Equipment Store', x: 316, y: 734, w: 90, h: 194, kind: 'store',
       door: { side: 'top', pos: 0.72, w: 24 },
-      labelPos: { x: 323, y: 751 }, tokenBox: { x: 320, y: 782, w: 82, h: 38 }, routeNode: 'gw_store'
+      labelPos: { x: 323, y: 758 }, tokenBox: { x: 320, y: 790, w: 82, h: 126 }, routeNode: 'gw_store'
     },
     {
-      dept: 'General Ward', room: 'Other / Unspecified', x: 224, y: 826, w: 182, h: 90, kind: 'holding',
-      door: { side: 'left', pos: 0.72, w: 24 },
-      labelPos: { x: 234, y: 846 }, tokenBox: { x: 232, y: 866, w: 166, h: 44 }, routeNode: 'gw_hold'
+      dept: 'General Ward', room: 'Other / Unspecified', x: 24, y: 936, w: 382, h: 92, kind: 'holding',
+      door: { side: 'top', pos: 0.5, w: 28 },
+      labelPos: { x: 34, y: 958 }, tokenBox: { x: 32, y: 966, w: 366, h: 56 }, routeNode: 'gw_hold'
     },
 
     // ========================================================
@@ -247,26 +247,26 @@
       labelPos: { x: 666, y: 530 }, tokenBox: { x: 662, y: 562, w: 104, h: 108 }, routeNode: 'ot_3'
     },
     {
-      dept: 'Operation Theatre', room: 'Recovery Room', x: 422, y: 734, w: 124, h: 182,
+      dept: 'Operation Theatre', room: 'Recovery Room', x: 422, y: 734, w: 124, h: 194,
       fixture: 'trolley', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.72, w: 28 },
-      labelPos: { x: 432, y: 758 }, tokenBox: { x: 428, y: 790, w: 112, h: 114 }, routeNode: 'ot_rec'
+      labelPos: { x: 432, y: 758 }, tokenBox: { x: 428, y: 790, w: 112, h: 126 }, routeNode: 'ot_rec'
     },
     {
-      dept: 'Operation Theatre', room: 'Scrub Area', x: 546, y: 734, w: 108, h: 182,
+      dept: 'Operation Theatre', room: 'Scrub Area', x: 546, y: 734, w: 108, h: 194,
       fixture: 'scrub', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.72, w: 26 },
-      labelPos: { x: 556, y: 758 }, tokenBox: { x: 552, y: 790, w: 96, h: 114 }, routeNode: 'ot_scrub'
+      labelPos: { x: 556, y: 758 }, tokenBox: { x: 552, y: 790, w: 96, h: 126 }, routeNode: 'ot_scrub'
     },
     {
-      dept: 'Operation Theatre', room: 'Equipment Store', x: 654, y: 734, w: 118, h: 92, kind: 'store',
+      dept: 'Operation Theatre', room: 'Equipment Store', x: 654, y: 734, w: 118, h: 194, kind: 'store',
       door: { side: 'top', pos: 0.72, w: 24 },
-      labelPos: { x: 662, y: 754 }, tokenBox: { x: 660, y: 778, w: 106, h: 42 }, routeNode: 'ot_store'
+      labelPos: { x: 662, y: 758 }, tokenBox: { x: 660, y: 790, w: 106, h: 126 }, routeNode: 'ot_store'
     },
     {
-      dept: 'Operation Theatre', room: 'Other / Unspecified', x: 654, y: 826, w: 118, h: 90, kind: 'holding',
-      door: { side: 'left', pos: 0.82, w: 22 },
-      labelPos: { x: 662, y: 846 }, tokenBox: { x: 660, y: 868, w: 106, h: 42 }, routeNode: 'ot_hold'
+      dept: 'Operation Theatre', room: 'Other / Unspecified', x: 422, y: 936, w: 350, h: 92, kind: 'holding',
+      door: { side: 'top', pos: 0.5, w: 28 },
+      labelPos: { x: 432, y: 958 }, tokenBox: { x: 430, y: 966, w: 334, h: 56 }, routeNode: 'ot_hold'
     },
 
     // ========================================================
@@ -291,32 +291,32 @@
       labelPos: { x: 1029, y: 528 }, tokenBox: { x: 1026, y: 562, w: 100, h: 108 }, routeNode: 'mw_pn'
     },
     {
-      dept: 'Maternity Ward', room: 'Delivery Room 1', x: 788, y: 734, w: 116, h: 182,
+      dept: 'Maternity Ward', room: 'Delivery Room 1', x: 788, y: 734, w: 116, h: 194,
       fixture: 'birthing-bed', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.72, w: 26 },
-      labelPos: { x: 797, y: 756 }, tokenBox: { x: 794, y: 790, w: 104, h: 114 }, routeNode: 'mw_d1'
+      labelPos: { x: 797, y: 756 }, tokenBox: { x: 794, y: 790, w: 104, h: 126 }, routeNode: 'mw_d1'
     },
     {
-      dept: 'Maternity Ward', room: 'Delivery Room 2', x: 904, y: 734, w: 116, h: 182,
+      dept: 'Maternity Ward', room: 'Delivery Room 2', x: 904, y: 734, w: 116, h: 194,
       fixture: 'birthing-bed', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.72, w: 26 },
-      labelPos: { x: 913, y: 756 }, tokenBox: { x: 910, y: 790, w: 104, h: 114 }, routeNode: 'mw_d2'
+      labelPos: { x: 913, y: 756 }, tokenBox: { x: 910, y: 790, w: 104, h: 126 }, routeNode: 'mw_d2'
     },
     {
-      dept: 'Maternity Ward', room: 'NICU', x: 1020, y: 734, w: 112, h: 66,
+      dept: 'Maternity Ward', room: 'NICU', x: 1020, y: 734, w: 112, h: 97,
       fixture: 'nicu', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.76, w: 22 },
-      labelPos: { x: 1028, y: 752 }, tokenBox: { x: 1025, y: 760, w: 102, h: 36 }, routeNode: 'mw_nicu'
+      labelPos: { x: 1028, y: 756 }, tokenBox: { x: 1025, y: 768, w: 102, h: 56 }, routeNode: 'mw_nicu'
     },
     {
-      dept: 'Maternity Ward', room: 'Equipment Store', x: 1020, y: 800, w: 112, h: 58, kind: 'store',
+      dept: 'Maternity Ward', room: 'Equipment Store', x: 1020, y: 831, w: 112, h: 97, kind: 'store',
       door: { side: 'left', pos: 0.78, w: 18 },
-      labelPos: { x: 1027, y: 816 }, tokenBox: { x: 1025, y: 822, w: 102, h: 32 }, routeNode: 'mw_store'
+      labelPos: { x: 1027, y: 851 }, tokenBox: { x: 1025, y: 866, w: 102, h: 56 }, routeNode: 'mw_store'
     },
     {
-      dept: 'Maternity Ward', room: 'Other / Unspecified', x: 1020, y: 858, w: 112, h: 58, kind: 'holding',
-      door: { side: 'left', pos: 0.78, w: 18 },
-      labelPos: { x: 1027, y: 874 }, tokenBox: { x: 1025, y: 884, w: 102, h: 30 }, routeNode: 'mw_hold'
+      dept: 'Maternity Ward', room: 'Other / Unspecified', x: 788, y: 936, w: 344, h: 92, kind: 'holding',
+      door: { side: 'top', pos: 0.5, w: 28 },
+      labelPos: { x: 798, y: 958 }, tokenBox: { x: 796, y: 966, w: 328, h: 56 }, routeNode: 'mw_hold'
     },
 
     // ========================================================
@@ -335,26 +335,26 @@
       labelPos: { x: 1270, y: 530 }, tokenBox: { x: 1268, y: 562, w: 102, h: 108 }, routeNode: 'rd_ct'
     },
     {
-      dept: 'Radiology', room: 'Ultrasound Room', x: 1148, y: 734, w: 114, h: 182,
+      dept: 'Radiology', room: 'Ultrasound Room', x: 1148, y: 734, w: 114, h: 194,
       fixture: 'ultrasound', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.76, w: 24 },
-      labelPos: { x: 1156, y: 756 }, tokenBox: { x: 1154, y: 790, w: 102, h: 114 }, routeNode: 'rd_us'
+      labelPos: { x: 1156, y: 756 }, tokenBox: { x: 1154, y: 790, w: 102, h: 126 }, routeNode: 'rd_us'
     },
     {
-      dept: 'Radiology', room: 'Reporting Room', x: 1262, y: 734, w: 114, h: 66,
+      dept: 'Radiology', room: 'Reporting Room', x: 1262, y: 734, w: 114, h: 97,
       fixture: 'desk', fixturePlaceholder: true,
       door: { side: 'top', pos: 0.78, w: 22 },
-      labelPos: { x: 1269, y: 752 }, tokenBox: { x: 1267, y: 760, w: 104, h: 36 }, routeNode: 'rd_rep'
+      labelPos: { x: 1269, y: 754 }, tokenBox: { x: 1267, y: 774, w: 104, h: 52 }, routeNode: 'rd_rep'
     },
     {
-      dept: 'Radiology', room: 'Equipment Store', x: 1262, y: 800, w: 114, h: 58, kind: 'store',
+      dept: 'Radiology', room: 'Equipment Store', x: 1262, y: 831, w: 114, h: 97, kind: 'store',
       door: { side: 'left', pos: 0.78, w: 18 },
-      labelPos: { x: 1269, y: 816 }, tokenBox: { x: 1267, y: 822, w: 104, h: 32 }, routeNode: 'rd_store'
+      labelPos: { x: 1269, y: 851 }, tokenBox: { x: 1267, y: 866, w: 104, h: 56 }, routeNode: 'rd_store'
     },
     {
-      dept: 'Radiology', room: 'Other / Unspecified', x: 1262, y: 858, w: 114, h: 58, kind: 'holding',
-      door: { side: 'left', pos: 0.78, w: 18 },
-      labelPos: { x: 1269, y: 874 }, tokenBox: { x: 1267, y: 884, w: 104, h: 30 }, routeNode: 'rd_hold'
+      dept: 'Radiology', room: 'Other / Unspecified', x: 1148, y: 936, w: 228, h: 92, kind: 'holding',
+      door: { side: 'top', pos: 0.5, w: 26 },
+      labelPos: { x: 1158, y: 958 }, tokenBox: { x: 1156, y: 966, w: 212, h: 56 }, routeNode: 'rd_hold'
     }
   ];
 
@@ -417,11 +417,11 @@
     em_trauma: { x: 1066, y: 192 },
     em_triage: { x: 1211, y: 192 },
     em_store: { x: 1321, y: 192 },
-    em_b1: { x: 897, y: 262 },
-    em_b2: { x: 1003, y: 262 },
-    em_b3: { x: 1109, y: 262 },
-    em_b4: { x: 1214, y: 262 },
-    em_hold: { x: 1321, y: 262 },
+    em_b1: { x: 893, y: 262 },
+    em_b2: { x: 992, y: 262 },
+    em_b3: { x: 1091, y: 262 },
+    em_b4: { x: 1190, y: 262 },
+    em_hold: { x: 1308, y: 262 },
     gw_101: { x: 88, y: 682 },
     gw_102: { x: 215, y: 682 },
     gw_103: { x: 342, y: 682 },
@@ -430,28 +430,28 @@
     gw_105: { x: 178, y: 734 },
     gw_station: { x: 270, y: 734 },
     gw_store: { x: 361, y: 734 },
-    gw_hold: { x: 224, y: 871 },
+    gw_hold: { x: 215, y: 936 },
     ot_1: { x: 481, y: 682 },
     ot_2: { x: 598, y: 682 },
     ot_3: { x: 713, y: 682 },
     ot_rec: { x: 484, y: 734 },
     ot_scrub: { x: 600, y: 734 },
     ot_store: { x: 713, y: 734 },
-    ot_hold: { x: 654, y: 871 },
+    ot_hold: { x: 597, y: 936 },
     mw_l1: { x: 846, y: 682 },
     mw_l2: { x: 960, y: 682 },
     mw_pn: { x: 1076, y: 682 },
     mw_d1: { x: 846, y: 734 },
     mw_d2: { x: 960, y: 734 },
     mw_nicu: { x: 1076, y: 734 },
-    mw_store: { x: 1020, y: 835 },
-    mw_hold: { x: 1020, y: 889 },
+    mw_store: { x: 1020, y: 879 },
+    mw_hold: { x: 960, y: 936 },
     rd_xray: { x: 1205, y: 682 },
     rd_ct: { x: 1319, y: 682 },
     rd_us: { x: 1205, y: 734 },
     rd_rep: { x: 1319, y: 734 },
-    rd_store: { x: 1262, y: 835 },
-    rd_hold: { x: 1262, y: 889 }
+    rd_store: { x: 1262, y: 879 },
+    rd_hold: { x: 1262, y: 936 }
   };
 
   const EDGES = [

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MediTrack, hospital intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Reuse exact Linoleum and Ink tokens from Floor Map -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="room-picker.css">
+</head>
+<body class="rp-body">
+  <!-- 1.75px stroke SVG icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"></path>
+        <path d="M10 20a2 2 0 0 0 4 0"></path>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path>
+      </symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="14" y="3.5" width="6.5" height="6.5" rx="1"></rect>
+        <rect x="3.5" y="14" width="6.5" height="6.5" rx="1"></rect>
+        <path d="M14 14h2.5v2.5H14zM18.5 14H20.5v2.5H18.5zM14 18.5h2.5V20.5H14zM18 18h2.5v2.5H18z"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- SHARED 56px HEADER (visible behind desktop modal) -->
+  <header class="app-header rp-desktop-header">
+    <div class="header-left">
+      <a href="index.html" class="brand" aria-label="MediTrack Floor Map">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="currentColor" stroke-width="2.2"></rect>
+            <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"></path>
+          </svg>
+        </span>
+        <span class="brand-name">MediTrack</span>
+      </a>
+      <span class="live-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Live</span>
+      </span>
+    </div>
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a class="nav-item" href="index.html">Floor Map</a>
+      <a class="nav-item" href="ai-insights.html" data-nav-insights>Insights</a>
+      <a class="nav-item" href="#equipment">Equipment <span class="nav-count">61</span></a>
+      <a class="nav-item" href="requests.html">Requests <span class="nav-count">4</span></a>
+      <a class="nav-item" href="audit-log.html">Audit Log</a>
+      <a class="nav-item" href="users.html">Users</a>
+    </nav>
+
+    <div class="header-right">
+      <button type="button" class="search-trigger" aria-label="Search (Ctrl+K)">
+        <svg width="16" height="16"><use href="#i-search"></use></svg>
+        <span class="search-trigger-label">Search</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Pending requests notifications">
+        <svg width="18" height="18"><use href="#i-bell"></use></svg>
+        <span class="bell-badge">4</span>
+      </button>
+      <button type="button" class="icon-btn" id="rp-theme-btn" aria-label="Toggle dark theme">
+        <svg width="18" height="18" id="rp-theme-icon"><use href="#i-moon"></use></svg>
+      </button>
+      <button type="button" class="user-btn" aria-label="Signed in as dr.mehta">
+        <span class="user-initials">DM</span>
+        <span class="user-name">dr.mehta</span>
+      </button>
+      <button type="button" class="scan-btn" id="rp-open-btn">
+        <svg width="18" height="18"><use href="#i-qr"></use></svg>
+        <span>Scan QR</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Backdrop preview (shown when picker is closed or behind desktop modal) -->
+  <div class="rp-backdrop-canvas" aria-hidden="true">
+    <div class="rp-backdrop-card">
+      <div class="rp-bd-title">Room Picker prototype</div>
+      <p class="rp-bd-text">Scoped strictly to the device's own department (matching <code>DEPT_ROOMS</code> in <code>app.js</code>). Choose a sample device to reopen.</p>
+      <div class="rp-bd-devices">
+        <button type="button" class="rp-bd-btn" data-open-eq="MT-EM-001">Ventilator B (Emergency)</button>
+        <button type="button" class="rp-bd-btn" data-open-eq="MT-ICU-001">Ventilator A (ICU)</button>
+        <button type="button" class="rp-bd-btn" data-open-eq="MT-GW-002">Wheelchair B (General Ward)</button>
+        <button type="button" class="rp-bd-btn" data-open-eq="MT-OT-004">Surgical Monitor B (OT)</button>
+        <button type="button" class="rp-bd-btn" data-open-eq="MT-MW-003">Foetal Monitor C (Maternity)</button>
+        <button type="button" class="rp-bd-btn" data-open-eq="MT-RD-002">Portable X-Ray B (Radiology)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ROOM PICKER — Tap-the-bed
+       Phone (<= 760px): bottom sheet
+       Desktop (>= 761px): centred modal
+       Note: NO ward switcher because app.js scopes DEPT_ROOMS
+       strictly to the equipment's own department.
+       ============================================================ -->
+  <div class="rp-overlay" id="rp-overlay" role="dialog" aria-modal="true" aria-labelledby="rp-title">
+    <div class="rp-sheet" id="rp-sheet">
+      <div class="rp-grabber-row" aria-hidden="true"><span></span></div>
+
+      <div class="rp-head">
+        <div class="rp-head-copy">
+          <h1 id="rp-title" class="rp-title">Where is Ventilator B going?</h1>
+          <p class="rp-sub" id="rp-sub"><span class="mono">MT-EM-001</span>, Emergency</p>
+        </div>
+        <button type="button" class="rp-close-btn" id="rp-btn-close" aria-label="Close room picker">
+          <svg width="20" height="20"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <!-- Recent 3 rooms this person used -->
+      <div class="rp-recents-bar" aria-label="Recent rooms">
+        <span class="rp-recents-label">Recent</span>
+        <div class="rp-recents-chips" id="rp-recents-chips"></div>
+      </div>
+
+      <!-- Scrollable mini-plan stage -->
+      <div class="rp-body">
+        <div class="rp-plan-wrap" id="rp-plan-wrap">
+          <svg id="rp-plan-svg" role="group" aria-label="Department mini-plan for selecting a bed or room" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <!-- "Other / Unspecified" is NOT on the plan: quiet text button below -->
+        <div class="rp-unknown-wrap">
+          <button type="button" class="rp-unknown-btn" id="rp-unknown-btn" aria-pressed="false">
+            Not sure of the room
+          </button>
+        </div>
+
+        <div class="rp-legend" aria-label="Plan key">
+          <span class="rp-key"><span class="rp-sw rp-sw-free"></span>Free</span>
+          <span class="rp-key"><span class="rp-sw rp-sw-occ"></span>Occupied</span>
+          <span class="rp-key"><span class="rp-sw rp-sw-sel"></span>Selected</span>
+        </div>
+      </div>
+
+      <!-- Footer: primary action updates dynamically + Cancel beside it -->
+      <div class="rp-foot">
+        <button type="button" class="rp-btn-cancel" id="rp-btn-cancel">Cancel</button>
+        <button type="button" class="rp-btn-confirm" id="rp-btn-confirm" disabled>Select a room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast (overlay shadow allowed) -->
+  <div class="rp-toast" id="rp-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="room-picker.js"></script>
+</body>
+</html>
