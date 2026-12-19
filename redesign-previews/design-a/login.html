@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack Ops — Operator Sign-In</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#22D3EE",
+            "background-light": "#f6f8f8",
+            "background-dark": "#101f22",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --ops-canvas: #080C12;
+      --ops-surface: #0F1622;
+      --ops-elevated: #162030;
+      --ops-border: #1E2D42;
+      --ops-text: #F1F5F9;
+      --ops-muted: #94A3B8;
+    }
+
+    html:not(.dark) {
+      --ops-canvas: #F1F5F9;
+      --ops-surface: #FFFFFF;
+      --ops-elevated: #E2E8F0;
+      --ops-border: #CBD5E1;
+      --ops-text: #0F172A;
+      --ops-muted: #475569;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background-color: var(--ops-canvas);
+      color: var(--ops-text);
+    }
+
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono-ops {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ops-grid-bg {
+      background-color: var(--ops-canvas);
+      background-image:
+        linear-gradient(to right, rgba(30, 45, 66, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 45, 66, 0.45) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    html:not(.dark) .ops-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.6) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.6) 1px, transparent 1px);
+    }
+
+    .ops-surface {
+      background-color: var(--ops-surface);
+      border-color: var(--ops-border);
+    }
+
+    .ops-elevated {
+      background-color: var(--ops-elevated);
+      border-color: var(--ops-border);
+    }
+
+    .ops-border {
+      border-color: var(--ops-border);
+    }
+
+    .ops-muted {
+      color: var(--ops-muted);
+    }
+
+    @keyframes pulse-cyan {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(34, 211, 238, 0);
+      }
+    }
+
+    .signal-dot {
+      animation: pulse-cyan 2.2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full overflow-x-hidden antialiased selection:bg-primary/20 selection:text-primary">
+<main class="min-h-screen w-full flex flex-col lg:flex-row">
+<!-- LEFT BRAND PANEL (55% width on desktop) -->
+<section class="w-full lg:w-[55%] ops-grid-bg border-b lg:border-b-0 lg:border-r ops-border flex flex-col justify-between p-6 sm:p-10 lg:p-12 relative">
+<!-- Top Telemetry Header -->
+<header class="flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-[4px] ops-surface border ops-border flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">ecg_heart</span>
+</div>
+<div>
+<p class="font-mono-ops text-xs tracking-wider text-primary font-semibold">
+              MEDITRACK OPS // REALTIME ASSET TELEMETRY
+            </p>
+<p class="font-mono-ops text-[11px] ops-muted">
+              NODE: HOSP-CENTRAL-01 · UTC+00:00
+            </p>
+</div>
+</div>
+<div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-[4px] ops-surface border ops-border font-mono-ops text-[11px] ops-muted">
+<span class="material-symbols-outlined text-[14px] text-primary">verified_user</span>
+<span>TLS 1.3 ENCRYPTED</span>
+</div>
+</header>
+<!-- Centerpiece: Live Hospital Telemetry Preview -->
+<div class="my-10 lg:my-0 space-y-6 max-w-2xl">
+<div class="space-y-2">
+<h1 class="font-headline text-3xl sm:text-4xl font-bold tracking-tight">
+            Hospital Equipment Mission Control
+          </h1>
+<p class="text-sm sm:text-base ops-muted max-w-xl leading-relaxed">
+            Real-time biomedical asset tracking, department utilisation telemetry, and maintenance dispatch across all critical care units.
+          </p>
+</div>
+<!-- Live Telemetry Preview Card -->
+<div class="ops-surface border ops-border rounded-[4px] p-5 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b ops-border">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">monitoring</span>
+<span class="font-mono-ops text-xs font-semibold tracking-wide">
+                63 TRACKED ASSETS · 6 DEPARTMENTS · 99.98% SYNC
+              </span>
+</div>
+<span class="font-mono-ops text-[11px] text-primary px-2 py-0.5 rounded-[4px] bg-primary/10 border border-primary/30">
+              LIVE STREAM
+            </span>
+</div>
+<!-- Compact Telemetry Counters -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+<div class="ops-elevated border ops-border rounded-[4px] p-3">
+<div class="flex items-center gap-1.5 text-[11px] font-mono-ops ops-muted mb-1">
+<span class="material-symbols-outlined text-[14px]" style="color: #10B981;">check_circle</span>
+<span>AVAILABLE</span>
+</div>
+<p class="font-mono-ops text-xl font-bold">24</p>
+</div>
+<div class="ops-elevated border ops-border rounded-[4px] p-3">
+<div class="flex items-center gap-1.5 text-[11px] font-mono-ops ops-muted mb-1">
+<span class="material-symbols-outlined text-[14px]" style="color: #38BDF8;">sensors</span>
+<span>IN USE</span>
+</div>
+<p class="font-mono-ops text-xl font-bold">31</p>
+</div>
+<div class="ops-elevated border ops-border rounded-[4px] p-3">
+<div class="flex items-center gap-1.5 text-[11px] font-mono-ops ops-muted mb-1">
+<span class="material-symbols-outlined text-[14px]" style="color: #F59E0B;">build</span>
+<span>MAINTENANCE</span>
+</div>
+<p class="font-mono-ops text-xl font-bold">06</p>
+</div>
+<div class="ops-elevated border ops-border rounded-[4px] p-3">
+<div class="flex items-center gap-1.5 text-[11px] font-mono-ops ops-muted mb-1">
+<span class="material-symbols-outlined text-[14px]" style="color: #EF4444;">warning</span>
+<span>URGENT</span>
+</div>
+<p class="font-mono-ops text-xl font-bold">02</p>
+</div>
+</div>
+<!-- Sample Asset Row -->
+<div class="flex items-center justify-between text-xs font-mono-ops ops-muted pt-1">
+<span>LAST PING: <strong class="text-primary font-medium">MT-ICU-003</strong> (Ventilator · ICU Bay 4)</span>
+<span>LATENCY: 14ms</span>
+</div>
+</div>
+<!-- Compact Role Clearance Matrix Preview -->
+<div class="ops-surface border ops-border rounded-[4px] p-4">
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono-ops text-xs font-semibold tracking-wider ops-muted">
+              ROLE CLEARANCE MATRIX
+            </span>
+<span class="font-mono-ops text-[11px] text-primary">
+              STAFF · SENIOR DOCTOR · MANAGER
+            </span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+<div class="ops-elevated border ops-border rounded-[4px] px-3 py-2 flex items-center justify-between">
+<span class="font-medium">Staff</span>
+<span class="font-mono-ops text-[11px] ops-muted">L1 · Scan &amp; Log</span>
+</div>
+<div class="ops-elevated border ops-border rounded-[4px] px-3 py-2 flex items-center justify-between">
+<span class="font-medium">Senior Doctor</span>
+<span class="font-mono-ops text-[11px] ops-muted">L2 · Unit Override</span>
+</div>
+<div class="ops-elevated border ops-border rounded-[4px] px-3 py-2 flex items-center justify-between">
+<span class="font-medium">Manager</span>
+<span class="font-mono-ops text-[11px] text-primary">L3 · Full Ops</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Signal Indicator -->
+<footer class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t ops-border">
+<div class="flex items-center gap-2.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary signal-dot inline-block"></span>
+<span class="font-mono-ops text-xs font-semibold tracking-wide text-primary">
+            SYSTEM ONLINE · SUPABASE REALTIME
+          </span>
+</div>
+<span class="font-mono-ops text-[11px] ops-muted">
+          BUILD v4.12.0-OPS
+        </span>
+</footer>
+</section>
+<!-- RIGHT AUTH FORM PANEL (45% width on desktop) -->
+<section class="w-full lg:w-[45%] flex flex-col justify-between p-6 sm:p-10 lg:p-12">
+<div class="hidden lg:flex justify-end">
+<span class="font-mono-ops text-[11px] ops-muted">
+          TERMINAL_AUTH // SECURE_GATEWAY
+        </span>
+</div>
+<!-- Centered Dark Ops Terminal Card -->
+<div class="w-full max-w-md mx-auto my-auto">
+<div class="ops-surface border ops-border rounded-[4px] p-6 sm:p-8 space-y-6">
+<!-- Card Header -->
+<div class="space-y-1.5">
+<div class="flex items-center gap-2 text-primary font-mono-ops text-xs font-semibold">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+<span>OPERATOR AUTHENTICATION</span>
+</div>
+<h2 class="font-headline text-2xl font-bold tracking-tight">
+              Operator Sign-In
+            </h2>
+<p class="text-sm ops-muted">
+              Authenticate to access hospital equipment telemetry
+            </p>
+</div>
+<!-- Optional Role Quick-Demo Selector Pills -->
+<div class="space-y-2">
+<span class="block font-mono-ops text-[11px] ops-muted uppercase tracking-wider">
+              Quick-Demo Clearance
+            </span>
+<div aria-label="Role quick-demo selector" class="grid grid-cols-3 gap-2" role="group">
+<button class="role-pill min-h-[36px] px-2.5 py-1.5 rounded-[4px] border ops-border ops-elevated text-xs font-medium transition-colors hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary" data-email="nurse.patel@hospital.org" data-role="Staff" type="button">
+                Staff
+              </button>
+<button class="role-pill min-h-[36px] px-2.5 py-1.5 rounded-[4px] border border-primary bg-primary/10 text-primary text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-primary" data-email="dr.rao@hospital.org" data-role="Senior Doctor" type="button">
+                Senior Doctor
+              </button>
+<button class="role-pill min-h-[36px] px-2.5 py-1.5 rounded-[4px] border ops-border ops-elevated text-xs font-medium transition-colors hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary" data-email="ops.manager@hospital.org" data-role="Manager" type="button">
+                Manager
+              </button>
+</div>
+</div>
+<!-- Auth Form -->
+<form class="space-y-4" id="login-form" novalidate="">
+<!-- Email Input -->
+<div class="space-y-1.5">
+<label class="block text-xs font-medium ops-muted" for="email">
+                Operator Email
+              </label>
+<div class="relative">
+<span class="material-symbols-outlined text-[18px] ops-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                  alternate_email
+                </span>
+<input autocomplete="email" class="w-full h-11 pl-10 pr-3 rounded-[4px] ops-elevated border ops-border text-sm font-mono-ops placeholder:text-slate-500 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" id="email" name="email" placeholder="dr.rao@hospital.org" required="" type="email"/>
+</div>
+</div>
+<!-- Password Input with Show/Hide Toggle -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="block text-xs font-medium ops-muted" for="password">
+                  Access Key / Password
+                </label>
+<a class="text-xs text-primary hover:underline font-mono-ops" href="#">
+                  Reset Key
+                </a>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined text-[18px] ops-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                  lock
+                </span>
+<input autocomplete="current-password" class="w-full h-11 pl-10 pr-11 rounded-[4px] ops-elevated border ops-border text-sm font-mono-ops placeholder:text-slate-500 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" id="password" name="password" placeholder="••••••••••••" required="" type="password"/>
+<button aria-label="Show password" class="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-[4px] ops-muted hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary" id="toggle-password" type="button">
+<span class="material-symbols-outlined text-[18px]" id="toggle-password-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Primary CTA Button (44px height) -->
+<button class="w-full h-[44px] rounded-[4px] bg-primary text-slate-950 font-headline font-bold text-sm tracking-wide flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-[#0F1622]" id="submit-btn" type="submit">
+<span class="material-symbols-outlined text-[18px]">login</span>
+<span id="submit-label">Initialize Session [Enter]</span>
+</button>
+<!-- Secondary Button -->
+<button class="w-full h-[44px] rounded-[4px] ops-elevated border ops-border text-sm font-medium flex items-center justify-center gap-2 hover:border-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">badge</span>
+<span>SSO / Hospital Badge</span>
+</button>
+</form>
+<!-- Status Feedback Area -->
+<div class="hidden rounded-[4px] border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-mono-ops text-primary flex items-center gap-2" id="auth-status">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span id="auth-status-text">Session initialized.</span>
+</div>
+</div>
+</div>
+<!-- Footer with WCAG-compliant theme toggle & accessibility note -->
+<footer class="flex flex-wrap items-center justify-between gap-4 pt-6 mt-6 border-t ops-border">
+<p class="text-xs ops-muted flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary">accessibility_new</span>
+<span>WCAG AA compliant · 44px touch targets · Keyboard navigable</span>
+</p>
+<button aria-label="Toggle color theme" class="min-h-[44px] px-3 rounded-[4px] ops-surface border ops-border text-xs font-mono-ops flex items-center gap-2 hover:border-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary" id="theme-toggle" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary" id="theme-icon">dark_mode</span>
+<span id="theme-label">DARK OPS</span>
+</button>
+</footer>
+</section>
+</main>
+<script>
+    (function () {
+      // Password visibility toggle
+      const passwordInput = document.getElementById('password');
+      const togglePasswordBtn = document.getElementById('toggle-password');
+      const togglePasswordIcon = document.getElementById('toggle-password-icon');
+
+      togglePasswordBtn.addEventListener('click', () => {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        togglePasswordIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+        togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+      });
+
+      // Role quick-demo selector pills
+      const rolePills = document.querySelectorAll('.role-pill');
+      const emailInput = document.getElementById('email');
+
+      rolePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          rolePills.forEach((p) => {
+            p.classList.remove('border-primary', 'bg-primary/10', 'text-primary', 'font-semibold');
+            p.classList.add('ops-border', 'ops-elevated', 'font-medium');
+          });
+          pill.classList.remove('ops-border', 'ops-elevated', 'font-medium');
+          pill.classList.add('border-primary', 'bg-primary/10', 'text-primary', 'font-semibold');
+          emailInput.value = pill.dataset.email || '';
+        });
+      });
+
+      // Form submission micro-interaction
+      const loginForm = document.getElementById('login-form');
+      const submitLabel = document.getElementById('submit-label');
+      const authStatus = document.getElementById('auth-status');
+      const authStatusText = document.getElementById('auth-status-text');
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const emailVal = emailInput.value.trim() || 'dr.rao@hospital.org';
+        submitLabel.textContent = 'INITIALIZING SESSION...';
+        setTimeout(() => {
+          submitLabel.textContent = 'Initialize Session [Enter]';
+          authStatus.classList.remove('hidden');
+          authStatusText.textContent = `TELEMETRY LINK ESTABLISHED FOR ${emailVal.toUpperCase()}`;
+        }, 450);
+      });
+
+      // WCAG-compliant theme toggle
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeLabel = document.getElementById('theme-label');
+      const htmlEl = document.documentElement;
+
+      themeToggle.addEventListener('click', () => {
+        const isDark = htmlEl.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'dark_mode' : 'light_mode';
+        themeLabel.textContent = isDark ? 'DARK OPS' : 'LIGHT OPS';
+      });
+    })();
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

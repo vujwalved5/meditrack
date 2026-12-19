@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>MediTrack — Floor Plan Mobile Dashboard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Public+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0F766E",
+            "background-light": "#f6f8f8",
+            "background-dark": "#112120",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', 'Public Sans', sans-serif;
+      background-color: #f6f8f8;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-headline {
+      font-family: 'Plus Jakarta Sans', 'Public Sans', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light text-slate-900 min-h-screen flex justify-center">
+<!-- Mobile 390px Viewport Container -->
+<div class="w-full max-w-[390px] min-h-screen bg-background-light relative flex flex-col overflow-hidden shadow-2xl">
+<!-- TOP COMPACT BAR (TopAppBar) -->
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-sm px-4 py-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]" data-icon="local_hospital">local_hospital</span>
+</div>
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-headline text-lg font-extrabold tracking-tight text-slate-900 truncate">MediTrack</span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold tracking-wide shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            LIVE
+          </span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<!-- Map / List Segmented Toggle -->
+<div aria-label="View mode" class="inline-flex items-center bg-background-light p-0.5 rounded-full" role="group">
+<button class="min-h-[36px] px-2.5 rounded-full bg-white text-primary shadow-sm text-xs font-semibold flex items-center gap-1 transition-all active:scale-95" id="btn-map-view" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="map">map</span>
+<span>Map</span>
+</button>
+<button class="min-h-[36px] px-2.5 rounded-full text-slate-600 text-xs font-medium flex items-center gap-1 transition-all active:scale-95" id="btn-list-view" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="format_list_bulleted">format_list_bulleted</span>
+<span>List</span>
+</button>
+</div>
+<!-- Search Icon -->
+<button aria-label="Search equipment" class="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-slate-600 hover:bg-background-light active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="search">search</span>
+</button>
+<!-- Alerts Bell (4) -->
+<button aria-label="Notifications" class="relative min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-slate-600 hover:bg-background-light active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">4</span>
+</button>
+</div>
+</header>
+<!-- WING SELECTOR PILLS -->
+<nav aria-label="Hospital Wings" class="bg-white/80 backdrop-blur-sm px-4 py-2.5 shadow-sm z-30">
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="wing-pills">
+<button class="wing-pill min-h-[44px] px-4 rounded-full bg-white text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap shrink-0 active:scale-95 transition-all" data-wing="all" type="button">
+          All Wings
+        </button>
+<button class="wing-pill min-h-[44px] px-4 rounded-full bg-primary text-white shadow-sm text-xs font-semibold whitespace-nowrap shrink-0 active:scale-95 transition-all" data-wing="icu" type="button">
+          ICU (8/14)
+        </button>
+<button class="wing-pill min-h-[44px] px-4 rounded-full bg-white text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap shrink-0 active:scale-95 transition-all" data-wing="er" type="button">
+          ER (3/11)
+        </button>
+<button class="wing-pill min-h-[44px] px-4 rounded-full bg-white text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap shrink-0 active:scale-95 transition-all" data-wing="ot" type="button">
+          OT
+        </button>
+<button class="wing-pill min-h-[44px] px-4 rounded-full bg-white text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap shrink-0 active:scale-95 transition-all" data-wing="maternity" type="button">
+          Maternity
+        </button>
+<button class="wing-pill min-h-[44px] px-4 rounded-full bg-white text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap shrink-0 active:scale-95 transition-all" data-wing="radiology" type="button">
+          Radiology
+        </button>
+</div>
+</nav>
+<!-- INTERACTIVE MINI FLOOR PLAN (Hero ~55% height, CSS Grid + inline SVG) -->
+<main class="flex-1 relative flex flex-col overflow-hidden pb-[230px]">
+<!-- Architectural Blueprint Grid Canvas -->
+<div class="relative flex-1 min-h-[380px] m-3 rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+<!-- Subtle Architectural Grid Background -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-40" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="24" id="blueprint-grid" patternunits="userSpaceOnUse" width="24">
+<path d="M 24 0 L 0 0 0 24" fill="none" stroke="#CBD5E1" stroke-width="0.75"></path>
+</pattern>
+</defs>
+<rect fill="url(#blueprint-grid)" height="100%" width="100%"></rect>
+</svg>
+<!-- Floor Plan Header Overlay -->
+<div class="relative z-10 flex items-center justify-between px-3 py-2 bg-white/90 backdrop-blur-sm border-b border-slate-200">
+<div class="flex items-center gap-1.5">
+<span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Level 2 · North Wing</span>
+<span class="text-slate-300">•</span>
+<span class="text-[11px] font-semibold text-primary">ICU &amp; Emergency</span>
+</div>
+<div class="flex items-center gap-2 text-[10px] font-medium text-slate-600">
+<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span>Avail</span>
+<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-blue-600"></span>In Use</span>
+<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rotate-45 bg-red-600"></span>Alert</span>
+</div>
+</div>
+<!-- Architectural Room Bays Grid -->
+<div class="relative z-10 p-3 grid grid-cols-3 gap-2.5 h-[calc(100%-36px)]">
+<!-- ICU Zone (Left 2 Columns) -->
+<div class="col-span-2 grid grid-cols-2 grid-rows-3 gap-2 p-2 rounded-lg bg-sky-50/70 border-2 border-slate-300 relative">
+<span class="absolute -top-2.5 left-2 px-1.5 bg-white text-[10px] font-bold text-sky-800 tracking-wide">ICU ZONE</span>
+<!-- Bed 1 -->
+<div class="rounded-lg bg-white/90 border border-slate-300 p-2 flex flex-col justify-between relative">
+<span class="text-[10px] font-semibold text-slate-500">Bed 1</span>
+<button class="pin-btn self-center min-w-[44px] min-h-[44px] flex items-center justify-center group" data-code="MT-ICU-001" data-loc="ICU, Bed 1" data-name="Infusion Pump A" data-staff="Unassigned" data-status="Available" data-time="Ready" type="button">
+<span class="w-8 h-8 rounded-full bg-primary text-white shadow-md flex items-center justify-center transition-transform group-active:scale-95">
+<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+</span>
+</button>
+</div>
+<!-- Bed 2 -->
+<div class="rounded-lg bg-white/90 border border-slate-300 p-2 flex flex-col justify-between relative">
+<span class="text-[10px] font-semibold text-slate-500">Bed 2</span>
+<button class="pin-btn self-center min-w-[44px] min-h-[44px] flex items-center justify-center group" data-code="MT-ICU-002" data-loc="ICU, Bed 2" data-name="Patient Monitor" data-staff="Dr. Nair" data-status="In Use" data-time="01h 45m" type="button">
+<span class="w-8 h-8 rounded-lg bg-blue-600 text-white shadow-md flex items-center justify-center transition-transform group-active:scale-95">
+<span class="material-symbols-outlined text-[18px]" data-icon="schedule">schedule</span>
+</span>
+</button>
+</div>
+<!-- Bed 3 -->
+<div class="rounded-lg bg-white/90 border border-slate-300 p-2 flex flex-col justify-between relative">
+<span class="text-[10px] font-semibold text-slate-500">Bed 3</span>
+<button class="pin-btn self-center min-w-[44px] min-h-[44px] flex items-center justify-center group" data-code="MT-ICU-005" data-loc="ICU, Bed 3" data-name="Defibrillator X2" data-staff="Unassigned" data-status="Available" data-time="Ready" type="button">
+<span class="w-8 h-8 rounded-full bg-primary text-white shadow-md flex items-center justify-center transition-transform group-active:scale-95">
+<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+</span>
+</button>
+</div>
+<!-- Bed 4 (Selected: Ventilator B MT-ICU-003) -->
+<div class="rounded-lg bg-white border-2 border-blue-600/40 p-2 flex flex-col justify-between relative shadow-sm">
+<span class="text-[10px] font-bold text-blue-700">Bed 4</span>
+<button class="pin-btn self-center min-w-[44px] min-h-[44px] flex items-center justify-center relative group" data-code="MT-ICU-003" data-loc="ICU, Bed 4" data-name="Ventilator B" data-staff="Nurse Priya" data-status="In Use" data-time="04h 18m" id="selected-pin" type="button">
+<span class="absolute w-11 h-11 rounded-xl border-2 border-blue-600 bg-blue-600/10"></span>
+<span class="relative w-8 h-8 rounded-lg bg-blue-600 text-white shadow-md flex items-center justify-center transition-transform group-active:scale-95">
+<span class="material-symbols-outlined text-[18px]" data-icon="schedule">schedule</span>
+</span>
+</button>
+</div>
+<!-- Bed 5 -->
+<div class="rounded-lg bg-white/90 border border-slate-300 p-2 flex flex-col justify-between relative">
+<span class="text-[10px] font-semibold text-slate-500">Bed 5</span>
+<button class="pin-btn self-center min-w-[44px] min-h-[44px] flex items-center justify-center group" data-code="MT-ICU-007" data-loc="ICU, Bed 5" data-name="Syringe Pump" data-staff="Unassigned" data-status="Available" data-time="Ready" type="button">
+<span class="w-8 h-8 rounded-full bg-primary text-white shadow-md flex items-center justify-center transition-transform group-active:scale-95">
+<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+</span>
+</button>
+</div>
+<!-- Bed 6 -->
+<div class="rounded-lg bg-white/90 border border-slate-300 p-2 flex flex-col justify-between relative">
+<span class="text-[10px] font-semibold text-slate-500">Bed 6</span>
+<span class="self-center text-[10px] font-medium text-slate-400">Empty</span>
+</div>
+</div>
+<!-- Emergency Zone (Right Column) -->
+<div class="col-span-1 grid grid-cols-1 grid-rows-2 gap-2 p-2 rounded-lg bg-red-50/70 border-2 border-slate-300 relative">
+<span class="absolute -top-2.5 left-2 px-1.5 bg-white text-[10px] font-bold text-red-800 tracking-wide">ER</span>
+<!-- Trauma 1 (Pulsing Red Diamond + Alert: MT-ER-011 Out of Order) -->
+<div class="rounded-lg bg-white/95 border border-slate-300 p-2 flex flex-col justify-between relative">
+<span class="text-[10px] font-semibold text-slate-500">Trauma 1</span>
+<button class="pin-btn self-center min-w-[44px] min-h-[44px] flex items-center justify-center relative group" data-code="MT-ER-011" data-loc="ER, Trauma 1" data-name="Portable X-Ray" data-staff="Biomed Team" data-status="Alert" data-time="Out of Order" type="button">
+<span class="absolute w-9 h-9 rotate-45 bg-red-500/30 animate-pulse-ring"></span>
+<span class="relative w-7 h-7 rotate-45 rounded-sm bg-red-600 text-white shadow-md flex items-center justify-center transition-transform group-active:scale-95">
+<span class="material-symbols-outlined text-[16px] -rotate-45" data-icon="warning">warning</span>
+</span>
+</button>
+</div>
+<!-- Trauma 2 -->
+<div class="rounded-lg bg-white/95 border border-slate-300 p-2 flex flex-col justify-between relative">
+<span class="text-[10px] font-semibold text-slate-500">Trauma 2</span>
+<button class="pin-btn self-center min-w-[44px] min-h-[44px] flex items-center justify-center group" data-code="MT-ER-004" data-loc="ER, Trauma 2" data-name="Crash Cart B" data-staff="Unassigned" data-status="Available" data-time="Ready" type="button">
+<span class="w-8 h-8 rounded-full bg-primary text-white shadow-md flex items-center justify-center transition-transform group-active:scale-95">
+<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- PEEKING BOTTOM SHEET (above bottom dock) -->
+<section aria-label="Selected Equipment Details" class="fixed bottom-[76px] left-1/2 -translate-x-1/2 w-full max-w-[390px] px-3 z-40">
+<div class="bg-white rounded-xl shadow-lg border border-slate-200 p-3.5">
+<!-- Drag Handle -->
+<div class="w-9 h-1 rounded-full bg-slate-200 mx-auto mb-2.5"></div>
+<div class="flex items-start justify-between gap-2 mb-3">
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h2 class="font-headline text-sm font-bold text-slate-900 truncate" id="sheet-title">Ventilator B</h2>
+<span class="px-1.5 py-0.5 rounded bg-background-light text-slate-700 font-mono text-[11px] font-semibold" id="sheet-code">MT-ICU-003</span>
+</div>
+<p class="text-xs text-slate-600 mt-1 truncate" id="sheet-meta">ICU, Bed 4 · Nurse Priya · 04h 18m</p>
+</div>
+<span class="px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold shrink-0" id="sheet-status">In Use</span>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<button class="min-h-[44px] rounded-lg bg-primary text-white text-sm font-semibold shadow-sm hover:opacity-95 active:scale-95 transition-all flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle">check_circle</span>
+<span>Release</span>
+</button>
+<button class="min-h-[44px] rounded-lg bg-background-light text-slate-800 border border-slate-200 text-sm font-semibold hover:bg-slate-100 active:scale-95 transition-all flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="info">info</span>
+<span>Details</span>
+</button>
+</div>
+</div>
+</section>
+<!-- THUMB-ZONE BOTTOM BAR (BottomNavBar + Floating Scan QR Pill) -->
+<footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-white shadow-[0_-4px_16px_rgba(15,23,42,0.06)] px-2 py-2 flex items-center justify-between gap-1">
+<nav aria-label="Primary Navigation" class="flex items-center justify-around flex-1">
+<!-- Map (Active) -->
+<a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-3 py-1 rounded-full bg-primary/10 text-primary active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="map" data-weight="fill" style="font-variation-settings: 'FILL' 1;">map</span>
+<span class="text-[11px] font-semibold mt-0.5">Map</span>
+</a>
+<!-- Requests (4) -->
+<a class="relative flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-2.5 py-1 rounded-full text-slate-600 hover:bg-background-light active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="assignment">assignment</span>
+<span class="text-[11px] font-medium mt-0.5">Requests</span>
+<span class="absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">4</span>
+</a>
+<!-- Audit -->
+<a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-2.5 py-1 rounded-full text-slate-600 hover:bg-background-light active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="fact_check">fact_check</span>
+<span class="text-[11px] font-medium mt-0.5">Audit</span>
+</a>
+<!-- More -->
+<a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-2.5 py-1 rounded-full text-slate-600 hover:bg-background-light active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="more_horiz">more_horiz</span>
+<span class="text-[11px] font-medium mt-0.5">More</span>
+</a>
+</nav>
+<!-- Prominent 52px Floating Pill Button "Scan QR" in right-thumb reach -->
+<button class="h-[52px] px-4 rounded-full bg-primary text-white shadow-lg flex items-center justify-center gap-1.5 shrink-0 font-semibold text-sm hover:opacity-95 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="qr_code_scanner">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+</footer>
+</div>
+<script>
+    // Interactive Pin Selection
+    const pinButtons = document.querySelectorAll('.pin-btn');
+    const sheetTitle = document.getElementById('sheet-title');
+    const sheetCode = document.getElementById('sheet-code');
+    const sheetMeta = document.getElementById('sheet-meta');
+    const sheetStatus = document.getElementById('sheet-status');
+
+    pinButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const { name, code, loc, staff, time, status } = btn.dataset;
+        sheetTitle.textContent = name;
+        sheetCode.textContent = code;
+        sheetMeta.textContent = `${loc} · ${staff} · ${time}`;
+        sheetStatus.textContent = status;
+
+        sheetStatus.className = 'px-2 py-1 rounded-full text-[11px] font-semibold shrink-0';
+        if (status === 'Available') {
+          sheetStatus.classList.add('bg-teal-50', 'text-primary');
+        } else if (status === 'Alert') {
+          sheetStatus.classList.add('bg-red-50', 'text-red-700');
+        } else {
+          sheetStatus.classList.add('bg-blue-50', 'text-blue-700');
+        }
+      });
+    });
+
+    // Wing Pill Selection
+    const wingPills = document.querySelectorAll('.wing-pill');
+    wingPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        wingPills.forEach((p) => {
+          p.classList.remove('bg-primary', 'text-white', 'shadow-sm');
+          p.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+        });
+        pill.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+        pill.classList.add('bg-primary', 'text-white', 'shadow-sm');
+      });
+    });
+
+    // Map / List Toggle
+    const btnMap = document.getElementById('btn-map-view');
+    const btnList = document.getElementById('btn-list-view');
+    [btnMap, btnList].forEach((btn) => {
+      btn.addEventListener('click', () => {
+        [btnMap, btnList].forEach((b) => {
+          b.classList.remove('bg-white', 'text-primary', 'shadow-sm', 'font-semibold');
+          b.classList.add('text-slate-600', 'font-medium');
+        });
+        btn.classList.remove('text-slate-600', 'font-medium');
+        btn.classList.add('bg-white', 'text-primary', 'shadow-sm', 'font-semibold');
+      });
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

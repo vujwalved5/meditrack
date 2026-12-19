@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack Ops — Manage Users</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#22D3EE",
+            "background-light": "#f6f8f8",
+            "background-dark": "#101f22",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --ops-canvas: #080C12;
+      --ops-panel: #0F1622;
+      --ops-elevated: #162030;
+      --ops-border: #1E2D42;
+      --ops-text-primary: #F1F5F9;
+      --ops-text-secondary: #94A3B8;
+      --ops-emerald: #10B981;
+      --ops-sky: #38BDF8;
+      --ops-amber: #F59E0B;
+      --ops-crimson: #EF4444;
+    }
+
+    body {
+      background-color: var(--ops-canvas);
+      color: var(--ops-text-primary);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ops-canvas {
+      background-color: var(--ops-canvas);
+    }
+
+    .ops-panel {
+      background-color: var(--ops-panel);
+    }
+
+    .ops-elevated {
+      background-color: var(--ops-elevated);
+    }
+
+    .ops-border {
+      border-color: var(--ops-border);
+    }
+
+    .ops-text-primary {
+      color: var(--ops-text-primary);
+    }
+
+    .ops-text-secondary {
+      color: var(--ops-text-secondary);
+    }
+
+    .ops-emerald {
+      color: var(--ops-emerald);
+    }
+
+    .ops-bg-emerald-subtle {
+      background-color: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .ops-sky {
+      color: var(--ops-sky);
+    }
+
+    .ops-bg-sky-subtle {
+      background-color: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .ops-amber {
+      color: var(--ops-amber);
+    }
+
+    .ops-bg-amber-subtle {
+      background-color: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .ops-crimson {
+      color: var(--ops-crimson);
+    }
+
+    .ops-bg-crimson-subtle {
+      background-color: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .ops-bg-primary-subtle {
+      background-color: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      user-select: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--ops-canvas);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--ops-border);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body class="ops-canvas ops-text-primary min-h-screen flex flex-col overflow-x-hidden">
+<header class="ops-panel border-b ops-border flex justify-between items-center w-full px-4 h-12 shrink-0">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">radar</span>
+<span class="font-headline font-bold ops-text-primary tracking-tight text-base">MediTrack Ops</span>
+</div>
+<div class="hidden md:flex items-center ops-elevated border ops-border rounded px-2.5 h-8 w-72">
+<span class="material-symbols-outlined ops-text-secondary text-base mr-2">search</span>
+<input class="bg-transparent border-none p-0 text-xs ops-text-primary placeholder:text-slate-500 focus:ring-0 w-full font-body" placeholder="Search asset ID, unit, or operator..." type="text"/>
+<span class="font-label text-[10px] ops-text-secondary border ops-border px-1 rounded">⌘K</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="bg-primary text-slate-950 font-headline font-semibold text-xs px-3 h-8 rounded flex items-center gap-1.5 hover:opacity-90 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-base">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+<button aria-label="notifications" class="ops-text-secondary hover:text-slate-100 hover:bg-slate-800/60 w-8 h-8 rounded flex items-center justify-center active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg">notifications</span>
+</button>
+<button aria-label="dark_mode" class="ops-text-secondary hover:text-slate-100 hover:bg-slate-800/60 w-8 h-8 rounded flex items-center justify-center active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg">dark_mode</span>
+</button>
+<div class="h-5 w-px ops-border border-l mx-1"></div>
+<img class="w-7 h-7 rounded object-cover border ops-border" data-alt="Portrait of a hospital operations manager in dark navy medical scrubs standing inside a dimly lit mission control center with soft cyan telemetry monitors glowing in the background, crisp high-contrast lighting, dark ops-room aesthetic matching #080C12 and #22D3EE cyan accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCU7aA9GSGrNC0Tqciz8pCZkdRGnJQeln0YgjHRzyvS3EUqMPaQQK-F6YOKFLgew9tgvU-wjufIqqIwUVJz0uDg4O0dGZnjqVCEbUZYtrGQEoHv-zGHUzZ5Vs5VGamJJBFtDZOc88b4S3a7ePMZ7mx_bQWwkpgX2ITOPPGhjOHhvGyihwyLgsWHGmS84J3kIDL6v8PWimuzFXlUX6DlLRRnD8PO2MyXw2jHKCeUjxbTUiF26VDNIpGY2GtAkt0amQ"/>
+</div>
+</header>
+<div class="flex flex-1 min-h-[calc(100vh-3rem)]">
+<aside class="ops-panel border-r ops-border flex flex-col justify-between w-[220px] shrink-0 px-2 py-3">
+<div class="space-y-4">
+<div class="px-2.5 flex items-center justify-between">
+<div>
+<div class="font-headline font-bold text-xs ops-text-primary tracking-tight">Departments</div>
+<div class="font-label text-[10px] ops-text-secondary">Live Utilisation</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+</div>
+<nav class="space-y-0.5">
+<a class="flex items-center gap-2.5 py-2 pl-2.5 pr-2 rounded text-xs ops-text-secondary hover:bg-slate-800/60 hover:text-slate-100 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">grid_view</span>
+<span class="font-body">All Units</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pl-2.5 pr-2 rounded text-xs ops-text-secondary hover:bg-slate-800/60 hover:text-slate-100 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">monitor_heart</span>
+<span class="font-body">ICU</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pl-2.5 pr-2 rounded text-xs ops-text-secondary hover:bg-slate-800/60 hover:text-slate-100 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">emergency</span>
+<span class="font-body">ER</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pl-2.5 pr-2 rounded text-xs ops-text-secondary hover:bg-slate-800/60 hover:text-slate-100 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">surgical</span>
+<span class="font-body">Surgery</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pl-2.5 pr-2 rounded text-xs ops-text-secondary hover:bg-slate-800/60 hover:text-slate-100 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">cardiology</span>
+<span class="font-body">Cardiology</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pl-2.5 pr-2 rounded text-xs ops-text-secondary hover:bg-slate-800/60 hover:text-slate-100 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">child_care</span>
+<span class="font-body">Pediatrics</span>
+</a>
+</nav>
+</div>
+<div class="pt-3 border-t ops-border space-y-0.5">
+<a class="flex items-center gap-2.5 py-2 pl-2.5 pr-2 rounded text-xs ops-text-secondary hover:bg-slate-800/60 hover:text-slate-100 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">inventory_2</span>
+<span class="font-body">Equipment</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pl-2.5 pr-2 rounded text-xs ops-text-secondary hover:bg-slate-800/60 hover:text-slate-100 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">analytics</span>
+<span class="font-body">Analytics</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pl-2.5 pr-2 rounded text-xs ops-text-secondary hover:bg-slate-800/60 hover:text-slate-100 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">history</span>
+<span class="font-body">Audit Log</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pl-2 pr-2 rounded text-xs text-primary font-bold border-l-2 border-primary ops-elevated active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">manage_accounts</span>
+<span class="font-body">Manage Users</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pl-2.5 pr-2 rounded text-xs ops-text-secondary hover:bg-slate-800/60 hover:text-slate-100 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">settings</span>
+<span class="font-body">Settings</span>
+</a>
+</div>
+</aside>
+<main class="flex-1 p-5 flex flex-col gap-4 min-w-0">
+<div class="flex items-center justify-between border-b ops-border pb-3">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-xl">shield_person</span>
+<h1 class="font-headline font-bold text-sm tracking-wider ops-text-primary">
+            ACCESS CONTROL // USER DIRECTORY &amp; CLEARANCE (MANAGER ONLY)
+          </h1>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label text-[11px] ops-text-secondary">NODE: OPS-CTRL-01</span>
+<span class="font-label text-[11px] px-2 py-0.5 rounded border ops-bg-emerald-subtle ops-emerald flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+            AUTH SYNCED
+          </span>
+</div>
+</div>
+<div class="flex flex-col xl:flex-row gap-4 flex-1 min-h-0">
+<section class="w-full xl:w-[360px] shrink-0 ops-panel border ops-border rounded flex flex-col">
+<div class="px-4 py-3 border-b ops-border flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-base">person_add</span>
+<h2 class="font-headline font-bold text-xs tracking-wider ops-text-primary">PROVISION NEW OPERATOR</h2>
+</div>
+<span class="font-label text-[10px] ops-text-secondary">CLEARANCE FORM</span>
+</div>
+<form class="p-4 flex flex-col gap-4 flex-1" id="provision-form">
+<div>
+<label class="block font-label text-[11px] ops-text-secondary mb-1.5" for="op-name">Full Name</label>
+<input class="w-full h-10 px-3 rounded ops-elevated border ops-border text-xs ops-text-primary placeholder:text-slate-500 focus:border-primary focus:ring-0 font-body" id="op-name" placeholder="e.g. Nurse Ananya Verma" required="" type="text"/>
+</div>
+<div>
+<label class="block font-label text-[11px] ops-text-secondary mb-1.5" for="op-email">Hospital Email</label>
+<input class="w-full h-10 px-3 rounded ops-elevated border ops-border text-xs ops-text-primary placeholder:text-slate-500 focus:border-primary focus:ring-0 font-label" id="op-email" placeholder="ananya@hospital.org" required="" type="email"/>
+</div>
+<div>
+<span class="block font-label text-[11px] ops-text-secondary mb-1.5">Role Clearance</span>
+<div class="space-y-2" id="role-cards">
+<label class="role-card flex items-center gap-3 p-2.5 rounded border border-primary ops-bg-primary-subtle cursor-pointer transition-all">
+<input checked="" class="sr-only" name="role" type="radio" value="Staff"/>
+<span class="material-symbols-outlined text-primary text-lg">badge</span>
+<div class="flex-1">
+<div class="font-body font-semibold text-xs ops-text-primary">Staff (Scan &amp; Checkout)</div>
+<div class="font-label text-[10px] ops-text-secondary">Standard unit equipment handling</div>
+</div>
+<span class="material-symbols-outlined text-primary text-base role-check">check_circle</span>
+</label>
+<label class="role-card flex items-center gap-3 p-2.5 rounded border ops-border ops-elevated hover:border-slate-500 cursor-pointer transition-all">
+<input class="sr-only" name="role" type="radio" value="Senior Doctor"/>
+<span class="material-symbols-outlined ops-sky text-lg">stethoscope</span>
+<div class="flex-1">
+<div class="font-body font-semibold text-xs ops-text-primary">Senior Doctor (+Approve &amp; Audit)</div>
+<div class="font-label text-[10px] ops-text-secondary">Override &amp; department audit</div>
+</div>
+<span class="material-symbols-outlined ops-text-secondary text-base role-check opacity-30">radio_button_unchecked</span>
+</label>
+<label class="role-card flex items-center gap-3 p-2.5 rounded border ops-border ops-elevated hover:border-slate-500 cursor-pointer transition-all">
+<input class="sr-only" name="role" type="radio" value="Manager"/>
+<span class="material-symbols-outlined ops-amber text-lg">admin_panel_settings</span>
+<div class="flex-1">
+<div class="font-body font-semibold text-xs ops-text-primary">Manager (+Users, QR, AI)</div>
+<div class="font-label text-[10px] ops-text-secondary">Full system &amp; clearance control</div>
+</div>
+<span class="material-symbols-outlined ops-text-secondary text-base role-check opacity-30">radio_button_unchecked</span>
+</label>
+</div>
+</div>
+<div>
+<label class="block font-label text-[11px] ops-text-secondary mb-1.5" for="op-dept">Primary Department</label>
+<select class="w-full h-10 px-3 rounded ops-elevated border ops-border text-xs ops-text-primary focus:border-primary focus:ring-0 font-body" id="op-dept">
+<option value="ICU">ICU</option>
+<option value="Emergency">Emergency</option>
+<option value="Maternity Ward">Maternity Ward</option>
+<option value="Radiology">Radiology</option>
+<option value="Operation Theatre">Operation Theatre</option>
+<option value="General Ward">General Ward</option>
+<option value="All Depts">All Depts</option>
+</select>
+</div>
+<div class="flex items-center justify-between p-3 rounded ops-elevated border ops-border">
+<div>
+<div class="font-body font-medium text-xs ops-text-primary">Temporary Password / Invite Link</div>
+<div class="font-label text-[10px] ops-text-secondary" id="invite-mode-label">Send one-time invite link via email</div>
+</div>
+<button aria-checked="true" class="w-10 h-5 rounded-full bg-primary relative transition-colors shrink-0" id="invite-toggle" role="switch" type="button">
+<span class="block w-3.5 h-3.5 rounded-full bg-slate-950 absolute top-0.5 right-0.5 transition-all"></span>
+</button>
+</div>
+<div class="mt-auto pt-2">
+<button class="w-full h-11 bg-primary text-slate-950 font-headline font-bold text-xs tracking-wide rounded flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all duration-150" type="submit">
+<span class="material-symbols-outlined text-base">key</span>
+<span>Provision Operator [Enter]</span>
+</button>
+</div>
+</form>
+</section>
+<section class="flex-1 ops-panel border ops-border rounded flex flex-col min-w-0">
+<div class="p-3 border-b ops-border flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center ops-elevated border ops-border rounded px-3 h-10 w-full sm:w-72">
+<span class="material-symbols-outlined ops-text-secondary text-base mr-2">search</span>
+<input class="bg-transparent border-none p-0 text-xs ops-text-primary placeholder:text-slate-500 focus:ring-0 w-full font-body" id="dir-search" placeholder="Search operator name, email, or dept..." type="text"/>
+</div>
+<div class="flex flex-wrap items-center gap-1.5" id="role-filters">
+<button class="filter-pill h-8 px-3 rounded font-label text-xs border border-primary ops-bg-primary-subtle text-primary font-semibold transition-all" data-filter="All" type="button">All 18</button>
+<button class="filter-pill h-8 px-3 rounded font-label text-xs border ops-border ops-elevated ops-text-secondary hover:text-slate-100 transition-all" data-filter="Manager" type="button">Managers 2</button>
+<button class="filter-pill h-8 px-3 rounded font-label text-xs border ops-border ops-elevated ops-text-secondary hover:text-slate-100 transition-all" data-filter="Senior Doctor" type="button">Senior Doctors 4</button>
+<button class="filter-pill h-8 px-3 rounded font-label text-xs border ops-border ops-elevated ops-text-secondary hover:text-slate-100 transition-all" data-filter="Staff" type="button">Staff 12</button>
+</div>
+</div>
+<div class="overflow-x-auto flex-1">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b ops-border ops-elevated font-label text-[11px] ops-text-secondary">
+<th class="py-2.5 px-4 font-medium">Operator Name</th>
+<th class="py-2.5 px-3 font-medium">Email</th>
+<th class="py-2.5 px-3 font-medium">Role Badge</th>
+<th class="py-2.5 px-3 font-medium">Dept</th>
+<th class="py-2.5 px-3 font-medium">Active Holdings</th>
+<th class="py-2.5 px-3 font-medium">Status</th>
+<th class="py-2.5 px-4 font-medium text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-800/70 text-xs" id="operator-tbody">
+<tr class="hover:bg-slate-800/30 transition-colors" data-role="Manager">
+<td class="py-2.5 px-4 font-body font-semibold ops-text-primary">Dr. Rao</td>
+<td class="py-2.5 px-3 font-label ops-text-secondary">dr.rao@hospital.org</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border ops-bg-amber-subtle ops-amber font-label text-[11px]">
+<span class="material-symbols-outlined text-sm">admin_panel_settings</span>
+<span>Manager</span>
+</span>
+</td>
+<td class="py-2.5 px-3 font-body ops-text-primary">All Depts</td>
+<td class="py-2.5 px-3 font-label ops-text-secondary">0 held</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border ops-bg-emerald-subtle ops-emerald font-label text-[10px]">ACTIVE</span>
+</td>
+<td class="py-1.5 px-4 text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-primary hover:border-primary font-label text-[11px] transition-colors" type="button">Edit Role</button>
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-red-400 hover:border-red-500/50 font-label text-[11px] transition-colors" type="button">Revoke</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-slate-800/30 transition-colors" data-role="Senior Doctor">
+<td class="py-2.5 px-4 font-body font-semibold ops-text-primary">Dr. Mehta</td>
+<td class="py-2.5 px-3 font-label ops-text-secondary">dr.mehta@hospital.org</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border ops-bg-sky-subtle ops-sky font-label text-[11px]">
+<span class="material-symbols-outlined text-sm">stethoscope</span>
+<span>Senior Doctor</span>
+</span>
+</td>
+<td class="py-2.5 px-3 font-body ops-text-primary">Emergency</td>
+<td class="py-2.5 px-3 font-label ops-text-primary">1 held</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border ops-bg-emerald-subtle ops-emerald font-label text-[10px]">ACTIVE</span>
+</td>
+<td class="py-1.5 px-4 text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-primary hover:border-primary font-label text-[11px] transition-colors" type="button">Edit Role</button>
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-red-400 hover:border-red-500/50 font-label text-[11px] transition-colors" type="button">Revoke</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-slate-800/30 transition-colors" data-role="Staff">
+<td class="py-2.5 px-4 font-body font-semibold ops-text-primary">Nurse Priya</td>
+<td class="py-2.5 px-3 font-label ops-text-secondary">priya.n@hospital.org</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border ops-bg-primary-subtle text-primary font-label text-[11px]">
+<span class="material-symbols-outlined text-sm">badge</span>
+<span>Staff</span>
+</span>
+</td>
+<td class="py-2.5 px-3 font-body ops-text-primary">ICU</td>
+<td class="py-2.5 px-3 font-label ops-text-primary">2 held</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border ops-bg-emerald-subtle ops-emerald font-label text-[10px]">ACTIVE</span>
+</td>
+<td class="py-1.5 px-4 text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-primary hover:border-primary font-label text-[11px] transition-colors" type="button">Edit Role</button>
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-red-400 hover:border-red-500/50 font-label text-[11px] transition-colors" type="button">Revoke</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-slate-800/30 transition-colors" data-role="Staff">
+<td class="py-2.5 px-4 font-body font-semibold ops-text-primary">Tech Arjun</td>
+<td class="py-2.5 px-3 font-label ops-text-secondary">arjun.t@hospital.org</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border ops-bg-primary-subtle text-primary font-label text-[11px]">
+<span class="material-symbols-outlined text-sm">badge</span>
+<span>Staff</span>
+</span>
+</td>
+<td class="py-2.5 px-3 font-body ops-text-primary">Radiology</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border ops-bg-crimson-subtle ops-crimson font-label text-[11px] font-semibold">1 overdue</span>
+</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border ops-bg-emerald-subtle ops-emerald font-label text-[10px]">ACTIVE</span>
+</td>
+<td class="py-1.5 px-4 text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-primary hover:border-primary font-label text-[11px] transition-colors" type="button">Edit Role</button>
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-red-400 hover:border-red-500/50 font-label text-[11px] transition-colors" type="button">Revoke</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-slate-800/30 transition-colors" data-role="Senior Doctor">
+<td class="py-2.5 px-4 font-body font-semibold ops-text-primary">Dr. Kavita Sharma</td>
+<td class="py-2.5 px-3 font-label ops-text-secondary">kavita.s@hospital.org</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border ops-bg-sky-subtle ops-sky font-label text-[11px]">
+<span class="material-symbols-outlined text-sm">stethoscope</span>
+<span>Senior Doctor</span>
+</span>
+</td>
+<td class="py-2.5 px-3 font-body ops-text-primary">Operation Theatre</td>
+<td class="py-2.5 px-3 font-label ops-text-primary">1 held</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border ops-bg-emerald-subtle ops-emerald font-label text-[10px]">ACTIVE</span>
+</td>
+<td class="py-1.5 px-4 text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-primary hover:border-primary font-label text-[11px] transition-colors" type="button">Edit Role</button>
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-red-400 hover:border-red-500/50 font-label text-[11px] transition-colors" type="button">Revoke</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-slate-800/30 transition-colors" data-role="Staff">
+<td class="py-2.5 px-4 font-body font-semibold ops-text-primary">Nurse Rohan Das</td>
+<td class="py-2.5 px-3 font-label ops-text-secondary">rohan.d@hospital.org</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border ops-bg-primary-subtle text-primary font-label text-[11px]">
+<span class="material-symbols-outlined text-sm">badge</span>
+<span>Staff</span>
+</span>
+</td>
+<td class="py-2.5 px-3 font-body ops-text-primary">Maternity Ward</td>
+<td class="py-2.5 px-3 font-label ops-text-secondary">0 held</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border ops-bg-emerald-subtle ops-emerald font-label text-[10px]">ACTIVE</span>
+</td>
+<td class="py-1.5 px-4 text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-primary hover:border-primary font-label text-[11px] transition-colors" type="button">Edit Role</button>
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-red-400 hover:border-red-500/50 font-label text-[11px] transition-colors" type="button">Revoke</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-slate-800/30 transition-colors" data-role="Staff">
+<td class="py-2.5 px-4 font-body font-semibold ops-text-primary">Tech Meera Nair</td>
+<td class="py-2.5 px-3 font-label ops-text-secondary">meera.n@hospital.org</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border ops-bg-primary-subtle text-primary font-label text-[11px]">
+<span class="material-symbols-outlined text-sm">badge</span>
+<span>Staff</span>
+</span>
+</td>
+<td class="py-2.5 px-3 font-body ops-text-primary">General Ward</td>
+<td class="py-2.5 px-3 font-label ops-text-primary">3 held</td>
+<td class="py-2.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border ops-bg-emerald-subtle ops-emerald font-label text-[10px]">ACTIVE</span>
+</td>
+<td class="py-1.5 px-4 text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-primary hover:border-primary font-label text-[11px] transition-colors" type="button">Edit Role</button>
+<button class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-red-400 hover:border-red-500/50 font-label text-[11px] transition-colors" type="button">Revoke</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-4 py-2.5 border-t ops-border flex items-center justify-between font-label text-[11px] ops-text-secondary">
+<span id="table-count-label">Showing 7 of 18 active operators</span>
+<span>AUDIT TRAIL LOGGED // TLS 1.3</span>
+</div>
+</section>
+</div>
+</main>
+</div>
+<script>
+    const roleCards = document.querySelectorAll('.role-card');
+    roleCards.forEach(card => {
+      card.addEventListener('click', () => {
+        roleCards.forEach(c => {
+          c.classList.remove('border-primary', 'ops-bg-primary-subtle');
+          c.classList.add('ops-border', 'ops-elevated');
+          const icon = c.querySelector('.role-check');
+          icon.textContent = 'radio_button_unchecked';
+          icon.classList.remove('text-primary');
+          icon.classList.add('ops-text-secondary', 'opacity-30');
+        });
+        card.classList.remove('ops-border', 'ops-elevated');
+        card.classList.add('border-primary', 'ops-bg-primary-subtle');
+        const activeIcon = card.querySelector('.role-check');
+        activeIcon.textContent = 'check_circle';
+        activeIcon.classList.remove('ops-text-secondary', 'opacity-30');
+        activeIcon.classList.add('text-primary');
+        card.querySelector('input[type="radio"]').checked = true;
+      });
+    });
+
+    const inviteToggle = document.getElementById('invite-toggle');
+    const inviteLabel = document.getElementById('invite-mode-label');
+    inviteToggle.addEventListener('click', () => {
+      const checked = inviteToggle.getAttribute('aria-checked') === 'true';
+      const next = !checked;
+      inviteToggle.setAttribute('aria-checked', String(next));
+      const knob = inviteToggle.querySelector('span');
+      if (next) {
+        inviteToggle.classList.add('bg-primary');
+        inviteToggle.classList.remove('bg-slate-700');
+        knob.classList.add('right-0.5');
+        knob.classList.remove('left-0.5');
+        inviteLabel.textContent = 'Send one-time invite link via email';
+      } else {
+        inviteToggle.classList.remove('bg-primary');
+        inviteToggle.classList.add('bg-slate-700');
+        knob.classList.remove('right-0.5');
+        knob.classList.add('left-0.5');
+        inviteLabel.textContent = 'Generate temporary password';
+      }
+    });
+
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const searchInput = document.getElementById('dir-search');
+    const tbody = document.getElementById('operator-tbody');
+    let activeFilter = 'All';
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      const rows = tbody.querySelectorAll('tr');
+      let visible = 0;
+      rows.forEach(row => {
+        const role = row.getAttribute('data-role');
+        const text = row.textContent.toLowerCase();
+        const matchesRole = activeFilter === 'All' || role === activeFilter;
+        const matchesQuery = !query || text.includes(query);
+        if (matchesRole && matchesQuery) {
+          row.classList.remove('hidden');
+          visible++;
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+      document.getElementById('table-count-label').textContent = `Showing ${visible} of 18 active operators`;
+    }
+
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach(p => {
+          p.classList.remove('border-primary', 'ops-bg-primary-subtle', 'text-primary', 'font-semibold');
+          p.classList.add('ops-border', 'ops-elevated', 'ops-text-secondary');
+        });
+        pill.classList.remove('ops-border', 'ops-elevated', 'ops-text-secondary');
+        pill.classList.add('border-primary', 'ops-bg-primary-subtle', 'text-primary', 'font-semibold');
+        activeFilter = pill.getAttribute('data-filter');
+        applyFilters();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+
+    document.getElementById('provision-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('op-name').value.trim();
+      const email = document.getElementById('op-email').value.trim();
+      const dept = document.getElementById('op-dept').value;
+      const role = document.querySelector('input[name="role"]:checked').value;
+      if (!name || !email) return;
+
+      let badgeClass = 'ops-bg-primary-subtle text-primary';
+      let badgeIcon = 'badge';
+      if (role === 'Senior Doctor') {
+        badgeClass = 'ops-bg-sky-subtle ops-sky';
+        badgeIcon = 'stethoscope';
+      } else if (role === 'Manager') {
+        badgeClass = 'ops-bg-amber-subtle ops-amber';
+        badgeIcon = 'admin_panel_settings';
+      }
+
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-slate-800/30 transition-colors';
+      tr.setAttribute('data-role', role);
+      tr.innerHTML = `
+        <td class="py-2.5 px-4 font-body font-semibold ops-text-primary">${name}</td>
+        <td class="py-2.5 px-3 font-label ops-text-secondary">${email}</td>
+        <td class="py-2.5 px-3">
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border ${badgeClass} font-label text-[11px]">
+            <span class="material-symbols-outlined text-sm">${badgeIcon}</span>
+            <span>${role}</span>
+          </span>
+        </td>
+        <td class="py-2.5 px-3 font-body ops-text-primary">${dept}</td>
+        <td class="py-2.5 px-3 font-label ops-text-secondary">0 held</td>
+        <td class="py-2.5 px-3">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border ops-bg-emerald-subtle ops-emerald font-label text-[10px]">ACTIVE</span>
+        </td>
+        <td class="py-1.5 px-4 text-right">
+          <div class="inline-flex items-center gap-1.5">
+            <button type="button" class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-primary hover:border-primary font-label text-[11px] transition-colors">Edit Role</button>
+            <button type="button" class="h-11 px-2.5 rounded border ops-border ops-elevated ops-text-secondary hover:text-red-400 hover:border-red-500/50 font-label text-[11px] transition-colors">Revoke</button>
+          </div>
+        </td>
+      `;
+      tbody.prepend(tr);
+      document.getElementById('op-name').value = '';
+      document.getElementById('op-email').value = '';
+      applyFilters();
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

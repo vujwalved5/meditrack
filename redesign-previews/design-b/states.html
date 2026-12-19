@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Floor Plan System States Showcase</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0F766E",
+            "background-light": "#f6f8f8",
+            "background-dark": "#112120",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F7F9;
+    }
+    h1, h2, h3, h4, .font-headline {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .blueprint-grid {
+      background-color: #F4F7F9;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-slate-900 min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-40 bg-white shadow-sm w-full">
+<div class="flex items-center justify-between w-full px-6 h-16 max-w-[1440px] mx-auto">
+<!-- Left: Brand + Navigation Links -->
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-lg">local_hospital</span>
+</div>
+<span class="font-headline text-xl font-bold tracking-tight text-slate-900">MediTrack</span>
+</a>
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-6">
+<a class="text-primary font-semibold border-b-2 border-primary pb-1 text-sm" href="#">Map View</a>
+<a class="text-slate-600 hover:text-slate-900 text-sm font-medium transition-colors duration-150" href="#">List View</a>
+</nav>
+</div>
+<!-- Right: Search Bar, Primary Action, Icon Actions, Profile -->
+<div class="flex items-center gap-3">
+<div class="relative hidden lg:block w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" placeholder="Search wing, bay, or asset..." type="text"/>
+</div>
+<button class="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-primary text-white text-sm font-medium hover:opacity-95 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg">qr_code_scanner</span>
+<span>Scan QR Sticker</span>
+</button>
+<button aria-label="notifications" class="w-10 h-10 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button aria-label="dark_mode" class="w-10 h-10 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<div class="hidden sm:flex items-center gap-2.5 pl-2 border-l border-slate-200">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-headline font-bold text-xs">
+            DR
+          </div>
+<span class="text-sm font-medium text-slate-700">Dr. Rao · Manager</span>
+</div>
+</div>
+</div>
+</header>
+<!-- 1) OFFLINE BANNER -->
+<div class="bg-amber-50 border-b border-amber-300 px-6 py-2.5" id="offline-banner">
+<div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-3 text-amber-900">
+<div class="w-8 h-8 rounded-lg bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-amber-700 text-lg">wifi_off</span>
+</div>
+<p class="text-sm font-medium">
+          Connection lost — Offline Mode active. Scans saved to local queue (2 pending sync).
+        </p>
+</div>
+<button class="h-11 px-5 rounded-lg bg-white border border-amber-300 text-amber-900 text-sm font-semibold hover:bg-amber-100/60 active:scale-95 transition-all duration-150 shrink-0" onclick="handleReconnect()" type="button">
+        Reconnect
+      </button>
+</div>
+</div>
+<!-- Main Architectural Blueprint Workspace -->
+<main class="flex-1 blueprint-grid">
+<div class="max-w-[1440px] mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- 2) LOADING SKELETON STATE (Left / Center Floor Plan Wing & Pin List Area) -->
+<section aria-label="Floor Plan Loading Skeleton" class="lg:col-span-8 bg-white border border-slate-300 rounded-lg p-6 shadow-sm">
+<!-- Floor Plan Header Skeleton -->
+<div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200">
+<div class="space-y-2">
+<div class="h-6 w-56 bg-slate-200 rounded animate-pulse"></div>
+<div class="h-4 w-80 bg-slate-200 rounded animate-pulse"></div>
+</div>
+<div class="flex items-center gap-2">
+<div class="h-9 w-24 bg-slate-200 rounded-lg animate-pulse"></div>
+<div class="h-9 w-24 bg-slate-200 rounded-lg animate-pulse"></div>
+<div class="h-9 w-24 bg-slate-200 rounded-lg animate-pulse"></div>
+</div>
+</div>
+<!-- Architectural Blueprint Wing Grid (6 Wings) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+<!-- Wing 1: ICU Wing -->
+<div class="border border-slate-300 rounded-lg p-4 bg-slate-50/70 space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold tracking-wide text-slate-500">ICU Wing</span>
+<div class="h-5 w-14 bg-slate-200 rounded-full animate-pulse"></div>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<div class="w-6 h-6 rounded-full bg-slate-200 animate-pulse"></div>
+<div class="h-3.5 w-28 bg-slate-200 rounded animate-pulse"></div>
+</div>
+</div>
+<!-- Wing 2: Emergency Bay -->
+<div class="border border-slate-300 rounded-lg p-4 bg-slate-50/70 space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold tracking-wide text-slate-500">Emergency Bay</span>
+<div class="h-5 w-14 bg-slate-200 rounded-full animate-pulse"></div>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<div class="w-6 h-6 rounded-lg bg-slate-200 animate-pulse"></div>
+<div class="h-3.5 w-32 bg-slate-200 rounded animate-pulse"></div>
+</div>
+</div>
+<!-- Wing 3: Operation Theatre -->
+<div class="border border-slate-300 rounded-lg p-4 bg-slate-50/70 space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold tracking-wide text-slate-500">Operation Theatre</span>
+<div class="h-5 w-14 bg-slate-200 rounded-full animate-pulse"></div>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<div class="w-6 h-6 rounded-full bg-slate-200 animate-pulse"></div>
+<div class="h-3.5 w-24 bg-slate-200 rounded animate-pulse"></div>
+</div>
+</div>
+<!-- Wing 4: Maternity Ward -->
+<div class="border border-slate-300 rounded-lg p-4 bg-slate-50/70 space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold tracking-wide text-slate-500">Maternity Ward</span>
+<div class="h-5 w-14 bg-slate-200 rounded-full animate-pulse"></div>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<div class="w-6 h-6 rounded-full bg-slate-200 animate-pulse"></div>
+<div class="h-3.5 w-28 bg-slate-200 rounded animate-pulse"></div>
+</div>
+</div>
+<!-- Wing 5: General Ward -->
+<div class="border border-slate-300 rounded-lg p-4 bg-slate-50/70 space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold tracking-wide text-slate-500">General Ward</span>
+<div class="h-5 w-14 bg-slate-200 rounded-full animate-pulse"></div>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<div class="w-6 h-6 rounded-lg bg-slate-200 animate-pulse"></div>
+<div class="h-3.5 w-24 bg-slate-200 rounded animate-pulse"></div>
+</div>
+</div>
+<!-- Wing 6: Radiology -->
+<div class="border border-slate-300 rounded-lg p-4 bg-slate-50/70 space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold tracking-wide text-slate-500">Radiology</span>
+<div class="h-5 w-14 bg-slate-200 rounded-full animate-pulse"></div>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+<div class="h-16 bg-slate-200 rounded-lg animate-pulse"></div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<div class="w-6 h-6 rounded-full bg-slate-200 animate-pulse"></div>
+<div class="h-3.5 w-32 bg-slate-200 rounded animate-pulse"></div>
+</div>
+</div>
+</div>
+<!-- Pin List Placeholder Strip -->
+<div class="mt-6 pt-5 border-t border-slate-200 space-y-3">
+<div class="h-4 w-40 bg-slate-200 rounded animate-pulse"></div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<div class="h-12 bg-slate-200 rounded-lg animate-pulse"></div>
+<div class="h-12 bg-slate-200 rounded-lg animate-pulse"></div>
+<div class="h-12 bg-slate-200 rounded-lg animate-pulse"></div>
+</div>
+</div>
+</section>
+<!-- 3) EMPTY REQUEST QUEUE STATE (Right Drawer / Panel) -->
+<aside aria-label="Equipment Request Queue" class="lg:col-span-4 bg-white border border-slate-300 rounded-lg p-6 shadow-sm flex flex-col min-h-[520px]">
+<div class="flex items-center justify-between pb-4 border-b border-slate-200">
+<h2 class="font-headline text-base font-bold text-slate-900">Equipment Request Queue</h2>
+<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">0 pending</span>
+</div>
+<div class="flex-1 flex flex-col items-center justify-center text-center px-4 py-12">
+<!-- Calm Architectural Blueprint Checkmark Illustration -->
+<div class="mb-5">
+<svg aria-hidden="true" fill="none" height="88" viewbox="0 0 88 88" width="88" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#F8FAFC" height="72" rx="8" stroke="#CBD5E1" stroke-dasharray="4 4" stroke-width="1.5" width="72" x="8" y="8"></rect>
+<circle cx="44" cy="44" fill="#F0FDFA" r="22" stroke="#0F766E" stroke-width="1.5"></circle>
+<path d="M35 44.5L41 50.5L53.5 38" stroke="#0F766E" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<h3 class="font-headline text-base font-bold text-slate-900 mb-2">
+            No pending equipment requests
+          </h3>
+<p class="text-sm text-slate-500 max-w-xs leading-relaxed">
+            Requests from ICU, Emergency, and wards will appear here automatically.
+          </p>
+</div>
+</aside>
+</div>
+</main>
+<!-- 4) ERROR TOAST (Floating bottom-right elevated white card with crimson left accent border) -->
+<div class="fixed bottom-6 right-6 z-50 max-w-md w-full bg-white border border-slate-200 border-l-4 border-l-red-600 rounded-lg shadow-lg p-4 flex items-start gap-3" id="error-toast" role="alert">
+<div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-red-600 text-xl">error</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-semibold text-slate-900">
+        Unable to assign Ventilator B
+      </p>
+<p class="text-sm text-slate-600 mt-0.5">
+        ICU, Bed 4 already has an active lock. Please retry or pick another bay.
+      </p>
+</div>
+<button class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 active:scale-95 transition-all duration-150 shrink-0" onclick="document.getElementById('error-toast').classList.add('hidden')" type="button">
+      Dismiss
+    </button>
+</div>
+<script>
+    function handleReconnect() {
+      const banner = document.getElementById('offline-banner');
+      if (banner) {
+        banner.classList.add('opacity-75');
+        setTimeout(() => {
+          banner.classList.remove('opacity-75');
+        }, 400);
+      }
+    }
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>MediTrack — Scan Device QR</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Outfit:wght@500;600;700;800&amp;family=Public+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#2E44E6",
+          "background-light": "#f6f6f8",
+          "background-dark": "#111321",
+        },
+        fontFamily: {
+          "display": ["Public Sans"]
+        },
+        borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+      },
+    },
+  }
+  </script>
+<style>
+    body {
+      font-family: 'DM Sans', 'Public Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-outfit {
+      font-family: 'Outfit', 'Public Sans', sans-serif;
+    }
+    @keyframes scan-line {
+      0%, 100% {
+        transform: translateY(12px);
+        opacity: 0.35;
+      }
+      50% {
+        transform: translateY(220px);
+        opacity: 0.9;
+      }
+    }
+    .animate-scan {
+      animation: scan-line 2.6s ease-in-out infinite;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light text-slate-900 min-h-screen flex items-center justify-center p-0 sm:p-4">
+<!-- 390px Mobile-First Viewport Container -->
+<div class="relative w-full max-w-[390px] min-h-screen sm:min-h-[844px] sm:h-[844px] bg-stone-100 sm:rounded-[32px] sm:shadow-2xl overflow-hidden flex flex-col justify-end">
+<!-- Dimmed Background Status Board (Subtle Context) -->
+<div class="absolute inset-0 p-4 pt-6 flex flex-col gap-3 pointer-events-none select-none opacity-45" id="dimmed-board">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl">medical_services</span>
+<span class="font-outfit font-bold text-lg text-slate-900">MediTrack</span>
+</div>
+<span class="px-3 py-1 rounded-full bg-white text-xs font-semibold text-slate-600 shadow-sm">ICU &amp; Maternity</span>
+</div>
+<div class="grid grid-cols-2 gap-3 mt-2">
+<div class="bg-white rounded-xl p-3.5 shadow-sm">
+<div class="text-xs text-slate-500 font-medium">Needs Triage</div>
+<div class="font-outfit text-2xl font-bold text-slate-900 mt-1">04</div>
+</div>
+<div class="bg-white rounded-xl p-3.5 shadow-sm">
+<div class="text-xs text-slate-500 font-medium">In Service</div>
+<div class="font-outfit text-2xl font-bold text-primary mt-1">18</div>
+</div>
+</div>
+<div class="bg-white rounded-xl p-4 shadow-sm mt-1">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold text-slate-500">MT-ICU-003</span>
+<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[11px] font-semibold">Urgent</span>
+</div>
+<div class="font-outfit font-semibold text-slate-900 mt-1">Infusion Pump #3</div>
+</div>
+</div>
+<!-- Scrim Overlay -->
+<div class="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px] transition-opacity duration-200" id="modal-scrim"></div>
+<!-- Reopen Trigger (visible only when modal is dismissed) -->
+<div class="hidden relative z-10 m-auto p-6 text-center" id="reopen-container">
+<button class="inline-flex items-center gap-2 bg-primary text-white font-outfit font-semibold px-6 py-3.5 rounded-full shadow-lg active:scale-95 transition-transform min-h-[48px]" id="reopen-btn" type="button">
+<span class="material-symbols-outlined text-xl">qr_code_scanner</span>
+<span>Open QR Scanner</span>
+</button>
+</div>
+<!-- Bottom Sheet Modal (Rounded 24px) -->
+<section aria-labelledby="sheet-title" aria-modal="true" class="relative z-20 w-full bg-stone-50 rounded-t-[24px] shadow-2xl flex flex-col px-5 pt-3 pb-6 gap-4 transition-transform duration-200" id="scanner-sheet" role="dialog">
+<!-- Top Sheet Handle -->
+<div class="w-full flex justify-center pt-0.5 pb-1">
+<div class="w-10 h-1.5 rounded-full bg-stone-300"></div>
+</div>
+<!-- Header: 48px Close (X), Title, 48px Flashlight Toggle -->
+<header class="flex items-center justify-between gap-2">
+<button aria-label="Close scanner" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-white border border-stone-200 flex items-center justify-center text-slate-700 hover:bg-stone-100 active:scale-95 transition-all shadow-sm" id="close-btn" type="button">
+<span class="material-symbols-outlined text-2xl">close</span>
+</button>
+<h1 class="font-outfit text-xl font-bold text-slate-900 tracking-tight text-center" id="sheet-title">
+          Scan Device QR
+        </h1>
+<button aria-label="Toggle flashlight" aria-pressed="false" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-white border border-stone-200 flex items-center justify-center text-slate-700 hover:bg-stone-100 active:scale-95 transition-all shadow-sm" id="flash-btn" type="button">
+<span class="material-symbols-outlined text-2xl" id="flash-icon">flashlight_on</span>
+</button>
+</header>
+<!-- Large Viewfinder (Rounded 20px) -->
+<div class="relative w-full h-[268px] rounded-[20px] bg-slate-900 overflow-hidden shadow-inner flex flex-col items-center justify-center">
+<!-- Subtle simulated camera feed -->
+<div class="absolute inset-0 bg-gradient-to-b from-slate-800/70 via-slate-900/85 to-slate-950/95"></div>
+<!-- Flashlight glow overlay when active -->
+<div class="hidden absolute inset-0 bg-amber-100/15 pointer-events-none" id="flash-glow"></div>
+<!-- Cobalt Corner Guides -->
+<div class="relative w-48 h-48 flex items-center justify-center">
+<!-- Top Left -->
+<span class="absolute top-0 left-0 w-9 h-9 border-t-4 border-l-4 border-primary rounded-tl-xl"></span>
+<!-- Top Right -->
+<span class="absolute top-0 right-0 w-9 h-9 border-t-4 border-r-4 border-primary rounded-tr-xl"></span>
+<!-- Bottom Left -->
+<span class="absolute bottom-0 left-0 w-9 h-9 border-b-4 border-l-4 border-primary rounded-bl-xl"></span>
+<!-- Bottom Right -->
+<span class="absolute bottom-0 right-0 w-9 h-9 border-b-4 border-r-4 border-primary rounded-br-xl"></span>
+<!-- Subtle Animated Scan Line -->
+<div class="absolute inset-x-3 top-0 h-0.5 bg-primary shadow-[0_0_12px_2px_rgba(46,68,230,0.75)] rounded-full animate-scan"></div>
+<!-- Center QR Hint Icon -->
+<span class="material-symbols-outlined text-white/25 text-6xl select-none">qr_code_2</span>
+</div>
+<!-- Gentle Instruction Pill -->
+<div class="relative z-10 mt-3 px-4 py-1.5 rounded-full bg-slate-950/70 backdrop-blur-sm border border-white/10">
+<p class="text-xs font-medium text-white/95 tracking-wide">Hold steady over the QR sticker</p>
+</div>
+</div>
+<!-- Thumb-Friendly Manual Fallback Card -->
+<div class="bg-white rounded-[20px] p-4 border border-stone-200/90 shadow-sm flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<label class="font-outfit text-sm font-semibold text-slate-800" for="asset-input">
+            Or type Asset ID
+          </label>
+<span class="text-xs font-medium text-slate-400">3 AM Quick Entry</span>
+</div>
+<!-- 48px Height Input -->
+<div class="relative">
+<input autocapitalize="characters" autocomplete="off" class="w-full h-12 min-h-[48px] px-4 rounded-xl bg-stone-50 border border-stone-200 text-slate-900 font-outfit font-semibold text-base tracking-wide focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" id="asset-input" placeholder="MT-ICU-003" type="text" value="MT-"/>
+</div>
+<!-- Quick Recent Chip Pills -->
+<div class="flex items-center gap-2 flex-wrap">
+<span class="text-xs text-slate-500 font-medium mr-0.5">Recent:</span>
+<button class="recent-chip min-h-[36px] px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-800 text-xs font-semibold tracking-wide active:scale-95 transition-all" data-asset="MT-ICU-003" type="button">
+            MT-ICU-003
+          </button>
+<button class="recent-chip min-h-[36px] px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-800 text-xs font-semibold tracking-wide active:scale-95 transition-all" data-asset="MT-MAT-007" type="button">
+            MT-MAT-007
+          </button>
+</div>
+<!-- Full-Width 52px Bold Cobalt Pill CTA -->
+<button class="w-full h-[52px] min-h-[52px] mt-1 rounded-full bg-primary hover:bg-primary/95 text-white font-outfit font-bold text-base tracking-wide flex items-center justify-center gap-2 shadow-md shadow-primary/25 active:scale-[0.98] transition-all" id="check-asset-btn" type="button">
+<span>Check Asset</span>
+<span class="material-symbols-outlined text-xl">arrow_forward</span>
+</button>
+</div>
+<!-- Inline Feedback Toast -->
+<div class="hidden rounded-xl bg-slate-900 text-white px-4 py-3 text-sm font-medium flex items-center justify-between shadow-lg" id="status-toast">
+<span id="status-toast-text">Checking asset...</span>
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+</div>
+</section>
+</div>
+<script>
+    (function () {
+      const flashBtn = document.getElementById('flash-btn');
+      const flashIcon = document.getElementById('flash-icon');
+      const flashGlow = document.getElementById('flash-glow');
+      const assetInput = document.getElementById('asset-input');
+      const recentChips = document.querySelectorAll('.recent-chip');
+      const checkBtn = document.getElementById('check-asset-btn');
+      const statusToast = document.getElementById('status-toast');
+      const statusToastText = document.getElementById('status-toast-text');
+      const closeBtn = document.getElementById('close-btn');
+      const reopenBtn = document.getElementById('reopen-btn');
+      const reopenContainer = document.getElementById('reopen-container');
+      const scannerSheet = document.getElementById('scanner-sheet');
+      const modalScrim = document.getElementById('modal-scrim');
+
+      let flashOn = false;
+      flashBtn.addEventListener('click', () => {
+        flashOn = !flashOn;
+        flashBtn.setAttribute('aria-pressed', String(flashOn));
+        if (flashOn) {
+          flashBtn.classList.remove('bg-white', 'text-slate-700', 'border-stone-200');
+          flashBtn.classList.add('bg-primary', 'text-white', 'border-primary');
+          flashGlow.classList.remove('hidden');
+        } else {
+          flashBtn.classList.add('bg-white', 'text-slate-700', 'border-stone-200');
+          flashBtn.classList.remove('bg-primary', 'text-white', 'border-primary');
+          flashGlow.classList.add('hidden');
+        }
+      });
+
+      recentChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const val = chip.getAttribute('data-asset');
+          assetInput.value = val;
+          assetInput.focus();
+        });
+      });
+
+      let toastTimer;
+      checkBtn.addEventListener('click', () => {
+        const val = assetInput.value.trim();
+        if (!val || val === 'MT-') {
+          statusToastText.textContent = 'Enter an Asset ID (e.g. MT-ICU-003)';
+        } else {
+          statusToastText.textContent = `Locating ${val} on Status Board...`;
+        }
+        statusToast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          statusToast.classList.add('hidden');
+        }, 2600);
+      });
+
+      closeBtn.addEventListener('click', () => {
+        scannerSheet.classList.add('hidden');
+        modalScrim.classList.add('hidden');
+        reopenContainer.classList.remove('hidden');
+      });
+
+      reopenBtn.addEventListener('click', () => {
+        reopenContainer.classList.add('hidden');
+        modalScrim.classList.remove('hidden');
+        scannerSheet.classList.remove('hidden');
+      });
+    })();
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Equipment Audit &amp; Movement Log</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0F766E",
+            "background-light": "#f6f8f8",
+            "background-dark": "#112120",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F7F9;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: #0F172A;
+    }
+    .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'Google Sans Mono', monospace;
+    }
+    .blueprint-border {
+      border-color: #CBD5E1;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-30 bg-white blueprint-border border-b w-full">
+<div class="flex items-center justify-between w-full px-6 h-16 max-w-[1440px] mx-auto">
+<!-- Left: Brand + Nav Links -->
+<div class="flex items-center gap-10">
+<a class="flex items-center gap-2.5" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-lg" data-icon="local_hospital">local_hospital</span>
+</div>
+<span class="font-heading text-xl font-bold tracking-tight text-gray-900">MediTrack</span>
+</a>
+<nav class="hidden md:flex items-center gap-7 h-16">
+<a class="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors duration-150 h-full flex items-center" href="#">Map View</a>
+<a class="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors duration-150 h-full flex items-center" href="#">List View</a>
+<a class="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors duration-150 h-full flex items-center" href="#">Requests</a>
+<a class="text-sm font-semibold text-primary border-b-2 border-primary h-full flex items-center" href="#">Audit Log</a>
+</nav>
+</div>
+<!-- Right: Primary Action + Icons + Profile -->
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-2 bg-primary text-white text-sm font-medium px-4 h-10 rounded-lg hover:opacity-95 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="qr_code_scanner">qr_code_scanner</span>
+<span>Scan QR Sticker</span>
+</button>
+<div class="h-6 w-px bg-gray-200 mx-1"></div>
+<button aria-label="Notifications" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors duration-150 relative" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+<span class="w-2 h-2 rounded-full bg-primary absolute top-2.5 right-2.5"></span>
+</button>
+<button aria-label="Toggle dark mode" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="dark_mode">dark_mode</span>
+</button>
+<button class="flex items-center gap-2.5 pl-2 pr-3 h-10 rounded-lg hover:bg-gray-100 transition-colors duration-150" type="button">
+<div class="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
+            DR
+          </div>
+<span class="text-sm font-medium text-gray-800">Dr. Rao · Manager</span>
+<span class="material-symbols-outlined text-lg text-gray-500" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="max-w-[1440px] mx-auto px-6 py-8">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 class="font-heading text-2xl font-bold tracking-tight text-gray-900">Equipment Audit &amp; Movement Log</h1>
+<p class="text-sm text-gray-600 mt-1">Chronological chain-of-custody, wing transfers, and condition updates across all hospital zones.</p>
+</div>
+<button class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-white blueprint-border border text-sm font-semibold text-gray-800 hover:bg-gray-50 active:scale-95 transition-all duration-150 shadow-sm" id="exportCsvBtn" type="button">
+<span class="material-symbols-outlined text-lg text-primary" data-icon="download">download</span>
+<span>Export CSV</span>
+</button>
+</div>
+<!-- Filters Bar -->
+<section class="bg-white blueprint-border border rounded-lg p-4 mb-6 shadow-sm">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<!-- Left Filters: Department + Event Type Pills -->
+<div class="flex flex-wrap items-center gap-3">
+<!-- Department Dropdown -->
+<div class="relative">
+<select aria-label="Department filter" class="h-11 pl-3.5 pr-9 rounded-lg blueprint-border border bg-white text-sm font-medium text-gray-700 focus:border-primary focus:ring-primary">
+<option>All Departments</option>
+<option>ICU Wing</option>
+<option>Emergency Bay</option>
+<option>Maternity Ward</option>
+<option>Operation Theatre</option>
+<option>Radiology</option>
+</select>
+</div>
+<!-- Event Type Filter Pills -->
+<div class="flex flex-wrap items-center gap-2" id="eventFilterPills">
+<button class="filter-pill h-10 px-4 rounded-full text-sm font-medium bg-primary text-white transition-colors duration-150" data-filter="all" type="button">
+              All Events
+            </button>
+<button class="filter-pill h-10 px-4 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors duration-150" data-filter="moves" type="button">
+              Moves &amp; Checkouts
+            </button>
+<button class="filter-pill h-10 px-4 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors duration-150" data-filter="approvals" type="button">
+              Approvals
+            </button>
+<button class="filter-pill h-10 px-4 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors duration-150" data-filter="conditions" type="button">
+              Condition Edits
+            </button>
+</div>
+</div>
+<!-- Right Filters: Date Range + Search -->
+<div class="flex flex-wrap items-center gap-3">
+<div class="relative">
+<span class="material-symbols-outlined text-lg text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="calendar_today">calendar_today</span>
+<select aria-label="Date range" class="h-11 pl-10 pr-9 rounded-lg blueprint-border border bg-white text-sm font-medium text-gray-700 focus:border-primary focus:ring-primary">
+<option>Last 7 Days</option>
+<option>Last 24 Hours</option>
+<option>Last 30 Days</option>
+<option>Custom Range</option>
+</select>
+</div>
+<div class="relative w-72">
+<span class="material-symbols-outlined text-lg text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-lg blueprint-border border bg-white text-sm text-gray-800 placeholder-gray-400 focus:border-primary focus:ring-primary" placeholder="Search asset ID, device, or staff..." type="text"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Expandable Device Timeline Cards -->
+<section class="space-y-4">
+<!-- Card 1: EXPANDED -->
+<article class="bg-white blueprint-border border rounded-lg shadow-sm overflow-hidden">
+<button aria-expanded="true" class="accordion-trigger w-full px-6 py-4 flex items-center justify-between text-left hover:bg-gray-50/70 transition-colors duration-150" type="button">
+<div class="flex flex-wrap items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl" data-icon="air">air</span>
+</div>
+<div>
+<div class="flex flex-wrap items-center gap-2.5">
+<h2 class="font-heading text-base font-bold text-gray-900">
+                  Ventilator B <span class="font-mono-code text-sm font-medium text-gray-600">(MT-ICU-003)</span> · ICU Wing
+                </h2>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary">
+<span class="material-symbols-outlined text-sm" data-icon="swap_horiz">swap_horiz</span>
+                  Storage → Bed 4
+                </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-xs font-medium text-gray-500">3 events</span>
+<span class="material-symbols-outlined text-xl text-gray-500 chevron-icon transition-transform duration-200" data-icon="expand_less">expand_less</span>
+</div>
+</button>
+<div class="accordion-content px-6 pb-6 pt-2 border-t blueprint-border">
+<div class="relative pl-7 mt-3 space-y-6">
+<!-- Vertical Teal Timeline Line -->
+<div class="absolute left-2.5 top-2 bottom-2 w-0.5 bg-primary"></div>
+<!-- Timeline Item 1 -->
+<div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-primary ring-4 ring-white"></div>
+<div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+<span class="font-mono-code text-xs font-medium text-gray-500 w-32 shrink-0">Today 22:10</span>
+<p class="text-sm text-gray-800">
+                  Checked out to <span class="font-semibold text-gray-900">ICU, Bed 4</span> by <span class="font-medium text-gray-900">Nurse Priya</span>
+</p>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 self-start sm:self-auto">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="location_on">location_on</span>
+                ICU, Bed 4
+              </span>
+</div>
+<!-- Timeline Item 2 -->
+<div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-primary ring-4 ring-white"></div>
+<div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+<span class="font-mono-code text-xs font-medium text-gray-500 w-32 shrink-0">Today 17:45</span>
+<p class="text-sm text-gray-800">
+                  Released to <span class="font-semibold text-gray-900">ICU Storage</span> by <span class="font-medium text-gray-900">Dr. Rao</span> <span class="text-gray-500">(held 6h 12m)</span>
+</p>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 self-start sm:self-auto">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="location_on">location_on</span>
+                ICU Storage
+              </span>
+</div>
+<!-- Timeline Item 3 -->
+<div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-primary ring-4 ring-white"></div>
+<div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+<span class="font-mono-code text-xs font-medium text-gray-500 w-32 shrink-0">Yesterday 14:20</span>
+<p class="text-sm text-gray-800">
+                  Approved urgent transfer to <span class="font-semibold text-gray-900">OR-2</span> by <span class="font-medium text-gray-900">Senior Dr. Nair</span>
+</p>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 self-start sm:self-auto">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="location_on">location_on</span>
+                OR-2
+              </span>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 2: COLLAPSED -->
+<article class="bg-white blueprint-border border rounded-lg shadow-sm overflow-hidden">
+<button aria-expanded="false" class="accordion-trigger w-full px-6 py-4 flex items-center justify-between text-left hover:bg-gray-50/70 transition-colors duration-150" type="button">
+<div class="flex flex-wrap items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
+<span class="material-symbols-outlined text-xl" data-icon="monitor_heart">monitor_heart</span>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<h2 class="font-heading text-base font-bold text-gray-900">
+                Defibrillator A <span class="font-mono-code text-sm font-medium text-gray-600">(MT-ER-011)</span> · Emergency Bay
+              </h2>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
+<span class="material-symbols-outlined text-sm" data-icon="warning">warning</span>
+                Out of Order
+              </span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-xs font-medium text-gray-500">4 events</span>
+<span class="material-symbols-outlined text-xl text-gray-500 chevron-icon transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</div>
+</button>
+<div class="accordion-content hidden px-6 pb-6 pt-2 border-t blueprint-border">
+<div class="relative pl-7 mt-3 space-y-5">
+<div class="absolute left-2.5 top-2 bottom-2 w-0.5 bg-primary"></div>
+<div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-red-600 ring-4 ring-white"></div>
+<div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+<span class="font-mono-code text-xs font-medium text-gray-500 w-32 shrink-0">Today 19:05</span>
+<p class="text-sm text-gray-800">Flagged <span class="font-semibold text-red-700">Out of Order</span> (battery fault) by <span class="font-medium text-gray-900">Biomed Tech Arun</span></p>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="location_on">location_on</span>
+                Emergency Bay 2
+              </span>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 3: COLLAPSED -->
+<article class="bg-white blueprint-border border rounded-lg shadow-sm overflow-hidden">
+<button aria-expanded="false" class="accordion-trigger w-full px-6 py-4 flex items-center justify-between text-left hover:bg-gray-50/70 transition-colors duration-150" type="button">
+<div class="flex flex-wrap items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl" data-icon="vaccines">vaccines</span>
+</div>
+<div>
+<h2 class="font-heading text-base font-bold text-gray-900">
+                Infusion Pump C <span class="font-mono-code text-sm font-medium text-gray-600">(MT-MAT-007)</span> · Maternity Ward
+              </h2>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-xs font-medium text-gray-500">5 events</span>
+<span class="material-symbols-outlined text-xl text-gray-500 chevron-icon transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</div>
+</button>
+<div class="accordion-content hidden px-6 pb-6 pt-2 border-t blueprint-border">
+<div class="relative pl-7 mt-3 space-y-5">
+<div class="absolute left-2.5 top-2 bottom-2 w-0.5 bg-primary"></div>
+<div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-primary ring-4 ring-white"></div>
+<div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+<span class="font-mono-code text-xs font-medium text-gray-500 w-32 shrink-0">Today 15:30</span>
+<p class="text-sm text-gray-800">Checked out to <span class="font-semibold text-gray-900">Maternity, Room 12</span> by <span class="font-medium text-gray-900">Nurse Kavita</span></p>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="location_on">location_on</span>
+                Maternity, Room 12
+              </span>
+</div>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- Subtle Toast for Export CSV -->
+<div class="fixed bottom-6 right-6 bg-gray-900 text-white text-sm font-medium px-4 py-3 rounded-lg shadow-lg flex items-center gap-2.5 opacity-0 pointer-events-none transition-opacity duration-200" id="toast">
+<span class="material-symbols-outlined text-lg text-primary" data-icon="check_circle">check_circle</span>
+<span>Audit log exported to CSV</span>
+</div>
+<script>
+    // Accordion expand/collapse
+    document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+        const content = trigger.nextElementSibling;
+        const chevron = trigger.querySelector('.chevron-icon');
+
+        trigger.setAttribute('aria-expanded', !isExpanded);
+        content.classList.toggle('hidden');
+        chevron.textContent = isExpanded ? 'expand_more' : 'expand_less';
+      });
+    });
+
+    // Event Type filter pills
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(p => {
+          p.classList.remove('bg-primary', 'text-white');
+          p.classList.add('bg-gray-100', 'text-gray-700');
+        });
+        pill.classList.remove('bg-gray-100', 'text-gray-700');
+        pill.classList.add('bg-primary', 'text-white');
+      });
+    });
+
+    // Export CSV toast
+    const exportBtn = document.getElementById('exportCsvBtn');
+    const toast = document.getElementById('toast');
+    exportBtn.addEventListener('click', () => {
+      toast.classList.remove('opacity-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2600);
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

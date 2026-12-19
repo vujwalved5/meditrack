@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack Ops — Equipment Detail: MT-ICU-003</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#22D3EE",
+            "background-light": "#f6f8f8",
+            "background-dark": "#101f22",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --ops-canvas: #080C12;
+      --ops-panel: #0F1622;
+      --ops-elevated: #162030;
+      --ops-border: #1E2D42;
+      --ops-text: #F1F5F9;
+      --ops-muted: #94A3B8;
+      --ops-cyan: #22D3EE;
+      --ops-emerald: #10B981;
+      --ops-blue: #38BDF8;
+      --ops-amber: #F59E0B;
+      --ops-crimson: #EF4444;
+    }
+
+    body {
+      background-color: var(--ops-canvas);
+      color: var(--ops-text);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-label {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .bg-surface-container {
+      background-color: var(--ops-panel);
+    }
+
+    .bg-surface-container-high {
+      background-color: var(--ops-elevated);
+    }
+
+    .border-outline-variant {
+      border-color: var(--ops-border);
+    }
+
+    .text-on-surface {
+      color: var(--ops-text);
+    }
+
+    .text-on-surface-variant {
+      color: var(--ops-muted);
+    }
+
+    .ops-panel {
+      background-color: var(--ops-panel);
+      border: 1px solid var(--ops-border);
+      border-radius: 4px;
+    }
+
+    .ops-elevated {
+      background-color: var(--ops-elevated);
+      border: 1px solid var(--ops-border);
+      border-radius: 4px;
+    }
+
+    .ops-timer-glow {
+      color: var(--ops-cyan);
+      text-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
+
+    .status-pulse-dot {
+      box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7);
+      animation: opsPulse 2s infinite;
+    }
+
+    @keyframes opsPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 8px rgba(34, 211, 238, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+      }
+    }
+
+    .qr-matrix {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 2px;
+      width: 112px;
+      height: 112px;
+      padding: 6px;
+      background: #FFFFFF;
+      border: 2px solid #080C12;
+    }
+
+    .qr-cell-dark {
+      background-color: #080C12;
+    }
+
+    .qr-cell-light {
+      background-color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-primary selection:text-background-dark">
+<!-- TopNavBar -->
+<header class="bg-surface-container dark:bg-surface-container flex justify-between items-center w-full px-4 h-12 shrink-0 z-30">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-xl" data-icon="radar">radar</span>
+<span class="font-headline font-bold text-on-surface dark:text-on-surface tracking-tight text-base">MediTrack Ops</span>
+</div>
+<!-- Search Bar on Left -->
+<div class="hidden md:flex items-center bg-surface-container-high border border-outline-variant rounded px-2.5 h-8 w-72">
+<span class="material-symbols-outlined text-on-surface-variant text-base mr-2" data-icon="search">search</span>
+<input class="bg-transparent border-none text-xs text-on-surface placeholder-slate-400 focus:ring-0 p-0 w-full font-body" placeholder="Search asset ID, serial, or ward..." type="text"/>
+<span class="font-label text-[10px] text-on-surface-variant px-1.5 py-0.5 border border-outline-variant rounded">⌘K</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1.5 bg-primary text-background-dark font-headline font-bold text-xs px-3 h-8 rounded active:scale-95 transition-all duration-150" onclick="showToast('QR Scanner ready — point camera at asset tag')" type="button">
+<span class="material-symbols-outlined text-base" data-icon="qr_code_scanner">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+<button aria-label="notifications" class="w-9 h-9 flex items-center justify-center rounded text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 relative" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-primary"></span>
+</button>
+<button aria-label="dark_mode" class="w-9 h-9 flex items-center justify-center rounded text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="dark_mode">dark_mode</span>
+</button>
+<div class="h-5 w-px bg-slate-700 mx-1"></div>
+<img alt="Hospital Operations Manager Avatar" class="w-7 h-7 rounded object-cover border border-outline-variant" data-alt="A crisp, high-contrast studio portrait of a hospital operations manager wearing a dark navy clinical jacket with a subtle cyan telemetry badge, set against a dark slate ops-room background with soft cool rim lighting, matching the dark Mission Control UI aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAL6zGYhKb9F5riT0-B4jeedRpSqowrIjNAJpkrqmFolerAOfJgXtGQx8vXfjJBBbbrQGYl5FevpMnsxR0ToLlMyLOYLrdGrPCvAYyO8oJaPC_uGAoFKXjg6wHkK89kr52TEHMmH_8tpzDlNNBbQxQ_U26p2RfnpXSOfAAAkqGIDW97fN-B2o5iysBjotkIyTmmMirxWjEYVtsoNM_0lS8JAxQjkstQqyT3qR7N-hNjLQsKpZ2teZG7BQQZtZyJaA"/>
+</div>
+</header>
+<!-- Main Shell: SideNavBar + Ops Canvas -->
+<div class="flex flex-1 min-h-0">
+<!-- SideNavBar -->
+<aside class="hidden md:flex bg-surface-container dark:bg-surface-container border-r border-outline-variant dark:border-outline-variant flex-col justify-between h-auto w-[220px] px-2 py-3 shrink-0">
+<div>
+<div class="px-2.5 pb-3 mb-2 border-b border-outline-variant">
+<div class="font-headline font-bold text-on-surface dark:text-on-surface tracking-tight text-sm">Departments</div>
+<div class="font-label text-[11px] text-on-surface-variant">Live Utilisation</div>
+</div>
+<nav aria-label="Departments" class="space-y-0.5">
+<a class="flex items-center gap-2.5 py-2 rounded text-xs text-on-surface-variant dark:text-on-surface-variant pl-2.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="grid_view">grid_view</span>
+<span class="font-body">All Units</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 rounded text-xs text-primary dark:text-primary font-bold border-l-2 border-primary dark:border-primary pl-2 bg-surface-container-high hover:bg-surface-container-high dark:hover:bg-surface-container-high active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="monitor_heart">monitor_heart</span>
+<span class="font-body">ICU</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 rounded text-xs text-on-surface-variant dark:text-on-surface-variant pl-2.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="emergency">emergency</span>
+<span class="font-body">ER</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 rounded text-xs text-on-surface-variant dark:text-on-surface-variant pl-2.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="surgical">surgical</span>
+<span class="font-body">Surgery</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 rounded text-xs text-on-surface-variant dark:text-on-surface-variant pl-2.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="cardiology">cardiology</span>
+<span class="font-body">Cardiology</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 rounded text-xs text-on-surface-variant dark:text-on-surface-variant pl-2.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="child_care">child_care</span>
+<span class="font-body">Pediatrics</span>
+</a>
+</nav>
+</div>
+<div class="pt-3 border-t border-outline-variant space-y-0.5">
+<a class="flex items-center gap-2.5 py-2 rounded text-xs text-on-surface-variant dark:text-on-surface-variant pl-2.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="inventory_2">inventory_2</span>
+<span class="font-body">Equipment</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 rounded text-xs text-on-surface-variant dark:text-on-surface-variant pl-2.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="analytics">analytics</span>
+<span class="font-body">Analytics</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 rounded text-xs text-on-surface-variant dark:text-on-surface-variant pl-2.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="history">history</span>
+<span class="font-body">Audit Log</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 rounded text-xs text-on-surface-variant dark:text-on-surface-variant pl-2.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="settings">settings</span>
+<span class="font-body">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Ops Detail Canvas -->
+<main class="flex-1 p-4 lg:p-5 overflow-y-auto">
+<div class="max-w-[1220px] mx-auto space-y-4">
+<!-- TOP TELEMETRY HEADER + BREADCRUMB -->
+<section class="ops-panel p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+<div class="space-y-1.5">
+<div class="font-label text-xs text-on-surface-variant tracking-wide flex items-center gap-2">
+<a class="hover:text-primary transition-colors" href="#">← ALL ASSETS</a>
+<span>/</span>
+<a class="hover:text-primary transition-colors" href="#">ICU</a>
+<span>/</span>
+<span class="text-on-surface font-semibold">MT-ICU-003</span>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<h1 class="font-headline text-xl font-bold text-on-surface tracking-tight">Ventilator B</h1>
+<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-surface-container-high border border-outline-variant font-label text-xs font-semibold text-primary">
+<span class="w-2 h-2 rounded-full bg-primary status-pulse-dot"></span>
+<span>IN USE · PULSE ACTIVE</span>
+</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="h-11 px-4 rounded border border-outline-variant bg-surface-container-high text-on-surface hover:border-primary font-headline font-semibold text-xs flex items-center gap-2 active:scale-95 transition-all duration-150" onclick="showToast('Preparing QR sticker print job for MT-ICU-003')" type="button">
+<span class="material-symbols-outlined text-base text-primary" data-icon="print">print</span>
+<span>Print QR Sticker</span>
+</button>
+<button class="h-11 px-4 rounded bg-primary text-background-dark font-headline font-bold text-xs flex items-center gap-2 active:scale-95 transition-all duration-150" onclick="document.getElementById('transfer-bar').scrollIntoView({behavior: 'smooth'})" type="button">
+<span class="material-symbols-outlined text-base" data-icon="swap_horiz">swap_horiz</span>
+<span>Release / Request Access</span>
+</button>
+</div>
+</section>
+<!-- 2-COLUMN OPS DETAIL GRID (65% Left / 35% Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+<!-- LEFT COLUMN (65% -> 8 cols on 12-col grid) -->
+<div class="lg:col-span-8 space-y-4">
+<!-- 1) Telemetry Summary Strip -->
+<section class="ops-panel p-4">
+<div class="flex items-center justify-between mb-3 pb-2 border-b border-outline-variant">
+<span class="font-label text-[11px] text-on-surface-variant uppercase tracking-wider">Live Asset Telemetry</span>
+<span class="font-label text-[11px] text-primary">SYNCED · 2s AGO</span>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 items-center">
+<div class="ops-elevated p-2.5">
+<div class="font-label text-[10px] text-on-surface-variant">ASSET ID</div>
+<div class="font-label text-sm font-bold text-on-surface tabular-nums mt-0.5">MT-ICU-003</div>
+</div>
+<div class="ops-elevated p-2.5">
+<div class="font-label text-[10px] text-on-surface-variant">DEVICE</div>
+<div class="font-body text-sm font-semibold text-on-surface mt-0.5">Ventilator B</div>
+</div>
+<div class="ops-elevated p-2.5">
+<div class="font-label text-[10px] text-on-surface-variant">DEPT</div>
+<div class="font-body text-sm font-semibold text-on-surface mt-0.5">ICU</div>
+</div>
+<div class="ops-elevated p-2.5">
+<div class="font-label text-[10px] text-on-surface-variant">ROOM</div>
+<div class="font-body text-sm font-semibold text-on-surface mt-0.5">ICU, Bed 4</div>
+</div>
+<div class="ops-elevated p-2.5">
+<div class="font-label text-[10px] text-on-surface-variant">HOLDER</div>
+<div class="font-body text-sm font-semibold text-on-surface mt-0.5">Nurse Priya</div>
+</div>
+<div class="ops-elevated p-2.5 col-span-2 sm:col-span-1">
+<div class="font-label text-[10px] text-on-surface-variant">ELAPSED</div>
+<div class="font-label text-lg font-bold ops-timer-glow tabular-nums mt-0.5" id="elapsed-timer">04:18:22</div>
+</div>
+</div>
+</section>
+<!-- 2) Manager Condition Editor Panel -->
+<section class="ops-panel p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline text-sm font-bold text-on-surface">Manager Condition Editor</h2>
+<span class="font-label text-[11px] text-on-surface-variant">OPS OVERRIDE</span>
+</div>
+<div aria-label="Equipment Condition" class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="group">
+<button class="condition-btn h-11 px-3 rounded border border-primary bg-surface-container-high text-primary font-body text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all duration-150" data-condition="usable" onclick="selectCondition(this)" type="button">
+<span class="material-symbols-outlined text-base" data-icon="check_circle">check_circle</span>
+<span>Usable (Active)</span>
+</button>
+<button class="condition-btn h-11 px-3 rounded border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface font-body text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all duration-150" data-condition="maintenance" onclick="selectCondition(this)" type="button">
+<span class="material-symbols-outlined text-base" data-icon="build">build</span>
+<span>Needs Maintenance</span>
+</button>
+<button class="condition-btn h-11 px-3 rounded border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface font-body text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all duration-150" data-condition="out_of_order" onclick="selectCondition(this)" type="button">
+<span class="material-symbols-outlined text-base" data-icon="error">error</span>
+<span>Out of Order</span>
+</button>
+</div>
+<div class="flex flex-col sm:flex-row gap-2">
+<input class="flex-1 h-11 px-3 rounded bg-surface-container-high border border-outline-variant text-xs text-on-surface placeholder-slate-400 focus:border-primary focus:ring-0 font-body" id="condition-note" placeholder="Add operational note (e.g., O2 sensor calibrated, filter checked)..." type="text"/>
+<button class="h-11 px-5 rounded bg-primary text-background-dark font-headline font-bold text-xs active:scale-95 transition-all duration-150 shrink-0" onclick="saveCondition()" type="button">
+                  Save Condition
+                </button>
+</div>
+</section>
+<!-- 3) Request Access / Transfer Bar -->
+<section class="ops-panel p-4" id="transfer-bar">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+<div>
+<h2 class="font-headline text-sm font-bold text-on-surface">Request Priority Transfer</h2>
+<p class="font-body text-xs text-on-surface-variant mt-0.5">Currently held by Nurse Priya in ICU, Bed 4. Send a transfer ping.</p>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<div class="inline-flex rounded border border-outline-variant bg-surface-container-high p-0.5">
+<button class="h-9 px-3 rounded text-xs font-label font-semibold bg-primary text-background-dark transition-all" id="prio-normal" onclick="setPriority('normal')" type="button">Normal</button>
+<button class="h-9 px-3 rounded text-xs font-label font-semibold text-on-surface-variant hover:text-on-surface transition-all" id="prio-urgent" onclick="setPriority('urgent')" type="button">Urgent</button>
+</div>
+<button class="h-11 px-4 rounded border border-primary text-primary hover:bg-primary hover:text-background-dark font-headline font-bold text-xs active:scale-95 transition-all duration-150" onclick="submitTransferRequest()" type="button">
+                    Submit Request
+                  </button>
+</div>
+</div>
+</section>
+<!-- 4) Compact Equipment Audit History Timeline -->
+<section class="ops-panel p-4">
+<div class="flex items-center justify-between mb-3 pb-2 border-b border-outline-variant">
+<h2 class="font-headline text-sm font-bold text-on-surface">Equipment Audit History</h2>
+<span class="font-label text-[11px] text-on-surface-variant">LAST 72H</span>
+</div>
+<div class="space-y-2">
+<div class="ops-elevated px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+<div class="flex items-center gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+<span class="font-body text-xs text-on-surface font-medium">Check-out by Nurse Priya</span>
+<span class="font-label text-[11px] text-on-surface-variant">→ ICU, Bed 4</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant tabular-nums">04h ago · 06:12 UTC</span>
+</div>
+<div class="ops-elevated px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+<div class="flex items-center gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
+<span class="font-body text-xs text-on-surface font-medium">Returned by Dr. Rao</span>
+<span class="font-label text-[11px] text-on-surface-variant">→ ICU Bay</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant tabular-nums">Yesterday · 19:45 UTC</span>
+</div>
+<div class="ops-elevated px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+<div class="flex items-center gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+<span class="font-body text-xs text-on-surface font-medium">Preventive Check Passed</span>
+<span class="font-label text-[11px] text-on-surface-variant">→ Biomed Eng.</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant tabular-nums">2d ago · 11:20 UTC</span>
+</div>
+</div>
+</section>
+</div>
+<!-- RIGHT COLUMN (35% -> 4 cols on 12-col grid) -->
+<div class="lg:col-span-4 space-y-4">
+<!-- 1) Printable QR Sticker Preview Card -->
+<section class="ops-panel p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline text-sm font-bold text-on-surface">Printable QR Sticker</h2>
+<span class="font-label text-[10px] text-on-surface-variant">50×30MM</span>
+</div>
+<div class="bg-surface-container-high border border-outline-variant rounded p-4 flex justify-center">
+<!-- Crisp White Sticker Frame -->
+<div class="bg-white text-slate-900 rounded p-3.5 w-full max-w-[240px] border border-slate-300 flex flex-col items-center text-center">
+<div class="font-label text-[10px] font-bold tracking-widest text-slate-700 mb-2">MEDITRACK ASSET</div>
+<!-- Pure CSS QR Code Graphic -->
+<div aria-label="QR Code for MT-ICU-003" class="qr-matrix mb-2.5">
+<div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div>
+<div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div>
+<div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div>
+</div>
+<div class="font-label text-base font-bold text-slate-900 tracking-tight">MT-ICU-003</div>
+<div class="font-body text-xs text-slate-600 font-medium">Ventilator B · ICU</div>
+</div>
+</div>
+<button class="w-full h-11 px-4 rounded bg-surface-container-high border border-outline-variant hover:border-primary text-on-surface font-headline font-semibold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all duration-150" onclick="showToast('Downloading MT-ICU-003_QR_Label.png')" type="button">
+<span class="material-symbols-outlined text-base text-primary" data-icon="download">download</span>
+<span>Download PNG / Print Label</span>
+</button>
+</section>
+<!-- 2) Quick Specs & Maintenance SLA Telemetry Block -->
+<section class="ops-panel p-4 space-y-3">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant">
+<h2 class="font-headline text-sm font-bold text-on-surface">Quick Specs &amp; SLA</h2>
+<span class="font-label text-[11px] text-primary">COMPLIANT</span>
+</div>
+<dl class="space-y-2 text-xs">
+<div class="flex justify-between items-center py-1 border-b border-outline-variant">
+<dt class="text-on-surface-variant font-body">Manufacturer</dt>
+<dd class="font-label text-on-surface">Dräger Evita V800</dd>
+</div>
+<div class="flex justify-between items-center py-1 border-b border-outline-variant">
+<dt class="text-on-surface-variant font-body">Serial Number</dt>
+<dd class="font-label text-on-surface tabular-nums">SN-99482-ICU</dd>
+</div>
+<div class="flex justify-between items-center py-1 border-b border-outline-variant">
+<dt class="text-on-surface-variant font-body">Firmware</dt>
+<dd class="font-label text-on-surface tabular-nums">v4.12.0-OPS</dd>
+</div>
+<div class="flex justify-between items-center py-1 border-b border-outline-variant">
+<dt class="text-on-surface-variant font-body">Next PM Due</dt>
+<dd class="font-label text-primary tabular-nums">14 DAYS (2025-05-28)</dd>
+</div>
+<div class="flex justify-between items-center py-1">
+<dt class="text-on-surface-variant font-body">SLA Uptime (30d)</dt>
+<dd class="font-label text-on-surface font-bold tabular-nums">99.84%</dd>
+</div>
+</dl>
+</section>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Toast Notification -->
+<div class="fixed bottom-4 right-4 z-50 hidden bg-surface-container-high border border-primary text-on-surface px-4 py-2.5 rounded font-label text-xs flex items-center gap-2" id="ops-toast">
+<span class="material-symbols-outlined text-primary text-base" data-icon="info">info</span>
+<span id="ops-toast-msg">Action completed</span>
+</div>
+<script>
+    // Live Elapsed Timer starting at 04:18:22
+    let totalSeconds = 4 * 3600 + 18 * 60 + 22;
+    const timerEl = document.getElementById('elapsed-timer');
+    setInterval(() => {
+      totalSeconds++;
+      const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(totalSeconds % 60).padStart(2, '0');
+      timerEl.textContent = `${hrs}:${mins}:${secs}`;
+    }, 1000);
+
+    // Condition Editor
+    let selectedCondition = 'usable';
+    function selectCondition(btn) {
+      selectedCondition = btn.dataset.condition;
+      document.querySelectorAll('.condition-btn').forEach(b => {
+        b.classList.remove('border-primary', 'bg-surface-container-high', 'text-primary');
+        b.classList.add('border-outline-variant', 'bg-surface-container', 'text-on-surface-variant');
+      });
+      btn.classList.remove('border-outline-variant', 'bg-surface-container', 'text-on-surface-variant');
+      btn.classList.add('border-primary', 'bg-surface-container-high', 'text-primary');
+    }
+
+    function saveCondition() {
+      const note = document.getElementById('condition-note').value.trim();
+      const label = selectedCondition.replace('_', ' ').toUpperCase();
+      showToast(`Condition saved: ${label}${note ? ' — "' + note + '"' : ''}`);
+    }
+
+    // Priority Transfer Toggle
+    let transferPriority = 'normal';
+    function setPriority(prio) {
+      transferPriority = prio;
+      const normalBtn = document.getElementById('prio-normal');
+      const urgentBtn = document.getElementById('prio-urgent');
+      if (prio === 'normal') {
+        normalBtn.className = 'h-9 px-3 rounded text-xs font-label font-semibold bg-primary text-background-dark transition-all';
+        urgentBtn.className = 'h-9 px-3 rounded text-xs font-label font-semibold text-on-surface-variant hover:text-on-surface transition-all';
+      } else {
+        urgentBtn.className = 'h-9 px-3 rounded text-xs font-label font-semibold bg-primary text-background-dark transition-all';
+        normalBtn.className = 'h-9 px-3 rounded text-xs font-label font-semibold text-on-surface-variant hover:text-on-surface transition-all';
+      }
+    }
+
+    function submitTransferRequest() {
+      showToast(`${transferPriority.toUpperCase()} transfer request sent to Nurse Priya (ICU, Bed 4)`);
+    }
+
+    // Toast Helper
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('ops-toast');
+      document.getElementById('ops-toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

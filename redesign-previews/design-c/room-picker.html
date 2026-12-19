@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Select Destination</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2E44E6",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111321",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Outfit:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root {
+      --oatmeal-bg: #FAF8F5;
+      --well-bg: #F2EFE9;
+      --soft-divider: #E5E0D8;
+      --card-bg: #FFFFFF;
+      --ink-main: #18181B;
+      --ink-muted: #52525B;
+      --status-green-bg: #DCFCE7;
+      --status-green-text: #15803D;
+    }
+
+    body {
+      background-color: var(--oatmeal-bg);
+      color: var(--ink-main);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-outfit {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .font-dm {
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .bg-oatmeal {
+      background-color: var(--oatmeal-bg);
+    }
+
+    .bg-well {
+      background-color: var(--well-bg);
+    }
+
+    .border-soft {
+      border-color: var(--soft-divider);
+    }
+
+    .badge-available {
+      background-color: var(--status-green-bg);
+      color: var(--status-green-text);
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen flex justify-center bg-oatmeal">
+<div class="w-full max-w-[390px] min-h-screen flex flex-col relative bg-oatmeal">
+<!-- Top Navigation Header (Task-Focused: Back/Close + Title, no border-b) -->
+<header class="sticky top-0 z-30 bg-oatmeal/95 backdrop-blur-sm px-4 py-3 flex items-center justify-between shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
+<button aria-label="Go back" class="min-h-[48px] min-w-[48px] rounded-full bg-white flex items-center justify-center text-zinc-800 shadow-sm active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-outfit text-lg font-bold tracking-tight text-zinc-900">Select Destination</h1>
+<button aria-label="Close" class="min-h-[48px] min-w-[48px] rounded-full bg-white flex items-center justify-center text-zinc-800 shadow-sm active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="close">close</span>
+</button>
+</header>
+<!-- Main Scrollable Content -->
+<main class="flex-1 px-4 pt-3 pb-28 space-y-6">
+<!-- TOP SCANNED SUMMARY PILL -->
+<section aria-label="Scanned item summary">
+<div class="bg-white rounded-[20px] p-4 shadow-[0_4px_16px_rgba(24,24,27,0.04)] border border-soft/60">
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-1.5">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold badge-available">
+<span class="material-symbols-outlined text-[15px]" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                Available · Usable
+              </span>
+<h2 class="font-outfit text-xl font-bold text-zinc-900 leading-tight pt-0.5">Infusion Pump C</h2>
+<p class="font-dm text-sm text-zinc-500 font-medium">MT-MAT-007 · Maternity Storage</p>
+</div>
+<div class="w-12 h-12 rounded-2xl bg-well flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[26px]" data-icon="medical_services">medical_services</span>
+</div>
+</div>
+</div>
+</section>
+<!-- QUICK "RECENTLY USED" CHIPS -->
+<section aria-label="Recently used destinations" class="space-y-2.5">
+<div class="flex items-center justify-between px-1">
+<span class="font-dm text-xs font-bold tracking-wider text-zinc-500">RECENTLY USED</span>
+<span class="font-dm text-xs text-zinc-400">1-tap select</span>
+</div>
+<div class="flex flex-wrap gap-2" id="recent-chips">
+<button class="recent-chip min-h-[48px] px-4 rounded-full bg-white border border-soft text-sm font-semibold text-zinc-800 flex items-center gap-2 shadow-sm active:scale-95 transition-all duration-150" data-dest="ICU, Bed 4" type="button">
+<span class="material-symbols-outlined text-[18px] text-zinc-400" data-icon="history">history</span>
+            ICU, Bed 4
+          </button>
+<button class="recent-chip min-h-[48px] px-4 rounded-full bg-white border border-soft text-sm font-semibold text-zinc-800 flex items-center gap-2 shadow-sm active:scale-95 transition-all duration-150" data-dest="Maternity Suite B" type="button">
+<span class="material-symbols-outlined text-[18px] text-zinc-400" data-icon="history">history</span>
+            Maternity Suite B
+          </button>
+<button class="recent-chip min-h-[48px] px-4 rounded-full bg-white border border-soft text-sm font-semibold text-zinc-800 flex items-center gap-2 shadow-sm active:scale-95 transition-all duration-150" data-dest="ER Bay 2" type="button">
+<span class="material-symbols-outlined text-[18px] text-zinc-400" data-icon="history">history</span>
+            ER Bay 2
+          </button>
+</div>
+</section>
+<!-- DEPARTMENT CHIPS & BIG ROOM BUTTONS -->
+<section aria-label="Department and room selection" class="space-y-4">
+<!-- Horizontal Scrollable Department Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4" id="dept-chips">
+<button class="dept-chip shrink-0 min-h-[44px] px-4 rounded-full bg-primary text-white text-sm font-semibold shadow-sm active:scale-95 transition-all duration-150" data-dept="Maternity Ward" type="button">
+            Maternity Ward
+          </button>
+<button class="dept-chip shrink-0 min-h-[44px] px-4 rounded-full bg-well text-zinc-700 text-sm font-semibold active:scale-95 transition-all duration-150" data-dept="ICU" type="button">
+            ICU
+          </button>
+<button class="dept-chip shrink-0 min-h-[44px] px-4 rounded-full bg-well text-zinc-700 text-sm font-semibold active:scale-95 transition-all duration-150" data-dept="Emergency" type="button">
+            Emergency
+          </button>
+<button class="dept-chip shrink-0 min-h-[44px] px-4 rounded-full bg-well text-zinc-700 text-sm font-semibold active:scale-95 transition-all duration-150" data-dept="General Ward" type="button">
+            General Ward
+          </button>
+<button class="dept-chip shrink-0 min-h-[44px] px-4 rounded-full bg-well text-zinc-700 text-sm font-semibold active:scale-95 transition-all duration-150" data-dept="OR" type="button">
+            OR
+          </button>
+<button class="dept-chip shrink-0 min-h-[44px] px-4 rounded-full bg-well text-zinc-700 text-sm font-semibold active:scale-95 transition-all duration-150" data-dept="Radiology" type="button">
+            Radiology
+          </button>
+</div>
+<!-- 2-Column Grid of Large 56px Tall Rounded White Room Cards -->
+<div class="grid grid-cols-2 gap-3" id="room-grid">
+<button class="room-card h-[56px] px-4 rounded-[20px] bg-white border border-soft flex items-center justify-between text-left shadow-sm active:scale-95 transition-all duration-150" data-room="Suite A" type="button">
+<span class="font-outfit font-semibold text-base text-zinc-900">Suite A</span>
+<span class="material-symbols-outlined text-[20px] text-zinc-300" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="room-card h-[56px] px-4 rounded-[20px] bg-primary/5 ring-2 ring-primary flex items-center justify-between text-left shadow-sm active:scale-95 transition-all duration-150" data-room="Suite B" type="button">
+<span class="font-outfit font-bold text-base text-primary">Suite B</span>
+<span class="material-symbols-outlined text-[20px] text-primary" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<button class="room-card h-[56px] px-4 rounded-[20px] bg-white border border-soft flex items-center justify-between text-left shadow-sm active:scale-95 transition-all duration-150" data-room="Suite C" type="button">
+<span class="font-outfit font-semibold text-base text-zinc-900">Suite C</span>
+<span class="material-symbols-outlined text-[20px] text-zinc-300" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="room-card h-[56px] px-4 rounded-[20px] bg-white border border-soft flex items-center justify-between text-left shadow-sm active:scale-95 transition-all duration-150" data-room="Suite D" type="button">
+<span class="font-outfit font-semibold text-base text-zinc-900">Suite D</span>
+<span class="material-symbols-outlined text-[20px] text-zinc-300" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="room-card h-[56px] px-4 rounded-[20px] bg-white border border-soft flex items-center justify-between text-left shadow-sm active:scale-95 transition-all duration-150" data-room="Delivery 1" type="button">
+<span class="font-outfit font-semibold text-base text-zinc-900">Delivery 1</span>
+<span class="material-symbols-outlined text-[20px] text-zinc-300" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="room-card h-[56px] px-4 rounded-[20px] bg-white border border-soft flex items-center justify-between text-left shadow-sm active:scale-95 transition-all duration-150" data-room="Delivery 2" type="button">
+<span class="font-outfit font-semibold text-base text-zinc-900">Delivery 2</span>
+<span class="material-symbols-outlined text-[20px] text-zinc-300" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</section>
+</main>
+<!-- GIANT STICKY BOTTOM BAR -->
+<div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-40 px-4 pb-5 pt-3 bg-gradient-to-t from-[#FAF8F5] via-[#FAF8F5]/95 to-transparent">
+<button class="w-full h-[56px] rounded-full bg-primary text-white font-outfit font-bold text-base shadow-[0_8px_24px_rgba(46,68,230,0.3)] flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-150" id="checkout-cta" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="qr_code_scanner">qr_code_scanner</span>
+<span id="cta-label">Check Out to Suite B</span>
+</button>
+</div>
+</div>
+<script>
+    (function () {
+      const departmentRooms = {
+        "Maternity Ward": ["Suite A", "Suite B", "Suite C", "Suite D", "Delivery 1", "Delivery 2"],
+        "ICU": ["Bed 1", "Bed 2", "Bed 3", "Bed 4", "Isolation A", "Isolation B"],
+        "Emergency": ["ER Bay 1", "ER Bay 2", "ER Bay 3", "Trauma 1", "Trauma 2", "Triage 1"],
+        "General Ward": ["Room 101", "Room 102", "Room 103", "Room 104", "Room 105", "Room 106"],
+        "OR": ["OR 1", "OR 2", "OR 3", "OR 4", "Recovery A", "Recovery B"],
+        "Radiology": ["CT Suite", "MRI 1", "X-Ray 1", "X-Ray 2", "Ultrasound 1", "Ultrasound 2"]
+      };
+
+      let selectedDestination = "Suite B";
+      const ctaLabel = document.getElementById("cta-label");
+      const checkoutCta = document.getElementById("checkout-cta");
+      const roomGrid = document.getElementById("room-grid");
+      const deptChips = document.querySelectorAll(".dept-chip");
+      const recentChips = document.querySelectorAll(".recent-chip");
+
+      function updateCta(dest) {
+        selectedDestination = dest;
+        ctaLabel.textContent = `Check Out to ${dest}`;
+      }
+
+      function renderRooms(dept) {
+        const rooms = departmentRooms[dept] || [];
+        roomGrid.innerHTML = rooms.map((room) => {
+          const isSelected = room === selectedDestination;
+          if (isSelected) {
+            return `
+              <button type="button" data-room="${room}" class="room-card h-[56px] px-4 rounded-[20px] bg-primary/5 ring-2 ring-primary flex items-center justify-between text-left shadow-sm active:scale-95 transition-all duration-150">
+                <span class="font-outfit font-bold text-base text-primary">${room}</span>
+                <span class="material-symbols-outlined text-[20px] text-primary" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+              </button>
+            `;
+          }
+          return `
+            <button type="button" data-room="${room}" class="room-card h-[56px] px-4 rounded-[20px] bg-white border border-soft flex items-center justify-between text-left shadow-sm active:scale-95 transition-all duration-150">
+              <span class="font-outfit font-semibold text-base text-zinc-900">${room}</span>
+              <span class="material-symbols-outlined text-[20px] text-zinc-300" data-icon="chevron_right">chevron_right</span>
+            </button>
+          `;
+        }).join("");
+
+        attachRoomListeners();
+      }
+
+      function attachRoomListeners() {
+        document.querySelectorAll(".room-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const room = card.getAttribute("data-room");
+            updateCta(room);
+            recentChips.forEach((c) => {
+              c.classList.remove("ring-2", "ring-primary", "bg-primary/5", "text-primary");
+              c.classList.add("bg-white", "border-soft", "text-zinc-800");
+            });
+            const activeDept = document.querySelector(".dept-chip.bg-primary")?.getAttribute("data-dept") || "Maternity Ward";
+            renderRooms(activeDept);
+          });
+        });
+      }
+
+      deptChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          deptChips.forEach((c) => {
+            c.classList.remove("bg-primary", "text-white", "shadow-sm");
+            c.classList.add("bg-well", "text-zinc-700");
+          });
+          chip.classList.remove("bg-well", "text-zinc-700");
+          chip.classList.add("bg-primary", "text-white", "shadow-sm");
+          renderRooms(chip.getAttribute("data-dept"));
+        });
+      });
+
+      recentChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const dest = chip.getAttribute("data-dest");
+          updateCta(dest);
+          recentChips.forEach((c) => {
+            c.classList.remove("ring-2", "ring-primary", "bg-primary/5", "text-primary");
+            c.classList.add("bg-white", "border-soft", "text-zinc-800");
+          });
+          chip.classList.remove("bg-white", "border-soft", "text-zinc-800");
+          chip.classList.add("ring-2", "ring-primary", "bg-primary/5", "text-primary");
+          const activeDept = document.querySelector(".dept-chip.bg-primary")?.getAttribute("data-dept") || "Maternity Ward";
+          renderRooms(activeDept);
+        });
+      });
+
+      checkoutCta.addEventListener("click", () => {
+        ctaLabel.textContent = `Checked Out to ${selectedDestination}`;
+        checkoutCta.classList.add("opacity-90");
+        setTimeout(() => {
+          ctaLabel.textContent = `Check Out to ${selectedDestination}`;
+          checkoutCta.classList.remove("opacity-90");
+        }, 1400);
+      });
+
+      attachRoomListeners();
+    })();
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

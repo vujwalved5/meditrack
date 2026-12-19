@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack Ops — Mission Control System States Showcase</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#22D3EE",
+            "background-light": "#f6f8f8",
+            "background-dark": "#101f22",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --ops-canvas: #080C12;
+      --ops-panel: #0F1622;
+      --ops-elevated: #162030;
+      --ops-border: #1E2D42;
+      --ops-text: #F1F5F9;
+      --ops-muted: #94A3B8;
+      --ops-emerald: #10B981;
+      --ops-blue: #38BDF8;
+      --ops-amber: #F59E0B;
+      --ops-crimson: #EF4444;
+    }
+
+    body {
+      background-color: var(--ops-canvas);
+      color: var(--ops-text);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-label {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .ops-panel {
+      background-color: var(--ops-panel);
+      border: 1px solid var(--ops-border);
+      border-radius: 4px;
+    }
+
+    .ops-elevated {
+      background-color: var(--ops-elevated);
+      border: 1px solid var(--ops-border);
+      border-radius: 4px;
+    }
+
+    .ops-border-b {
+      border-bottom: 1px solid var(--ops-border);
+    }
+
+    .ops-border-r {
+      border-right: 1px solid var(--ops-border);
+    }
+
+    @keyframes opsShimmer {
+      0% {
+        background-position: -200% 0;
+      }
+      100% {
+        background-position: 200% 0;
+      }
+    }
+
+    .skeleton-bar {
+      background: linear-gradient(90deg, #162030 25%, #1E2D42 50%, #162030 75%);
+      background-size: 200% 100%;
+      animation: opsShimmer 1.8s infinite linear;
+      border-radius: 2px;
+    }
+
+    @keyframes flarePulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 16px 0 rgba(239, 68, 68, 0.35);
+      }
+    }
+
+    .crimson-flare {
+      animation: flarePulse 2.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden antialiased selection:bg-primary/20 selection:text-primary">
+<!-- TopNavBar -->
+<header class="w-full bg-[#0F1622] ops-border-b sticky top-0 z-40">
+<div class="flex justify-between items-center w-full px-4 h-12">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded bg-primary/15 border border-primary/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]" data-icon="monitor_heart">monitor_heart</span>
+</div>
+<span class="font-headline font-bold text-[#F1F5F9] tracking-tight text-base">MediTrack Ops</span>
+<span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#162030] border border-[#1E2D42] font-label text-[11px] text-[#94A3B8] tabular-nums">
+<span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
+            SYS-STATES
+          </span>
+</div>
+<div class="relative hidden md:flex items-center">
+<span class="material-symbols-outlined text-[16px] text-[#94A3B8] absolute left-2.5 pointer-events-none" data-icon="search">search</span>
+<input class="w-72 h-8 pl-8 pr-14 bg-[#080C12] border border-[#1E2D42] rounded text-xs text-[#F1F5F9] placeholder-[#94A3B8] focus:outline-none focus:border-primary font-body" id="ops-search" placeholder="Search asset ID, room, or unit..." type="text"/>
+<kbd class="absolute right-2 px-1.5 py-0.5 text-[10px] font-label text-[#94A3B8] bg-[#162030] border border-[#1E2D42] rounded">Ctrl+K</kbd>
+</div>
+</div>
+<!-- Right: Primary Action + Icon Actions + Profile -->
+<div class="flex items-center gap-2">
+<button class="h-8 px-3 rounded bg-primary text-[#080C12] font-headline font-semibold text-xs flex items-center gap-1.5 hover:opacity-90 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="qr_code_scanner">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+<button aria-label="notifications" class="w-8 h-8 rounded flex items-center justify-center text-[#94A3B8] hover:bg-[#162030] hover:text-[#F1F5F9] active:scale-95 transition-all duration-150 relative" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="notifications">notifications</span>
+<span class="w-1.5 h-1.5 rounded-full bg-[#EF4444] absolute top-1.5 right-1.5"></span>
+</button>
+<button aria-label="dark_mode" class="w-8 h-8 rounded flex items-center justify-center text-primary hover:bg-[#162030] active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="dark_mode">dark_mode</span>
+</button>
+<div class="h-5 w-px bg-[#1E2D42] mx-1"></div>
+<img alt="Hospital Operations Manager Avatar" class="w-7 h-7 rounded object-cover border border-[#1E2D42]" data-alt="A close-up editorial portrait of a hospital operations manager wearing a dark navy clinical jacket in a dimly lit mission control center. Subtle cyan and cool blue telemetry monitor reflections illuminate their face. The aesthetic is crisp, high-contrast, dark ops-room photography with a deep charcoal background and sharp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB97WFny7eDMchWso-FsCPCSf3dBhFAUGkE5SUKUqL47rgFiOpnaFot-TgtibptgwHeOKfB__S-ceAbTlJH7FoLCx54BfQx0ihA0ggoG7UlTDnjJh5c6tl1MbN-tO4tG-d3wHKOr7cXz0FGPS9N6PI_1pGAeA1K0giN6fgBtBCH_UdoNPyxdB9p4ZQPvBIb64rCT4z0AxNGOWPZSrb3ECZjTRZFJ2zZdLQQ6jo5LNVPc3qgDbAfgI4gBHYqE-fGIQ"/>
+</div>
+</div>
+</header>
+<!-- 1) OFFLINE BANNER STATE -->
+<section aria-label="Offline Banner State" class="w-full bg-[#F59E0B]/10 border-b border-[#F59E0B]/40 px-4 py-2" id="offline-banner">
+<div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<span class="px-1.5 py-0.5 rounded bg-[#080C12] border border-[#F59E0B]/40 font-label text-[10px] text-[#F59E0B] tracking-wider">STATE 01 · OFFLINE BANNER</span>
+<div class="flex items-center gap-2 text-[#F59E0B]">
+<span class="material-symbols-outlined text-[18px]" data-icon="warning">warning</span>
+<span class="font-label text-xs font-semibold tracking-wide text-[#F1F5F9]">
+            OFFLINE MODE · REALTIME SYNC PAUSED · 2 CHECKOUTS QUEUED LOCALLY
+          </span>
+</div>
+</div>
+<button class="h-[44px] px-4 rounded bg-[#F59E0B]/15 border border-[#F59E0B]/50 text-[#F59E0B] hover:bg-[#F59E0B]/25 font-headline font-semibold text-xs flex items-center gap-2 active:scale-95 transition-all duration-150" id="retry-connection-btn" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="refresh">refresh</span>
+<span>Retry Connection</span>
+</button>
+</div>
+</section>
+<!-- Main Shell: SideNavBar + Dashboard Content -->
+<div class="flex flex-1 min-h-0">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col justify-between h-auto w-[220px] shrink-0 bg-[#0F1622] ops-border-r px-2 py-3">
+<div>
+<div class="px-2.5 pb-3 mb-2 border-b border-[#1E2D42]">
+<div class="font-headline font-bold text-xs text-[#F1F5F9] tracking-tight">Departments</div>
+<div class="font-label text-[11px] text-[#94A3B8] tabular-nums">Live Utilisation</div>
+</div>
+<nav aria-label="Departments" class="space-y-0.5">
+<a class="flex items-center justify-between py-2 pr-2.5 rounded-r text-xs text-primary font-bold border-l-2 border-primary pl-2 hover:bg-[#162030] transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[17px]" data-icon="grid_view">grid_view</span>
+<span>All Units</span>
+</span>
+<span class="font-label text-[11px] tabular-nums text-primary">63</span>
+</a>
+<a class="flex items-center justify-between py-2 pr-2.5 rounded text-xs text-[#94A3B8] pl-2.5 hover:bg-[#162030] hover:text-[#F1F5F9] transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[17px]" data-icon="monitor_heart">monitor_heart</span>
+<span>ICU</span>
+</span>
+<span class="font-label text-[11px] tabular-nums">18</span>
+</a>
+<a class="flex items-center justify-between py-2 pr-2.5 rounded text-xs text-[#94A3B8] pl-2.5 hover:bg-[#162030] hover:text-[#F1F5F9] transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[17px]" data-icon="emergency">emergency</span>
+<span>ER</span>
+</span>
+<span class="font-label text-[11px] tabular-nums">14</span>
+</a>
+<a class="flex items-center justify-between py-2 pr-2.5 rounded text-xs text-[#94A3B8] pl-2.5 hover:bg-[#162030] hover:text-[#F1F5F9] transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[17px]" data-icon="surgical">surgical</span>
+<span>Surgery</span>
+</span>
+<span class="font-label text-[11px] tabular-nums">12</span>
+</a>
+<a class="flex items-center justify-between py-2 pr-2.5 rounded text-xs text-[#94A3B8] pl-2.5 hover:bg-[#162030] hover:text-[#F1F5F9] transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[17px]" data-icon="cardiology">cardiology</span>
+<span>Cardiology</span>
+</span>
+<span class="font-label text-[11px] tabular-nums">11</span>
+</a>
+<a class="flex items-center justify-between py-2 pr-2.5 rounded text-xs text-[#94A3B8] pl-2.5 hover:bg-[#162030] hover:text-[#F1F5F9] transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[17px]" data-icon="child_care">child_care</span>
+<span>Pediatrics</span>
+</span>
+<span class="font-label text-[11px] tabular-nums">08</span>
+</a>
+</nav>
+</div>
+<div class="pt-3 border-t border-[#1E2D42] space-y-0.5">
+<a class="flex items-center gap-2.5 py-2 pr-2.5 rounded text-xs text-[#94A3B8] pl-2.5 hover:bg-[#162030] hover:text-[#F1F5F9] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[17px]" data-icon="inventory_2">inventory_2</span>
+<span>Equipment</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 rounded text-xs text-[#94A3B8] pl-2.5 hover:bg-[#162030] hover:text-[#F1F5F9] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[17px]" data-icon="analytics">analytics</span>
+<span>Analytics</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 rounded text-xs text-[#94A3B8] pl-2.5 hover:bg-[#162030] hover:text-[#F1F5F9] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[17px]" data-icon="history">history</span>
+<span>Audit Log</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 rounded text-xs text-[#94A3B8] pl-2.5 hover:bg-[#162030] hover:text-[#F1F5F9] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[17px]" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Ops Canvas -->
+<main class="flex-1 p-4 max-w-[1220px] mx-auto w-full space-y-4">
+<!-- Telemetry KPI Strip -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+<div class="ops-panel p-3 flex items-center justify-between">
+<div>
+<div class="font-label text-[10px] text-[#94A3B8] uppercase tracking-wider">Total Fleet</div>
+<div class="font-label text-xl font-bold text-[#F1F5F9] tabular-nums mt-0.5">63</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-primary" data-icon="precision_manufacturing">precision_manufacturing</span>
+</div>
+<div class="ops-panel p-3 flex items-center justify-between">
+<div>
+<div class="font-label text-[10px] text-[#94A3B8] uppercase tracking-wider">Sync Status</div>
+<div class="font-label text-sm font-bold text-[#F59E0B] tabular-nums mt-1 flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+              PAUSED (2 LOCAL)
+            </div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-[#F59E0B]" data-icon="cloud_off">cloud_off</span>
+</div>
+<div class="ops-panel p-3 flex items-center justify-between">
+<div>
+<div class="font-label text-[10px] text-[#94A3B8] uppercase tracking-wider">Pending Queue</div>
+<div class="font-label text-xl font-bold text-[#10B981] tabular-nums mt-0.5">00</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-[#10B981]" data-icon="task_alt">task_alt</span>
+</div>
+<div class="ops-panel p-3 flex items-center justify-between">
+<div>
+<div class="font-label text-[10px] text-[#94A3B8] uppercase tracking-wider">Out of Order</div>
+<div class="font-label text-xl font-bold text-[#EF4444] tabular-nums mt-0.5">01</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-[#EF4444]" data-icon="error">error</span>
+</div>
+</div>
+<!-- Asymmetric 12-Col Bento Grid: Equipment Grid Skeleton (8 cols) + Empty Action Queue (4 cols) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+<!-- 3) LOADING SKELETON STATE (Main Equipment Grid Panel) -->
+<section aria-label="Loading Skeleton State" class="lg:col-span-8 ops-panel p-4 flex flex-col">
+<div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#1E2D42]">
+<div class="flex items-center gap-2.5">
+<h2 class="font-headline font-bold text-sm text-[#F1F5F9] tracking-tight">Equipment Telemetry Grid</h2>
+<span class="px-1.5 py-0.5 rounded bg-[#162030] border border-[#1E2D42] font-label text-[10px] text-primary tracking-wider">STATE 03 · LOADING SKELETON</span>
+</div>
+<span class="font-label text-[11px] text-[#94A3B8] tabular-nums">FETCHING TELEMETRY · 6 TILES</span>
+</div>
+<!-- 3x2 Grid of 6 Dark Ops Telemetry Tile Skeletons -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 flex-1">
+<!-- Skeleton Tile 1 -->
+<div class="ops-elevated p-3 flex flex-col justify-between gap-3 h-36">
+<div class="flex items-center justify-between">
+<div class="skeleton-bar h-3.5 w-24"></div>
+<div class="skeleton-bar h-5 w-20 rounded-full"></div>
+</div>
+<div class="space-y-2">
+<div class="skeleton-bar h-3 w-3/4"></div>
+<div class="skeleton-bar h-2.5 w-1/2"></div>
+</div>
+<div class="pt-2 border-t border-[#1E2D42] flex items-center justify-between">
+<div class="skeleton-bar h-2.5 w-16"></div>
+<div class="skeleton-bar h-2.5 w-12"></div>
+</div>
+</div>
+<!-- Skeleton Tile 2 -->
+<div class="ops-elevated p-3 flex flex-col justify-between gap-3 h-36">
+<div class="flex items-center justify-between">
+<div class="skeleton-bar h-3.5 w-24"></div>
+<div class="skeleton-bar h-5 w-20 rounded-full"></div>
+</div>
+<div class="space-y-2">
+<div class="skeleton-bar h-3 w-4/5"></div>
+<div class="skeleton-bar h-2.5 w-2/5"></div>
+</div>
+<div class="pt-2 border-t border-[#1E2D42] flex items-center justify-between">
+<div class="skeleton-bar h-2.5 w-16"></div>
+<div class="skeleton-bar h-2.5 w-12"></div>
+</div>
+</div>
+<!-- Skeleton Tile 3 -->
+<div class="ops-elevated p-3 flex flex-col justify-between gap-3 h-36">
+<div class="flex items-center justify-between">
+<div class="skeleton-bar h-3.5 w-24"></div>
+<div class="skeleton-bar h-5 w-20 rounded-full"></div>
+</div>
+<div class="space-y-2">
+<div class="skeleton-bar h-3 w-2/3"></div>
+<div class="skeleton-bar h-2.5 w-1/2"></div>
+</div>
+<div class="pt-2 border-t border-[#1E2D42] flex items-center justify-between">
+<div class="skeleton-bar h-2.5 w-16"></div>
+<div class="skeleton-bar h-2.5 w-12"></div>
+</div>
+</div>
+<!-- Skeleton Tile 4 -->
+<div class="ops-elevated p-3 flex flex-col justify-between gap-3 h-36">
+<div class="flex items-center justify-between">
+<div class="skeleton-bar h-3.5 w-24"></div>
+<div class="skeleton-bar h-5 w-20 rounded-full"></div>
+</div>
+<div class="space-y-2">
+<div class="skeleton-bar h-3 w-3/4"></div>
+<div class="skeleton-bar h-2.5 w-3/5"></div>
+</div>
+<div class="pt-2 border-t border-[#1E2D42] flex items-center justify-between">
+<div class="skeleton-bar h-2.5 w-16"></div>
+<div class="skeleton-bar h-2.5 w-12"></div>
+</div>
+</div>
+<!-- Skeleton Tile 5 -->
+<div class="ops-elevated p-3 flex flex-col justify-between gap-3 h-36">
+<div class="flex items-center justify-between">
+<div class="skeleton-bar h-3.5 w-24"></div>
+<div class="skeleton-bar h-5 w-20 rounded-full"></div>
+</div>
+<div class="space-y-2">
+<div class="skeleton-bar h-3 w-4/5"></div>
+<div class="skeleton-bar h-2.5 w-1/2"></div>
+</div>
+<div class="pt-2 border-t border-[#1E2D42] flex items-center justify-between">
+<div class="skeleton-bar h-2.5 w-16"></div>
+<div class="skeleton-bar h-2.5 w-12"></div>
+</div>
+</div>
+<!-- Skeleton Tile 6 -->
+<div class="ops-elevated p-3 flex flex-col justify-between gap-3 h-36">
+<div class="flex items-center justify-between">
+<div class="skeleton-bar h-3.5 w-24"></div>
+<div class="skeleton-bar h-5 w-20 rounded-full"></div>
+</div>
+<div class="space-y-2">
+<div class="skeleton-bar h-3 w-2/3"></div>
+<div class="skeleton-bar h-2.5 w-2/5"></div>
+</div>
+<div class="pt-2 border-t border-[#1E2D42] flex items-center justify-between">
+<div class="skeleton-bar h-2.5 w-16"></div>
+<div class="skeleton-bar h-2.5 w-12"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2) EMPTY REQUEST QUEUE STATE (Right-hand Action Queue Panel) -->
+<aside aria-label="Empty Request Queue State" class="lg:col-span-4 ops-panel p-4 flex flex-col">
+<div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#1E2D42]">
+<h2 class="font-headline font-bold text-sm text-[#F1F5F9] tracking-tight">Action Queue</h2>
+<span class="px-1.5 py-0.5 rounded bg-[#162030] border border-[#1E2D42] font-label text-[10px] text-[#10B981] tracking-wider">STATE 02 · EMPTY QUEUE</span>
+</div>
+<div class="flex-1 flex flex-col items-center justify-center text-center px-4 py-10 border border-dashed border-[#1E2D42] rounded bg-[#080C12]/60">
+<div class="w-12 h-12 rounded bg-[#10B981]/10 border border-[#10B981]/30 flex items-center justify-center text-[#10B981] mb-4">
+<span class="material-symbols-outlined text-[26px]" data-icon="radar">radar</span>
+</div>
+<div class="font-label text-xs font-bold text-[#F1F5F9] tracking-wide">
+              QUEUE CLEAR · 0 PENDING REQUESTS
+            </div>
+<p class="font-body text-xs text-[#94A3B8] mt-2 leading-relaxed max-w-[260px]">
+              All 63 assets nominal. Press [Ctrl+K] or [Scan QR] to log a checkout.
+            </p>
+</div>
+</aside>
+</div>
+</main>
+</div>
+<!-- 4) ERROR TOAST STATE (Docked Bottom-Right High-Contrast Crimson Notification) -->
+<div aria-label="Error Toast State" class="fixed bottom-4 right-4 z-50 w-full max-w-[440px] bg-[#0F1622] border border-[#EF4444] rounded p-4 crimson-flare" id="error-toast" role="alert">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="px-1.5 py-0.5 rounded bg-[#EF4444]/15 border border-[#EF4444]/40 font-label text-[10px] text-[#EF4444] tracking-wider">STATE 04 · ERROR TOAST</span>
+<span class="font-label text-[10px] text-[#94A3B8] tabular-nums">ERR-CODE: ASSET_OOO</span>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded bg-[#EF4444]/15 border border-[#EF4444]/40 flex items-center justify-center text-[#EF4444] shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]" data-icon="warning">warning</span>
+</div>
+<div class="flex-1">
+<p class="font-label text-xs font-semibold text-[#F1F5F9] leading-relaxed">
+          CHECKOUT FAILED · MT-ER-011 is marked Out of Order and cannot be deployed
+        </p>
+</div>
+</div>
+<div class="mt-4 flex items-center justify-end gap-2">
+<button class="h-[44px] px-4 rounded bg-[#162030] border border-[#1E2D42] text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#94A3B8]/50 font-headline font-semibold text-xs active:scale-95 transition-all duration-150" id="dismiss-toast-btn" type="button">
+        Dismiss [Esc]
+      </button>
+<button class="h-[44px] px-4 rounded bg-[#EF4444] text-[#080C12] hover:opacity-90 font-headline font-bold text-xs flex items-center gap-1.5 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="open_in_new">open_in_new</span>
+<span>View Asset</span>
+</button>
+</div>
+</div>
+<script>
+    (function () {
+      const searchInput = document.getElementById('ops-search');
+      const errorToast = document.getElementById('error-toast');
+      const dismissBtn = document.getElementById('dismiss-toast-btn');
+      const retryBtn = document.getElementById('retry-connection-btn');
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (searchInput) searchInput.focus();
+        }
+        if (e.key === 'Escape' && errorToast) {
+          errorToast.classList.add('opacity-0', 'pointer-events-none', 'transition-opacity', 'duration-150');
+        }
+      });
+
+      if (dismissBtn && errorToast) {
+        dismissBtn.addEventListener('click', () => {
+          errorToast.classList.add('opacity-0', 'pointer-events-none', 'transition-opacity', 'duration-150');
+        });
+      }
+
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          const label = retryBtn.querySelector('span:last-child');
+          if (!label) return;
+          label.textContent = 'Reconnecting...';
+          setTimeout(() => {
+            label.textContent = 'Retry Connection';
+          }, 1200);
+        });
+      }
+    })();
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

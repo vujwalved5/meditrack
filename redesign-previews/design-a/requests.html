@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack Ops — Action Queue // Request Approvals</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#22D3EE",
+            "background-light": "#f6f8f8",
+            "background-dark": "#101f22",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --ops-canvas: #080C12;
+      --ops-panel: #0F1622;
+      --ops-elevated: #162030;
+      --ops-border: #1E2D42;
+      --ops-text: #F1F5F9;
+      --ops-text-muted: #94A3B8;
+      --ops-emerald: #10B981;
+      --ops-amber: #F59E0B;
+      --ops-crimson: #EF4444;
+      --ops-blue: #38BDF8;
+    }
+
+    body {
+      background-color: var(--ops-canvas);
+      color: var(--ops-text);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-label {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .ops-canvas { background-color: var(--ops-canvas); }
+    .ops-panel { background-color: var(--ops-panel); }
+    .ops-elevated { background-color: var(--ops-elevated); }
+    .ops-border { border-color: var(--ops-border); }
+    .ops-text { color: var(--ops-text); }
+    .ops-muted { color: var(--ops-text-muted); }
+
+    .ops-emerald-text { color: var(--ops-emerald); }
+    .ops-emerald-bg { background-color: var(--ops-emerald); }
+    .ops-emerald-tint { background-color: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); }
+
+    .ops-crimson-text { color: var(--ops-crimson); }
+    .ops-crimson-bg { background-color: var(--ops-crimson); }
+    .ops-crimson-tint { background-color: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.45); }
+
+    .ops-amber-text { color: var(--ops-amber); }
+    .ops-amber-tint { background-color: rgba(245, 158, 11, 0.10); border-color: rgba(245, 158, 11, 0.45); }
+
+    .urgent-flare-border {
+      border-left: 3px solid var(--ops-crimson);
+      box-shadow: inset 4px 0 12px -6px rgba(239, 68, 68, 0.45);
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-urgent {
+      animation: pulse-dot 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    .material-symbols-outlined {
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="ops-canvas ops-text antialiased selection:bg-primary/20 selection:text-primary min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="ops-panel border-b ops-border flex justify-between items-center w-full px-4 h-12 shrink-0">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2.5">
+<div class="w-6 h-6 rounded bg-primary/15 border border-primary/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="monitor_heart">monitor_heart</span>
+</div>
+<span class="font-headline font-bold ops-text tracking-tight text-sm">MediTrack Ops</span>
+</div>
+<!-- Search bar on_left -->
+<div class="relative hidden sm:flex items-center">
+<span class="material-symbols-outlined ops-muted absolute left-2.5 pointer-events-none" data-icon="search" style="font-size: 16px;">search</span>
+<input class="ops-canvas border ops-border rounded text-xs ops-text placeholder:text-slate-500 pl-8 pr-12 py-1.5 w-72 focus:outline-none focus:border-primary font-body" placeholder="Search asset ID, ward, or requester..." type="text"/>
+<span class="font-label text-[10px] ops-muted ops-elevated border ops-border rounded px-1.5 py-0.5 absolute right-2">⌘K</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<!-- Trailing Primary Action -->
+<button class="h-8 px-3 rounded bg-primary/15 border border-primary/50 text-primary hover:bg-primary/25 transition-all duration-150 active:scale-95 flex items-center gap-1.5 text-xs font-medium" type="button">
+<span class="material-symbols-outlined" data-icon="qr_code_scanner" style="font-size: 16px;">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+<!-- Trailing Icon Actions -->
+<button aria-label="notifications" class="w-8 h-8 rounded flex items-center justify-center ops-muted hover:text-primary hover:bg-white/5 transition-all duration-150 active:scale-95 relative" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="w-1.5 h-1.5 rounded-full ops-crimson-bg absolute top-1.5 right-1.5"></span>
+</button>
+<button aria-label="dark_mode" class="w-8 h-8 rounded flex items-center justify-center ops-muted hover:text-primary hover:bg-white/5 transition-all duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+<div class="h-5 w-px ops-border border-l mx-1"></div>
+<img alt="Hospital Operations Manager Avatar" class="w-7 h-7 rounded object-cover border ops-border" data-alt="Portrait of a hospital operations manager in dark navy clinical scrubs with a subtle cyan lanyard, photographed in a dimly lit modern mission control room with soft cool ambient lighting, crisp high-contrast editorial style matching a dark-mode telemetry interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDBBdSzYPtPLz6KAJ5ezmHXeBS-DSMKdZQHsVPqIHkTWrTlsVjTGX8uYCRUMPdscY_XzLhqlYXG4kG2LhVHPmLg-P5oS1qpFtOFKhD-xT12m0wssUTLO-tZTaX-iC_0NPscUNNoAZ9t7Sul3pOSzYzsdEyorRtreNwuNOklQU6RmPKS8cQks-GYwJ6nu-CT5b2hrZCLdB0OuiiZ4aSvmhQGvEaEaOGot9L1NEcfg08fO_X-yZRQpdq25gxVAe24w"/>
+</div>
+</header>
+<!-- Main Workspace Shell -->
+<div class="flex flex-1 min-h-0">
+<!-- Left SideNavBar -->
+<aside class="ops-panel border-r ops-border flex flex-col justify-between w-[220px] px-2 py-3 shrink-0">
+<div class="space-y-4">
+<!-- Header -->
+<div class="px-2.5 pt-1 pb-2 border-b ops-border">
+<div class="font-headline font-bold ops-text tracking-tight text-xs">Departments</div>
+<div class="font-label text-[11px] ops-muted mt-0.5">Live Utilisation</div>
+</div>
+<!-- Department Tabs -->
+<nav aria-label="Departments" class="space-y-1">
+<a class="flex items-center justify-between py-2 pr-2.5 rounded-r text-xs text-primary font-bold border-l-2 border-primary pl-2 bg-primary/5 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined" data-icon="grid_view" style="font-size: 17px;">grid_view</span>
+<span>All Units</span>
+</span>
+<span class="font-label tabular-nums text-[10px] text-primary">4</span>
+</a>
+<a class="flex items-center justify-between py-2 pr-2.5 rounded text-xs ops-muted pl-2.5 hover:bg-white/5 hover:text-slate-100 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined" data-icon="monitor_heart" style="font-size: 17px;">monitor_heart</span>
+<span>ICU</span>
+</span>
+<span class="font-label tabular-nums text-[10px] ops-muted">92%</span>
+</a>
+<a class="flex items-center justify-between py-2 pr-2.5 rounded text-xs ops-muted pl-2.5 hover:bg-white/5 hover:text-slate-100 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined" data-icon="emergency" style="font-size: 17px;">emergency</span>
+<span>ER</span>
+</span>
+<span class="font-label tabular-nums text-[10px] ops-crimson-text">98%</span>
+</a>
+<a class="flex items-center justify-between py-2 pr-2.5 rounded text-xs ops-muted pl-2.5 hover:bg-white/5 hover:text-slate-100 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined" data-icon="surgical" style="font-size: 17px;">surgical</span>
+<span>Surgery</span>
+</span>
+<span class="font-label tabular-nums text-[10px] ops-muted">76%</span>
+</a>
+<a class="flex items-center justify-between py-2 pr-2.5 rounded text-xs ops-muted pl-2.5 hover:bg-white/5 hover:text-slate-100 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined" data-icon="cardiology" style="font-size: 17px;">cardiology</span>
+<span>Cardiology</span>
+</span>
+<span class="font-label tabular-nums text-[10px] ops-muted">84%</span>
+</a>
+<a class="flex items-center justify-between py-2 pr-2.5 rounded text-xs ops-muted pl-2.5 hover:bg-white/5 hover:text-slate-100 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined" data-icon="child_care" style="font-size: 17px;">child_care</span>
+<span>Pediatrics</span>
+</span>
+<span class="font-label tabular-nums text-[10px] ops-muted">64%</span>
+</a>
+</nav>
+</div>
+<!-- Footer Tabs -->
+<div class="pt-3 border-t ops-border space-y-1">
+<a class="flex items-center gap-2.5 py-2 pr-2.5 rounded text-xs ops-muted pl-2.5 hover:bg-white/5 hover:text-slate-100 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2" style="font-size: 17px;">inventory_2</span>
+<span>Equipment</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 rounded text-xs ops-muted pl-2.5 hover:bg-white/5 hover:text-slate-100 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="analytics" style="font-size: 17px;">analytics</span>
+<span>Analytics</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 rounded text-xs ops-muted pl-2.5 hover:bg-white/5 hover:text-slate-100 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="history" style="font-size: 17px;">history</span>
+<span>Audit Log</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 rounded text-xs ops-muted pl-2.5 hover:bg-white/5 hover:text-slate-100 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="settings" style="font-size: 17px;">settings</span>
+<span>Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col min-w-0 p-5 gap-4 overflow-y-auto">
+<!-- Subheader / Telemetry Bar -->
+<div class="ops-panel border ops-border rounded px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<h1 class="font-label text-xs sm:text-sm font-semibold tracking-wide ops-text tabular-nums">
+            ACTION QUEUE // REQUEST APPROVALS (4 PENDING · 2 URGENT)
+          </h1>
+</div>
+<div aria-label="Queue Filters" class="flex items-center gap-1.5" role="tablist">
+<button class="filter-pill h-8 px-3 rounded text-xs font-label tabular-nums bg-primary/15 border border-primary text-primary font-semibold transition-all duration-150" data-filter="all" type="button">
+            All (4)
+          </button>
+<button class="filter-pill h-8 px-3 rounded text-xs font-label tabular-nums ops-elevated border ops-border ops-muted hover:text-slate-100 transition-all duration-150" data-filter="urgent" type="button">
+            Urgent (2)
+          </button>
+<button class="filter-pill h-8 px-3 rounded text-xs font-label tabular-nums ops-elevated border ops-border ops-muted hover:text-slate-100 transition-all duration-150" data-filter="normal" type="button">
+            Normal (2)
+          </button>
+<button class="filter-pill h-8 px-3 rounded text-xs font-label tabular-nums ops-elevated border ops-border ops-muted hover:text-slate-100 transition-all duration-150" data-filter="history" type="button">
+            History
+          </button>
+</div>
+</div>
+<!-- Two-Column Area -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+<!-- Left/Center: Request Rows -->
+<section aria-label="Pending Equipment Requests" class="lg:col-span-8 xl:col-span-9 space-y-3">
+<!-- 1) URGENT ROW -->
+<article class="request-row ops-panel border ops-border urgent-flare-border rounded p-4 transition-all duration-150" data-priority="urgent">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+<div class="space-y-2 min-w-0">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded ops-crimson-tint border text-[11px] font-label font-semibold ops-crimson-text">
+<span class="w-1.5 h-1.5 rounded-full ops-crimson-bg pulse-urgent"></span>
+                    URGENT PRIORITY
+                  </span>
+<h2 class="font-headline font-bold text-sm ops-text">
+                    Ventilator B · <span class="font-label tabular-nums text-primary">MT-ICU-003</span>
+</h2>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ops-muted">
+<span>Requested by <strong class="ops-text font-medium">Dr. Mehta</strong> for <strong class="ops-text font-medium">ER Trauma Bay 2</strong></span>
+<span class="text-slate-600">·</span>
+<span class="font-label tabular-nums text-[11px]">Held by Nurse Priya (04:18:22)</span>
+</div>
+<div class="text-xs ops-text ops-elevated border ops-border rounded px-2.5 py-1.5 inline-flex items-center gap-2">
+<span class="material-symbols-outlined ops-crimson-text" data-icon="clinical_notes" style="font-size: 15px;">clinical_notes</span>
+<span>Reason: <span class="ops-muted">Acute respiratory distress incoming</span></span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="h-[44px] px-4 rounded ops-emerald-bg text-slate-950 font-semibold text-xs hover:brightness-110 active:scale-95 transition-all duration-150 flex items-center gap-1.5 font-label" type="button">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 16px;">check_circle</span>
+<span>Approve [A]</span>
+</button>
+<button class="reject-trigger h-[44px] px-4 rounded border border-red-500/60 ops-crimson-text hover:bg-red-500/10 active:scale-95 transition-all duration-150 flex items-center gap-1.5 text-xs font-label font-semibold" type="button">
+<span class="material-symbols-outlined" data-icon="cancel" style="font-size: 16px;">cancel</span>
+<span>Reject [R]</span>
+</button>
+</div>
+</div>
+</article>
+<!-- 2) EXPANDED TWO-STEP REJECT STATE ON SECOND ROW -->
+<article class="request-row ops-panel border ops-border urgent-flare-border rounded p-4 space-y-3 transition-all duration-150" data-priority="urgent">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+<div class="space-y-2 min-w-0">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded ops-crimson-tint border text-[11px] font-label font-semibold ops-crimson-text">
+<span class="w-1.5 h-1.5 rounded-full ops-crimson-bg pulse-urgent"></span>
+                    URGENT PRIORITY
+                  </span>
+<h2 class="font-headline font-bold text-sm ops-text">
+                    Defibrillator C · <span class="font-label tabular-nums text-primary">MT-OT-004</span>
+</h2>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ops-muted">
+<span>Requested by <strong class="ops-text font-medium">Nurse Kavya</strong> for <strong class="ops-text font-medium">Maternity Suite A</strong></span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="h-[44px] px-4 rounded ops-emerald-bg text-slate-950 font-semibold text-xs hover:brightness-110 active:scale-95 transition-all duration-150 flex items-center gap-1.5 font-label" type="button">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 16px;">check_circle</span>
+<span>Approve [A]</span>
+</button>
+<button class="reject-trigger h-[44px] px-4 rounded border border-red-500/60 ops-crimson-text bg-red-500/10 active:scale-95 transition-all duration-150 flex items-center gap-1.5 text-xs font-label font-semibold" type="button">
+<span class="material-symbols-outlined" data-icon="cancel" style="font-size: 16px;">cancel</span>
+<span>Reject [R]</span>
+</button>
+</div>
+</div>
+<!-- Inline Step 2 Confirmation Panel -->
+<div class="ops-elevated border ops-amber-tint rounded p-3.5 space-y-3" id="reject-step2-panel">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 text-xs font-semibold ops-amber-text">
+<span class="material-symbols-outlined" data-icon="warning" style="font-size: 16px;">warning</span>
+<span>Confirm rejection? Select reason:</span>
+</div>
+<span class="font-label text-[10px] ops-muted">STEP 2 // AUDIT REQUIRED</span>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<button class="reason-chip px-2.5 py-1 rounded text-xs ops-panel border ops-border ops-text hover:border-primary hover:text-primary transition-all duration-150" type="button">
+                  Needed in current ward
+                </button>
+<button class="reason-chip px-2.5 py-1 rounded text-xs ops-panel border ops-border ops-text hover:border-primary hover:text-primary transition-all duration-150" type="button">
+                  Under maintenance
+                </button>
+<button class="reason-chip px-2.5 py-1 rounded text-xs ops-panel border ops-border ops-text hover:border-primary hover:text-primary transition-all duration-150" type="button">
+                  Duplicate request
+                </button>
+</div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+<input class="flex-1 h-[44px] ops-canvas border ops-border rounded px-3 text-xs ops-text placeholder:text-slate-500 focus:outline-none focus:border-primary" id="reject-reason-input" placeholder="Enter rejection reason or select a quick chip above..." type="text"/>
+<div class="flex items-center gap-2 shrink-0">
+<button class="h-[44px] px-4 rounded ops-panel border ops-border text-xs font-medium ops-text hover:bg-white/5 active:scale-95 transition-all duration-150" id="cancel-reject-btn" type="button">
+                    Cancel
+                  </button>
+<button class="h-[44px] px-4 rounded ops-crimson-bg text-white text-xs font-semibold hover:brightness-110 active:scale-95 transition-all duration-150 flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined" data-icon="gavel" style="font-size: 16px;">gavel</span>
+<span>Confirm Reject</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+<!-- 3) NORMAL ROW -->
+<article class="request-row ops-panel border ops-border rounded p-4 transition-all duration-150" data-priority="normal">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+<div class="space-y-1.5 min-w-0">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded ops-elevated border ops-border text-[11px] font-label font-semibold ops-muted">
+                    NORMAL
+                  </span>
+<h2 class="font-headline font-bold text-sm ops-text">
+                    Wheelchair E · <span class="font-label tabular-nums text-primary">MT-GW-014</span>
+</h2>
+</div>
+<div class="text-xs ops-muted">
+                  Requested by <strong class="ops-text font-medium">Ward Clerk Dev</strong> for <strong class="ops-text font-medium">General Ward, Bed 8</strong>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="h-[44px] px-4 rounded ops-emerald-bg text-slate-950 font-semibold text-xs hover:brightness-110 active:scale-95 transition-all duration-150 flex items-center gap-1.5 font-label" type="button">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 16px;">check_circle</span>
+<span>Approve [A]</span>
+</button>
+<button class="reject-trigger h-[44px] px-4 rounded border border-red-500/60 ops-crimson-text hover:bg-red-500/10 active:scale-95 transition-all duration-150 flex items-center gap-1.5 text-xs font-label font-semibold" type="button">
+<span class="material-symbols-outlined" data-icon="cancel" style="font-size: 16px;">cancel</span>
+<span>Reject [R]</span>
+</button>
+</div>
+</div>
+</article>
+<!-- 4) NORMAL ROW -->
+<article class="request-row ops-panel border ops-border rounded p-4 transition-all duration-150" data-priority="normal">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+<div class="space-y-1.5 min-w-0">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded ops-elevated border ops-border text-[11px] font-label font-semibold ops-muted">
+                    NORMAL
+                  </span>
+<h2 class="font-headline font-bold text-sm ops-text">
+                    Infusion Pump A · <span class="font-label tabular-nums text-primary">MT-CD-009</span>
+</h2>
+</div>
+<div class="text-xs ops-muted">
+                  Requested by <strong class="ops-text font-medium">Nurse Rhea</strong> for <strong class="ops-text font-medium">Cardiology Step-Down, Bed 4</strong>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="h-[44px] px-4 rounded ops-emerald-bg text-slate-950 font-semibold text-xs hover:brightness-110 active:scale-95 transition-all duration-150 flex items-center gap-1.5 font-label" type="button">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 16px;">check_circle</span>
+<span>Approve [A]</span>
+</button>
+<button class="reject-trigger h-[44px] px-4 rounded border border-red-500/60 ops-crimson-text hover:bg-red-500/10 active:scale-95 transition-all duration-150 flex items-center gap-1.5 text-xs font-label font-semibold" type="button">
+<span class="material-symbols-outlined" data-icon="cancel" style="font-size: 16px;">cancel</span>
+<span>Reject [R]</span>
+</button>
+</div>
+</div>
+</article>
+</section>
+<!-- Right Sidebar Summary -->
+<aside aria-label="Queue Telemetry Summary" class="lg:col-span-4 xl:col-span-3 space-y-3">
+<!-- LIVE QUEUE SLA TIMER -->
+<div class="ops-panel border ops-border rounded p-4 space-y-2">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] font-semibold tracking-wider ops-muted">LIVE QUEUE SLA TIMER</span>
+<span class="material-symbols-outlined text-primary" data-icon="timer" style="font-size: 16px;">timer</span>
+</div>
+<div class="font-label tabular-nums text-3xl font-bold text-primary tracking-tight" id="sla-timer">
+              00:03:42
+            </div>
+<div class="text-xs ops-muted font-label">
+              Target response &lt; 05:00
+            </div>
+</div>
+<!-- Status Card -->
+<div class="ops-panel border ops-border rounded p-4 flex items-center justify-between gap-3">
+<div>
+<div class="text-xs ops-muted">Queue Compliance</div>
+<div class="font-headline font-bold text-sm ops-text mt-0.5">0 Urgent Overdue</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded ops-emerald-tint border text-[11px] font-label font-semibold ops-emerald-text">
+<span class="w-1.5 h-1.5 rounded-full ops-emerald-bg"></span>
+              NOMINAL
+            </span>
+</div>
+<!-- Quick Keyboard Shortcuts -->
+<div class="ops-panel border ops-border rounded p-4 space-y-2.5">
+<div class="flex items-center gap-2 text-xs font-headline font-bold ops-text">
+<span class="material-symbols-outlined ops-muted" data-icon="keyboard" style="font-size: 16px;">keyboard</span>
+<span>Quick Keyboard Shortcuts</span>
+</div>
+<div class="space-y-2 text-xs">
+<div class="flex items-center justify-between">
+<span class="ops-muted">Navigate</span>
+<kbd class="font-label text-[11px] ops-elevated border ops-border rounded px-2 py-0.5 ops-text">J / K</kbd>
+</div>
+<div class="flex items-center justify-between">
+<span class="ops-muted">Approve</span>
+<kbd class="font-label text-[11px] ops-elevated border ops-border rounded px-2 py-0.5 ops-emerald-text">A</kbd>
+</div>
+<div class="flex items-center justify-between">
+<span class="ops-muted">Reject</span>
+<kbd class="font-label text-[11px] ops-elevated border ops-border rounded px-2 py-0.5 ops-crimson-text">R</kbd>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+<script>
+    (function () {
+      const reasonChips = document.querySelectorAll('.reason-chip');
+      const reasonInput = document.getElementById('reject-reason-input');
+      const cancelRejectBtn = document.getElementById('cancel-reject-btn');
+      const step2Panel = document.getElementById('reject-step2-panel');
+
+      reasonChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          if (reasonInput) {
+            reasonInput.value = chip.textContent.trim();
+            reasonInput.focus();
+          }
+        });
+      });
+
+      if (cancelRejectBtn && step2Panel) {
+        cancelRejectBtn.addEventListener('click', () => {
+          step2Panel.classList.add('hidden');
+        });
+      }
+
+      const filterPills = document.querySelectorAll('.filter-pill');
+      const requestRows = document.querySelectorAll('.request-row');
+
+      filterPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          const filter = pill.getAttribute('data-filter');
+          filterPills.forEach(p => {
+            p.classList.remove('bg-primary/15', 'border-primary', 'text-primary', 'font-semibold');
+            p.classList.add('ops-elevated', 'ops-border', 'ops-muted');
+          });
+          pill.classList.remove('ops-elevated', 'ops-border', 'ops-muted');
+          pill.classList.add('bg-primary/15', 'border-primary', 'text-primary', 'font-semibold');
+
+          requestRows.forEach(row => {
+            const priority = row.getAttribute('data-priority');
+            if (filter === 'all' || filter === priority) {
+              row.classList.remove('hidden');
+            } else {
+              row.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      let seconds = 222;
+      const timerEl = document.getElementById('sla-timer');
+      if (timerEl) {
+        setInterval(() => {
+          seconds++;
+          const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+          const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+          const secs = String(seconds % 60).padStart(2, '0');
+          timerEl.textContent = `${hrs}:${mins}:${secs}`;
+        }, 1000);
+      }
+    })();
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>MEDITRACK OPS — Mission Control</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Public+Sans:wght@400;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#22D3EE",
+            "background-light": "#f6f8f8",
+            "background-dark": "#101f22",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --void-bg: #080C12;
+      --panel-bg: #0F1622;
+      --elevated-bg: #162030;
+      --hairline: #1E2D42;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --avail: #10B981;
+      --inuse: #38BDF8;
+      --attn: #F59E0B;
+      --urgent: #EF4444;
+    }
+    body {
+      background-color: var(--void-bg);
+      color: var(--text-main);
+      font-family: 'IBM Plex Sans', 'Public Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-headline {
+      font-family: 'Space Grotesk', 'Public Sans', sans-serif;
+    }
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .ops-panel {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--hairline);
+    }
+    .ops-elevated {
+      background-color: var(--elevated-bg);
+      border: 1px solid var(--hairline);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .animate-live-dot {
+      animation: pulse-dot 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes crimson-flare {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.25); }
+      50% { box-shadow: 0 0 14px 1px rgba(239, 68, 68, 0.35); }
+    }
+    .urgent-flare {
+      animation: crimson-flare 2.4s ease-in-out infinite;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen flex justify-center bg-background-dark dark:bg-background-dark">
+<!-- 390px Mobile Ops Shell -->
+<div class="w-full max-w-[390px] min-h-screen flex flex-col relative pb-[132px]" style="background-color: #080C12;">
+<!-- 1. TOP COMPACT HEADER (TopAppBar) -->
+<header class="sticky top-0 z-40 w-full flex justify-between items-center px-3 py-2 shadow-md" style="background-color: #0F1622;">
+<div class="flex items-center gap-2 min-h-[44px]">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="medical_services">medical_services</span>
+<h1 class="font-headline text-base font-bold tracking-wider text-slate-100">MEDITRACK OPS</h1>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono-tabular font-bold tracking-wider" style="background-color: rgba(16, 185, 129, 0.14); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.35);">
+<span class="w-1.5 h-1.5 rounded-full animate-live-dot" style="background-color: #10B981;"></span>
+          LIVE
+        </span>
+</div>
+<div class="flex items-center gap-1">
+<!-- Quick Ctrl+K Search Icon Button (44px tap target) -->
+<button aria-label="Quick Search" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded text-slate-300 hover:text-primary active:scale-95 transition-transform duration-150" id="searchBtn" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="search">search</span>
+</button>
+<!-- Notification Bell with Badge (4) (44px tap target) -->
+<button aria-label="Notifications" class="relative min-h-[44px] min-w-[44px] flex items-center justify-center rounded text-slate-300 hover:text-primary active:scale-95 transition-transform duration-150" id="notifBtn" type="button">
+<span class="material-symbols-outlined text-[21px]" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-mono-tabular font-bold flex items-center justify-center text-white" style="background-color: #EF4444;">4</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col gap-2.5 px-3 pt-2.5">
+<!-- 2. SINGLE-LINE TELEMETRY BAR -->
+<section aria-label="Fleet Telemetry Summary" class="ops-panel rounded px-3 py-2 flex items-center justify-between">
+<div class="w-full flex items-center justify-between font-mono-tabular text-[11px] font-semibold tracking-tight">
+<span class="flex items-center gap-1" style="color: #10B981;">
+<span class="w-1.5 h-1.5 rounded-full" style="background-color: #10B981;"></span>
+            28 AVAIL
+          </span>
+<span class="text-slate-600">·</span>
+<span class="flex items-center gap-1" style="color: #38BDF8;">
+<span class="w-1.5 h-1.5 rounded-full" style="background-color: #38BDF8;"></span>
+            29 USE
+          </span>
+<span class="text-slate-600">·</span>
+<span class="flex items-center gap-1" style="color: #F59E0B;">
+<span class="w-1.5 h-1.5 rounded-full" style="background-color: #F59E0B;"></span>
+            6 ATTN
+          </span>
+<span class="text-slate-600">·</span>
+<span class="flex items-center gap-1" style="color: #EF4444;">
+<span class="w-1.5 h-1.5 rounded-full" style="background-color: #EF4444;"></span>
+            4 REQ
+          </span>
+</div>
+</section>
+<!-- 3. URGENT ALERT BANNER -->
+<section aria-label="Urgent Dispatch Alert" class="rounded p-3 urgent-flare" id="urgentBanner" style="background-color: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.45);">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" data-icon="warning" style="color: #EF4444; font-variation-settings: 'FILL' 1;">warning</span>
+<div class="flex-1 min-w-0">
+<p class="text-[13px] font-semibold leading-snug text-slate-100">
+<span class="font-mono-tabular font-bold" style="color: #EF4444;">URGENT ·</span> Ventilator needed ER Bay 2 (Dr. Mehta)
+            </p>
+<div class="mt-2.5 flex items-center gap-2">
+<button class="flex-1 min-h-[44px] rounded font-semibold text-xs text-white flex items-center justify-center gap-1.5 active:scale-95 transition-transform duration-150" id="approveBtn" style="background-color: #EF4444;" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="check_circle">check_circle</span>
+                Approve
+              </button>
+<button class="min-h-[44px] px-4 rounded font-semibold text-xs text-slate-200 flex items-center justify-center active:scale-95 transition-transform duration-150" id="viewAlertBtn" style="background-color: #162030; border: 1px solid #1E2D42;" type="button">
+                View
+              </button>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. HORIZONTAL SCROLLABLE DEPARTMENT FILTER STRIP -->
+<section aria-label="Department Filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+<button class="dept-pill shrink-0 min-h-[44px] px-3 rounded font-mono-tabular text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-transform duration-150 bg-primary/15 text-primary border border-primary/50" data-dept="ALL" type="button">
+          All <span class="opacity-80">63</span>
+</button>
+<button class="dept-pill shrink-0 min-h-[44px] px-3 rounded font-mono-tabular text-xs font-medium text-slate-300 flex items-center gap-1.5 active:scale-95 transition-transform duration-150 ops-panel" data-dept="ICU" type="button">
+          ICU <span class="text-slate-400">8/14</span>
+</button>
+<button class="dept-pill shrink-0 min-h-[44px] px-3 rounded font-mono-tabular text-xs font-medium text-slate-300 flex items-center gap-1.5 active:scale-95 transition-transform duration-150 ops-panel" data-dept="ER" type="button">
+          ER <span class="text-slate-400">3/11</span>
+</button>
+<button class="dept-pill shrink-0 min-h-[44px] px-3 rounded font-mono-tabular text-xs font-medium text-slate-300 flex items-center gap-1.5 active:scale-95 transition-transform duration-150 ops-panel" data-dept="OT" type="button">
+          OT <span class="text-slate-400">5/10</span>
+</button>
+<button class="dept-pill shrink-0 min-h-[44px] px-3 rounded font-mono-tabular text-xs font-medium text-slate-300 flex items-center gap-1.5 active:scale-95 transition-transform duration-150 ops-panel" data-dept="GW" type="button">
+          GW <span class="text-slate-400">7/13</span>
+</button>
+</section>
+<!-- 5. COMPACT EQUIPMENT TELEMETRY LIST -->
+<section aria-label="Equipment Telemetry List" class="flex flex-col gap-2">
+<!-- Tile 1: In Use (Cyan Pulse) -->
+<article class="equip-tile ops-panel rounded p-3 flex flex-col gap-2 active:scale-[0.99] transition-transform duration-150" data-dept="ICU">
+<div class="flex items-start justify-between gap-2">
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h2 class="font-headline text-sm font-bold text-slate-100 truncate">Ventilator B</h2>
+<span class="font-mono-tabular text-[11px] font-medium px-1.5 py-0.5 rounded text-slate-300" style="background-color: #162030; border: 1px solid #1E2D42;">MT-ICU-003</span>
+</div>
+<p class="text-xs text-slate-400 mt-1">ICU, Bed 4 · Nurse Priya</p>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold shrink-0" style="background-color: rgba(56, 189, 248, 0.12); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.3);">
+<span class="material-symbols-outlined text-[14px] animate-pulse" data-icon="vital_signs">vital_signs</span>
+              In Use
+            </span>
+</div>
+<div class="flex items-center justify-between pt-1.5 border-t" style="border-color: #1E2D42;">
+<span class="text-[11px] text-slate-400">Active Runtime</span>
+<span class="font-mono-tabular text-xs font-semibold text-primary" id="liveTimer">04:18:22</span>
+</div>
+</article>
+<!-- Tile 2: Out of Order (Red Alert) -->
+<article class="equip-tile rounded p-3 flex flex-col gap-2 active:scale-[0.99] transition-transform duration-150" data-dept="ER" style="background-color: #0F1622; border: 1px solid rgba(239, 68, 68, 0.4);">
+<div class="flex items-start justify-between gap-2">
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h2 class="font-headline text-sm font-bold text-slate-100 truncate">Defibrillator A</h2>
+<span class="font-mono-tabular text-[11px] font-medium px-1.5 py-0.5 rounded text-slate-300" style="background-color: #162030; border: 1px solid #1E2D42;">MT-ER-011</span>
+</div>
+<p class="text-xs text-slate-400 mt-1">ER Bay 1</p>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold shrink-0" style="background-color: rgba(239, 68, 68, 0.14); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.35);">
+<span class="material-symbols-outlined text-[14px]" data-icon="error" style="font-variation-settings: 'FILL' 1;">error</span>
+              Out of Order
+            </span>
+</div>
+</article>
+<!-- Tile 3: Available (Green Check - Calm, Receded) -->
+<article class="equip-tile ops-panel rounded p-3 flex items-start justify-between gap-2 opacity-80 active:scale-[0.99] transition-transform duration-150" data-dept="GW">
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h2 class="font-headline text-sm font-semibold text-slate-200 truncate">Infusion Pump C</h2>
+<span class="font-mono-tabular text-[11px] font-medium px-1.5 py-0.5 rounded text-slate-400" style="background-color: #162030; border: 1px solid #1E2D42;">MT-GW-009</span>
+</div>
+<p class="text-xs text-slate-400 mt-1">Gen Ward</p>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold shrink-0" style="background-color: rgba(16, 185, 129, 0.12); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.28);">
+<span class="material-symbols-outlined text-[14px]" data-icon="check_circle">check_circle</span>
+            Available
+          </span>
+</article>
+</section>
+</main>
+<!-- 6. THUMB-ZONE BOTTOM DOCK (Fixed Bottom, One-Handed 3 AM Reach) -->
+<div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 flex flex-col">
+<!-- Prominent Cyan 52px [SCAN QR CODE] Primary Button -->
+<div class="px-3 pb-2 pt-1.5" style="background: linear-gradient(to top, #080C12 75%, rgba(8,12,18,0));">
+<button class="w-full h-[52px] rounded bg-primary text-background-dark font-headline font-bold text-sm tracking-wider flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-transform duration-150" id="scanQrBtn" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="qr_code_scanner">qr_code_scanner</span>
+          [SCAN QR CODE]
+        </button>
+</div>
+<!-- Slim 4-Item BottomNavBar (No border-t per Shell Border Ban; tonal shift + shadow) -->
+<nav aria-label="Primary Navigation" class="w-full flex justify-around items-center px-2 py-1.5 shadow-[0_-4px_16px_rgba(0,0,0,0.45)]" style="background-color: #0F1622;">
+<!-- Active: Grid -->
+<a class="flex flex-col items-center justify-center bg-primary/15 text-primary rounded-lg px-3 py-1.5 min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#grid">
+<span class="material-symbols-outlined text-[20px]" data-icon="grid_view" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="font-label text-xs font-semibold mt-0.5">Grid</span>
+</a>
+<!-- Inactive: Queue (4) -->
+<a class="relative flex flex-col items-center justify-center text-slate-400 hover:text-slate-100 px-3 py-1.5 min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#queue">
+<span class="material-symbols-outlined text-[20px]" data-icon="queue">queue</span>
+<span class="font-label text-xs mt-0.5">Queue (4)</span>
+</a>
+<!-- Inactive: Audit -->
+<a class="flex flex-col items-center justify-center text-slate-400 hover:text-slate-100 px-3 py-1.5 min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#audit">
+<span class="material-symbols-outlined text-[20px]" data-icon="fact_check">fact_check</span>
+<span class="font-label text-xs mt-0.5">Audit</span>
+</a>
+<!-- Inactive: Menu -->
+<a class="flex flex-col items-center justify-center text-slate-400 hover:text-slate-100 px-3 py-1.5 min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#menu">
+<span class="material-symbols-outlined text-[20px]" data-icon="menu">menu</span>
+<span class="font-label text-xs mt-0.5">Menu</span>
+</a>
+</nav>
+</div>
+</div>
+<!-- Lightweight Toast Feedback -->
+<div class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded font-mono-tabular text-xs font-semibold text-slate-100 shadow-lg opacity-0 pointer-events-none transition-opacity duration-200" id="toast" style="background-color: #162030; border: 1px solid #22D3EE;"></div>
+<script>
+    // Live ticking timer for Ventilator B (04:18:22)
+    let totalSeconds = 4 * 3600 + 18 * 60 + 22;
+    const timerEl = document.getElementById('liveTimer');
+    setInterval(() => {
+      totalSeconds++;
+      const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(totalSeconds % 60).padStart(2, '0');
+      if (timerEl) timerEl.textContent = `${hrs}:${mins}:${secs}`;
+    }, 1000);
+
+    // Department filter pills
+    const pills = document.querySelectorAll('.dept-pill');
+    const tiles = document.querySelectorAll('.equip-tile');
+    pills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        const dept = pill.getAttribute('data-dept');
+        pills.forEach(p => {
+          p.className = 'dept-pill shrink-0 min-h-[44px] px-3 rounded font-mono-tabular text-xs font-medium text-slate-300 flex items-center gap-1.5 active:scale-95 transition-transform duration-150 ops-panel';
+        });
+        pill.className = 'dept-pill shrink-0 min-h-[44px] px-3 rounded font-mono-tabular text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-transform duration-150 bg-primary/15 text-primary border border-primary/50';
+        tiles.forEach(tile => {
+          tile.style.display = (dept === 'ALL' || tile.getAttribute('data-dept') === dept) ? '' : 'none';
+        });
+      });
+    });
+
+    // Toast helper
+    const toast = document.getElementById('toast');
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+
+    document.getElementById('approveBtn').addEventListener('click', () => {
+      document.getElementById('urgentBanner').style.display = 'none';
+      showToast('DISPATCH APPROVED · ER BAY 2');
+    });
+    document.getElementById('viewAlertBtn').addEventListener('click', () => showToast('ER BAY 2 · DR. MEHTA'));
+    document.getElementById('scanQrBtn').addEventListener('click', () => showToast('QR SCANNER READY'));
+    document.getElementById('searchBtn').addEventListener('click', () => showToast('QUICK SEARCH (CTRL+K)'));
+    document.getElementById('notifBtn').addEventListener('click', () => showToast('4 ACTIVE ALERTS'));
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

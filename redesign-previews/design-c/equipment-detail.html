@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Ventilator B (MT-ICU-003)</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Outfit:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2E44E6",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111321",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --canvas-oatmeal: #FAF8F5;
+      --card-white: #FFFFFF;
+      --well-stone: #F2EFE9;
+      --divider-warm: #E5E0D8;
+      --ink-primary: #18181B;
+      --ink-secondary: #57534E;
+      --urgent-red: #DC2626;
+    }
+    body {
+      background-color: var(--canvas-oatmeal);
+      color: var(--ink-primary);
+      font-family: 'DM Sans', 'Public Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-outfit {
+      font-family: 'Outfit', 'Public Sans', sans-serif;
+    }
+    .bento-card {
+      background-color: var(--card-white);
+      border: 1px solid var(--divider-warm);
+      border-radius: 20px;
+    }
+    .warm-well {
+      background-color: var(--well-stone);
+      border: 1px solid var(--divider-warm);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 2px;
+      width: 96px;
+      height: 96px;
+      padding: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--divider-warm);
+      border-radius: 10px;
+    }
+    .qr-cell-dark {
+      background-color: #18181B;
+      border-radius: 1px;
+    }
+    .qr-cell-light {
+      background-color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-30 w-full bg-[#FFFFFF]/95 backdrop-blur-md shadow-[0_2px_12px_rgba(24,24,27,0.04)]">
+<div class="flex justify-between items-center w-full px-6 py-3 max-w-[1440px] mx-auto gap-4">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm">
+<span class="material-symbols-outlined text-[20px]">medical_services</span>
+</div>
+<span class="text-xl font-outfit font-bold tracking-tight text-[#18181B]">MediTrack</span>
+</a>
+<!-- Search Bar on Left -->
+<div class="hidden xl:flex items-center gap-2 warm-well rounded-full px-4 py-2 w-64 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+<span class="material-symbols-outlined text-[18px] text-[#57534E]">search</span>
+<input class="bg-transparent border-none p-0 text-sm text-[#18181B] placeholder-[#78716C] focus:ring-0 w-full" placeholder="Search asset ID or room..." type="text"/>
+</div>
+</div>
+<!-- Center: Navigation Links -->
+<nav class="hidden md:flex items-center gap-7 text-sm font-medium">
+<a class="border-b-2 border-primary text-primary font-bold pb-1 transition-all" href="#">Board</a>
+<a class="text-[#57534E] hover:text-[#18181B] pb-1 transition-all" href="#">Requests (4)</a>
+<a class="text-[#57534E] hover:text-[#18181B] pb-1 transition-all" href="#">Audit Log</a>
+<a class="text-[#57534E] hover:text-[#18181B] pb-1 transition-all" href="#">Users</a>
+<a class="text-[#57534E] hover:text-[#18181B] pb-1 transition-all" href="#">AI Insights</a>
+</nav>
+<!-- Right: Primary Action + Icons + Profile -->
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 active:scale-[0.98] text-white font-semibold text-sm px-5 py-2.5 rounded-full shadow-sm transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+<span>Scan QR Code</span>
+</button>
+<button aria-label="Notifications" class="w-10 h-10 rounded-full flex items-center justify-center text-[#57534E] hover:text-[#18181B] hover:bg-[#F2EFE9] transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button aria-label="Dark mode" class="w-10 h-10 rounded-full flex items-center justify-center text-[#57534E] hover:text-[#18181B] hover:bg-[#F2EFE9] transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+</button>
+<div class="pl-1">
+<img alt="Dr. Rao" class="w-10 h-10 rounded-full object-cover border border-[#E5E0D8]" data-alt="A warm, friendly portrait of Dr. Rao, an experienced physician wearing a crisp white medical coat over a navy shirt, smiling gently in a brightly lit modern hospital corridor with soft oatmeal and warm stone background tones, natural daylight, clean editorial healthcare photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBirNI81Y9ORjxniJE-qjmZy__key6_3Rkhcl764hqWU2F4ADtAQWWnYVBc-7twKOgRPqWDDktExeBJKxi9KdKKh-ZX2BzqjNPh4nd4LQoRCpyyUmramg9wKWSAQ1Urt4zq3XE1vwyJD8U2cYOJ12s-rND_BPt_ifYrjUvaxiLpgC6jOwBgtDjxM26MVF9c8eL38MeiQC2iuMDqXkdbAjeklQz1PKach5wLGe6xyg74Vodhuyj32KbQE5xZaFRLwxU"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-6 py-8">
+<!-- Back Link -->
+<div class="mb-6">
+<a class="inline-flex items-center gap-2 text-sm font-semibold text-[#57534E] hover:text-primary transition-colors py-1.5 px-3 -ml-3 rounded-full hover:bg-[#F2EFE9]" href="#">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>Back to Status Board</span>
+</a>
+</div>
+<!-- TOP HERO BENTO CARD (Full-Width) -->
+<section class="bento-card p-7 md:p-8 mb-6 shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<!-- Left Side: Title, Badges & Metadata -->
+<div class="space-y-4">
+<div class="flex flex-wrap items-center gap-3">
+<h1 class="text-3xl md:text-4xl font-outfit font-bold tracking-tight text-[#18181B]">Ventilator B</h1>
+<span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide warm-well text-[#18181B]">
+              MT-ICU-003
+            </span>
+<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>In Use · 04h 18m</span>
+</span>
+</div>
+<!-- Metadata Row in Warm Wells -->
+<div class="flex flex-wrap items-center gap-3 pt-1">
+<div class="warm-well rounded-2xl px-4 py-2.5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-[#57534E]">location_on</span>
+<span class="text-xs font-medium text-[#57534E]">Room</span>
+<span class="text-sm font-semibold text-[#18181B]">ICU, Bed 4</span>
+</div>
+<div class="warm-well rounded-2xl px-4 py-2.5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-[#57534E]">person</span>
+<span class="text-xs font-medium text-[#57534E]">Holder</span>
+<span class="text-sm font-semibold text-[#18181B]">Nurse Priya</span>
+</div>
+</div>
+</div>
+<!-- Right Side: Primary & Secondary Actions -->
+<div class="flex flex-wrap items-center gap-3">
+<button class="h-12 px-6 rounded-full bg-primary hover:bg-primary/90 active:scale-[0.98] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+<span>Request Access</span>
+</button>
+<button class="h-12 px-6 rounded-full bg-[#F2EFE9] hover:bg-[#E5E0D8] active:scale-[0.98] text-[#18181B] font-semibold text-sm border border-[#E5E0D8] inline-flex items-center justify-center gap-2 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Release</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 2-COLUMN ASYMMETRIC BENTO GRID -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- LEFT BENTO STACK (7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<!-- 1) Condition Editor (Manager) -->
+<section class="bento-card p-6 md:p-7 shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
+<div class="flex items-center justify-between mb-5">
+<h2 class="text-xl font-outfit font-bold text-[#18181B]">Condition Editor (Manager)</h2>
+<span class="text-xs font-medium text-[#57534E] warm-well px-3 py-1 rounded-full">Manager Access</span>
+</div>
+<div class="space-y-3" id="condition-options">
+<!-- Option 1: Usable (Active) -->
+<button class="condition-pill w-full min-h-[52px] px-5 py-3 rounded-2xl border-2 border-primary bg-primary/5 flex items-center justify-between text-left transition-all" data-condition="usable" type="button">
+<div class="flex items-center gap-3.5">
+<span class="w-9 h-9 rounded-full bg-primary/15 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+</span>
+<div>
+<div class="text-sm font-bold text-[#18181B]">Usable (Active)</div>
+<div class="text-xs text-[#57534E]">Ready for clinical deployment</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px] condition-check">radio_button_checked</span>
+</button>
+<!-- Option 2: Needs Maintenance -->
+<button class="condition-pill w-full min-h-[52px] px-5 py-3 rounded-2xl border border-[#E5E0D8] bg-[#FAF8F5] hover:bg-[#F2EFE9] flex items-center justify-between text-left transition-all" data-condition="maintenance" type="button">
+<div class="flex items-center gap-3.5">
+<span class="w-9 h-9 rounded-full bg-[#F2EFE9] text-[#B45309] flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">build</span>
+</span>
+<div>
+<div class="text-sm font-bold text-[#18181B]">Needs Maintenance</div>
+<div class="text-xs text-[#57534E]">Schedule biomedical inspection</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-[#A8A29E] text-[20px] condition-check">radio_button_unchecked</span>
+</button>
+<!-- Option 3: Out of Order -->
+<button class="condition-pill w-full min-h-[52px] px-5 py-3 rounded-2xl border border-[#E5E0D8] bg-[#FAF8F5] hover:bg-[#F2EFE9] flex items-center justify-between text-left transition-all" data-condition="out_of_order" type="button">
+<div class="flex items-center gap-3.5">
+<span class="w-9 h-9 rounded-full bg-[#DC2626]/10 text-[#DC2626] flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">block</span>
+</span>
+<div>
+<div class="text-sm font-bold text-[#18181B]">Out of Order</div>
+<div class="text-xs text-[#57534E]">Do not assign to patients</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-[#A8A29E] text-[20px] condition-check">radio_button_unchecked</span>
+</button>
+</div>
+<div class="mt-6 flex items-center justify-between gap-4">
+<span class="text-xs font-medium text-primary opacity-0 transition-opacity" id="save-status">Condition updated</span>
+<button class="h-12 px-6 rounded-full bg-[#18181B] hover:bg-[#27272A] active:scale-[0.98] text-white font-semibold text-sm inline-flex items-center gap-2 transition-all" id="save-condition-btn" type="button">
+<span>Save Changes</span>
+</button>
+</div>
+</section>
+<!-- 2) Recent History Feed -->
+<section class="bento-card p-6 md:p-7 shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
+<div class="flex items-center justify-between mb-5">
+<h2 class="text-xl font-outfit font-bold text-[#18181B]">Recent History</h2>
+<span class="material-symbols-outlined text-[20px] text-[#57534E]">history</span>
+</div>
+<div class="space-y-3">
+<div class="warm-well rounded-2xl p-4 flex items-start gap-3.5">
+<div class="w-2.5 h-2.5 rounded-full bg-primary mt-1.5 shrink-0"></div>
+<div class="flex-1">
+<p class="text-sm font-medium text-[#18181B]">Checked out to <span class="font-semibold">ICU, Bed 4</span> by <span class="font-semibold">Nurse Priya</span></p>
+<p class="text-xs text-[#57534E] mt-1">4h 18m ago</p>
+</div>
+</div>
+<div class="warm-well rounded-2xl p-4 flex items-start gap-3.5">
+<div class="w-2.5 h-2.5 rounded-full bg-[#A8A29E] mt-1.5 shrink-0"></div>
+<div class="flex-1">
+<p class="text-sm font-medium text-[#18181B]">Returned to <span class="font-semibold">ICU Storage</span> by <span class="font-semibold">Dr. Rao</span></p>
+<p class="text-xs text-[#57534E] mt-1">Yesterday</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- RIGHT BENTO STACK (5 cols) -->
+<div class="lg:col-span-5 flex flex-col gap-6">
+<!-- 1) Printable QR Sticker Bento Card -->
+<section class="bento-card p-6 md:p-7 shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
+<div class="flex items-center justify-between mb-5">
+<h2 class="text-xl font-outfit font-bold text-[#18181B]">Printable QR Sticker</h2>
+<span class="text-xs font-medium text-[#57534E]">Asset Tag</span>
+</div>
+<!-- Sticker Preview Well -->
+<div class="warm-well rounded-2xl p-5 flex items-center gap-5 border-dashed border-2 border-[#D6CFC4]">
+<!-- Pure CSS Grid QR Code -->
+<div aria-label="QR Code for MT-ICU-003" class="qr-grid shrink-0">
+<div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div>
+<div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div>
+<div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div>
+<div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-light"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div><div class="qr-cell-dark"></div>
+</div>
+<div class="space-y-1">
+<div class="text-xs font-bold tracking-wider text-primary uppercase">MediTrack Asset</div>
+<div class="text-sm font-bold text-[#18181B]">MT-ICU-003 · Ventilator B · ICU</div>
+<div class="text-xs text-[#57534E]">Scan to view status or check out</div>
+</div>
+</div>
+<button class="mt-5 w-full h-12 rounded-full bg-[#F2EFE9] hover:bg-[#E5E0D8] active:scale-[0.98] text-[#18181B] font-semibold text-sm border border-[#E5E0D8] inline-flex items-center justify-center gap-2 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">print</span>
+<span>Print QR Sticker</span>
+</button>
+</section>
+<!-- 2) Request Equipment Card -->
+<section class="bento-card p-6 md:p-7 shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
+<div class="flex items-center justify-between mb-5">
+<h2 class="text-xl font-outfit font-bold text-[#18181B]">Request Equipment</h2>
+<span class="text-xs font-medium text-[#57534E]">Dispatch</span>
+</div>
+<div class="space-y-5">
+<!-- Priority Toggle -->
+<div>
+<label class="block text-xs font-semibold text-[#57534E] mb-2">Priority</label>
+<div class="warm-well p-1.5 rounded-full grid grid-cols-2 gap-1.5" id="priority-toggle">
+<button class="priority-btn h-10 rounded-full bg-white text-[#18181B] font-semibold text-sm shadow-sm transition-all" data-priority="normal" type="button">
+                  Normal
+                </button>
+<button class="priority-btn h-10 rounded-full text-[#57534E] hover:text-[#18181B] font-semibold text-sm transition-all" data-priority="urgent" type="button">
+                  Urgent
+                </button>
+</div>
+</div>
+<!-- Destination Room -->
+<div>
+<label class="block text-xs font-semibold text-[#57534E] mb-2" for="destination-room">Destination Room</label>
+<select class="w-full h-12 rounded-2xl warm-well px-4 text-sm font-semibold text-[#18181B] focus:border-primary focus:ring-primary/20" id="destination-room">
+<option value="ER Bay 2">ER Bay 2</option>
+<option value="ICU, Bed 4">ICU, Bed 4</option>
+<option value="OR Suite 1">OR Suite 1</option>
+<option value="Ward 3B">Ward 3B</option>
+</select>
+</div>
+<button class="w-full h-12 rounded-full bg-primary hover:bg-primary/90 active:scale-[0.98] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all" id="send-request-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Send Request</span>
+</button>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script>
+    // Condition Editor Pill Selection
+    const conditionPills = document.querySelectorAll('.condition-pill');
+    conditionPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        conditionPills.forEach(p => {
+          p.classList.remove('border-2', 'border-primary', 'bg-primary/5');
+          p.classList.add('border', 'border-[#E5E0D8]', 'bg-[#FAF8F5]');
+          const icon = p.querySelector('.condition-check');
+          icon.textContent = 'radio_button_unchecked';
+          icon.classList.remove('text-primary');
+          icon.classList.add('text-[#A8A29E]');
+        });
+        pill.classList.remove('border', 'border-[#E5E0D8]', 'bg-[#FAF8F5]');
+        pill.classList.add('border-2', 'border-primary', 'bg-primary/5');
+        const activeIcon = pill.querySelector('.condition-check');
+        activeIcon.textContent = 'radio_button_checked';
+        activeIcon.classList.remove('text-[#A8A29E]');
+        activeIcon.classList.add('text-primary');
+      });
+    });
+
+    // Save Changes Feedback
+    const saveBtn = document.getElementById('save-condition-btn');
+    const saveStatus = document.getElementById('save-status');
+    saveBtn.addEventListener('click', () => {
+      saveStatus.classList.remove('opacity-0');
+      setTimeout(() => {
+        saveStatus.classList.add('opacity-0');
+      }, 2200);
+    });
+
+    // Priority Toggle
+    const priorityBtns = document.querySelectorAll('.priority-btn');
+    priorityBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        priorityBtns.forEach(b => {
+          b.classList.remove('bg-white', 'bg-[#DC2626]', 'text-white', 'text-[#18181B]', 'shadow-sm');
+          b.classList.add('text-[#57534E]');
+        });
+        if (btn.dataset.priority === 'urgent') {
+          btn.classList.remove('text-[#57534E]');
+          btn.classList.add('bg-[#DC2626]', 'text-white', 'shadow-sm');
+        } else {
+          btn.classList.remove('text-[#57534E]');
+          btn.classList.add('bg-white', 'text-[#18181B]', 'shadow-sm');
+        }
+      });
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

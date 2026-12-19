@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — AI Insights &amp; Weekly Deep Analysis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2E44E6",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111321",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Outfit:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root {
+      --oatmeal-canvas: #FAF8F5;
+      --bento-card: #FFFFFF;
+      --swimlane-well: #F2EFE9;
+      --soft-divider: #E5E0D8;
+      --urgent-red: #DC2626;
+    }
+    body {
+      background-color: var(--oatmeal-canvas);
+      font-family: 'DM Sans', sans-serif;
+      color: #1A1C1E;
+    }
+    h1, h2, h3, .font-outfit {
+      font-family: 'Outfit', sans-serif;
+    }
+    .bento-card {
+      background-color: var(--bento-card);
+      border-radius: 20px;
+      border: 1px solid var(--soft-divider);
+      box-shadow: 0 2px 8px rgba(26, 28, 30, 0.03);
+    }
+    .well-surface {
+      background-color: var(--swimlane-well);
+      border-radius: 16px;
+    }
+    .soft-divider {
+      border-color: var(--soft-divider);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .collapse-transition {
+      transition: max-height 0.35s ease, opacity 0.25s ease, margin 0.25s ease;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+<header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-sm shadow-sm">
+<div class="flex justify-between items-center w-full px-6 py-3 max-w-7xl mx-auto">
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 text-xl font-outfit font-bold tracking-tight text-slate-900" href="#">
+<span class="flex items-center justify-center w-9 h-9 rounded-xl bg-primary text-white">
+<span class="material-symbols-outlined text-xl">medical_services</span>
+</span>
+<span>MediTrack</span>
+</a>
+<div class="hidden lg:flex items-center bg-[#F2EFE9] rounded-full px-4 py-2 w-64 border border-[#E5E0D8] focus-within:border-primary transition-colors">
+<span class="material-symbols-outlined text-slate-500 text-lg mr-2">search</span>
+<input class="bg-transparent border-none p-0 text-sm text-slate-800 placeholder-slate-500 focus:ring-0 w-full" placeholder="Search devices, wards..." type="text"/>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-7 text-sm">
+<a class="text-slate-600 hover:text-slate-900 pb-1 transition-all duration-200" href="#">Board</a>
+<a class="text-slate-600 hover:text-slate-900 pb-1 transition-all duration-200" href="#">Requests (4)</a>
+<a class="text-slate-600 hover:text-slate-900 pb-1 transition-all duration-200" href="#">Audit Log</a>
+<a class="text-slate-600 hover:text-slate-900 pb-1 transition-all duration-200" href="#">Users</a>
+<a class="border-b-2 border-primary text-primary font-bold pb-1 transition-all duration-200" href="#">AI Insights</a>
+</nav>
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-2 bg-primary hover:opacity-95 active:scale-[0.98] text-white font-medium text-sm px-5 h-10 rounded-full transition-all duration-200 shadow-sm" type="button">
+<span class="material-symbols-outlined text-lg">qr_code_scanner</span>
+<span>Scan QR Code</span>
+</button>
+<button aria-label="notifications" class="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-[#F2EFE9] transition-colors relative" type="button">
+<span class="material-symbols-outlined">notifications</span>
+<span class="w-2 h-2 rounded-full bg-[#DC2626] absolute top-2.5 right-2.5"></span>
+</button>
+<button aria-label="dark_mode" class="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-[#F2EFE9] transition-colors" type="button">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<div class="pl-1">
+<img alt="Dr. Rao" class="w-10 h-10 rounded-full object-cover border-2 border-[#E5E0D8]" data-alt="A warm, friendly portrait of Dr. Rao, a senior South Asian male physician in his late 40s wearing a crisp white medical coat over a light blue collared shirt, smiling gently in a brightly lit modern hospital office. Soft natural daylight, warm oatmeal and clean white background tones, editorial healthcare photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmw74FchU5vsYR_2bopOLF7nZ25ZB5db8vcfWMuXZcEa_WtjquoCWo4Vkggu8oAy1H_ggOgL-FmRNaehv83Lul7tsNSXaM1JBf3x3zz1OclNhTqwQiwJXxJrjVtF1mEy_Mjqa0bYR5BvvQCguWH6YbcpC09kvwYC2ZdwHWRg0ty-BIZw4LZZD7rfco0vIpexF_aTrMC-BgEi7uKatj9ZV-kzpZiiMRb1mEUh-g8G1M_oG-HOLHBjmUYE0xqSSXpis"/>
+</div>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+<section aria-labelledby="ai-daily-insights-heading">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-3">
+<span class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined">auto_awesome</span>
+</span>
+<h1 class="text-2xl font-outfit font-bold text-slate-900 tracking-tight" id="ai-daily-insights-heading">AI Daily Insights</h1>
+</div>
+<button class="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white border border-[#E5E0D8] text-sm font-medium text-slate-700 hover:bg-[#F2EFE9] active:scale-[0.98] transition-all" id="toggle-insights-btn" type="button">
+<span id="toggle-insights-label">Collapse</span>
+<span class="material-symbols-outlined text-lg transition-transform duration-200" id="toggle-insights-icon">expand_less</span>
+</button>
+</div>
+<div class="collapse-transition grid grid-cols-1 md:grid-cols-3 gap-5" id="insights-grid" style="max-height: 500px; opacity: 1;">
+<article class="bento-card p-6 flex flex-col justify-between gap-4">
+<div class="space-y-3">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F2EFE9] text-slate-800 text-xs font-semibold">
+<span class="material-symbols-outlined text-base text-primary">wb_sunny</span>
+<span>Morning Brief</span>
+</div>
+<p class="text-base text-slate-800 font-medium leading-relaxed">
+              28 devices ready · ICU peak expected 10 AM–2 PM.
+            </p>
+</div>
+<div class="pt-3 border-t soft-divider flex items-center justify-between text-xs text-slate-500">
+<span>Updated 6:30 AM</span>
+<span class="inline-flex items-center gap-1 text-primary font-medium">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+<span>Fleet optimal</span>
+</span>
+</div>
+</article>
+<article class="bento-card p-6 flex flex-col justify-between gap-4">
+<div class="space-y-3">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#DC2626]/10 text-[#DC2626] text-xs font-semibold">
+<span class="material-symbols-outlined text-base">warning</span>
+<span>Forgotten Equipment</span>
+</div>
+<p class="text-base text-slate-800 font-medium leading-relaxed">
+              Portable Monitor D (MT-RAD-002) checked out 18h 40m ago by Tech Arjun
+            </p>
+</div>
+<div class="pt-3 border-t soft-divider flex items-center justify-between">
+<span class="text-xs text-slate-500">Radiology Wing</span>
+<button class="inline-flex items-center gap-1.5 px-4 h-9 rounded-full bg-primary text-white text-xs font-semibold hover:opacity-95 active:scale-[0.98] transition-all" id="ping-holder-btn" type="button">
+<span class="material-symbols-outlined text-sm">notifications_active</span>
+<span id="ping-holder-text">Ping Holder</span>
+</button>
+</div>
+</article>
+<article class="bento-card p-6 flex flex-col justify-between gap-4">
+<div class="space-y-3">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+<span class="material-symbols-outlined text-base">swap_horiz</span>
+<span>Rebalancing Suggestion</span>
+</div>
+<p class="text-base text-slate-800 font-medium leading-relaxed">
+              Move 2 Infusion Pumps: General Ward → Emergency Bay.
+            </p>
+</div>
+<div class="pt-3 border-t soft-divider flex items-center justify-between text-xs text-slate-500">
+<span>Predicted wait: -14 mins</span>
+<span class="text-slate-700 font-semibold">High confidence</span>
+</div>
+</article>
+</div>
+</section>
+<section aria-labelledby="weekly-deep-analysis-heading" class="space-y-6">
+<div class="bento-card p-6 md:p-8">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-4 flex-1">
+<div class="flex flex-wrap items-center gap-3">
+<h2 class="text-2xl font-outfit font-bold text-slate-900 tracking-tight" id="weekly-deep-analysis-heading">Weekly Deep Analysis</h2>
+<span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#F2EFE9] border border-[#E5E0D8] text-xs font-semibold text-slate-700">
+<span class="material-symbols-outlined text-sm text-primary">shield_person</span>
+<span>Manager Only</span>
+</span>
+</div>
+<div class="space-y-2 max-w-2xl">
+<div class="flex items-center justify-between text-sm font-medium text-slate-700">
+<span>Analyzing department turnover · 68%</span>
+<span class="text-primary font-bold">68%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-[#F2EFE9] overflow-hidden">
+<div class="h-full bg-primary rounded-full transition-all duration-500" style="width: 68%;"></div>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<div class="inline-flex items-center gap-2 px-4 h-12 rounded-full bg-[#F2EFE9] border border-[#E5E0D8] text-sm font-medium text-slate-700">
+<span class="material-symbols-outlined text-lg text-slate-500">schedule</span>
+<span>Cooldown: 5d 14h 22m</span>
+</div>
+<button class="inline-flex items-center justify-center gap-2 px-6 h-12 rounded-full bg-primary text-white text-sm font-semibold hover:opacity-95 active:scale-[0.98] transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-lg">analytics</span>
+<span>Run Weekly Analysis</span>
+</button>
+</div>
+</div>
+</div>
+<div class="bento-card p-6 md:p-8 space-y-8">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b soft-divider">
+<div class="space-y-1">
+<div class="inline-flex items-center gap-2 text-xs font-semibold text-primary">
+<span class="material-symbols-outlined text-base">description</span>
+<span>Intelligence Report</span>
+</div>
+<h3 class="text-2xl font-outfit font-bold text-slate-900">Week 50 Equipment Intelligence Report</h3>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2EFE9] text-xs font-medium text-slate-700">
+<span class="material-symbols-outlined text-sm">calendar_today</span>
+<span>Dec 08 – Dec 14</span>
+</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<div class="lg:col-span-7 space-y-5">
+<div class="flex items-center justify-between">
+<h4 class="text-lg font-outfit font-bold text-slate-900">Department Utilisation Summary</h4>
+<span class="text-xs font-medium text-slate-500">6 Active Departments</span>
+</div>
+<div class="well-surface p-5 space-y-4">
+<div class="space-y-1.5">
+<div class="flex justify-between text-sm font-medium">
+<span class="text-slate-800">ICU</span>
+<span class="text-slate-900 font-bold">92%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-white overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 92%;"></div>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between text-sm font-medium">
+<span class="text-slate-800">Emergency</span>
+<span class="text-slate-900 font-bold">86%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-white overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 86%;"></div>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between text-sm font-medium">
+<span class="text-slate-800">Operation Theatre</span>
+<span class="text-slate-900 font-bold">78%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-white overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 78%;"></div>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between text-sm font-medium">
+<span class="text-slate-800">General Ward</span>
+<span class="text-slate-900 font-bold">64%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-white overflow-hidden">
+<div class="h-full bg-primary/80 rounded-full" style="width: 64%;"></div>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between text-sm font-medium">
+<span class="text-slate-800">Maternity Ward</span>
+<span class="text-slate-900 font-bold">58%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-white overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 58%;"></div>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between text-sm font-medium">
+<span class="text-slate-800">Radiology</span>
+<span class="text-slate-900 font-bold">71%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-white overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 71%;"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-5 space-y-6">
+<div class="well-surface p-5 border border-[#E5E0D8] space-y-3">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DC2626]/10 text-[#DC2626] text-xs font-semibold">
+<span class="material-symbols-outlined text-sm">build_circle</span>
+<span>Bottleneck Breakdown</span>
+</div>
+<h4 class="text-base font-outfit font-bold text-slate-900">Defibrillator maintenance turnaround</h4>
+<p class="text-sm text-slate-600 leading-relaxed">
+                Average biomedical inspection time rose to 4.6 hours this week, delaying Emergency Bay restocking during evening shift handovers.
+              </p>
+<div class="flex items-center gap-4 pt-1 text-xs font-semibold text-slate-700">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-[#DC2626]">trending_up</span>
+<span>+1.4h vs Week 49</span>
+</span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-primary">inventory_2</span>
+<span>3 units affected</span>
+</span>
+</div>
+</div>
+<div class="space-y-3">
+<h4 class="text-lg font-outfit font-bold text-slate-900">Manager Follow-Up Checklist</h4>
+<div class="space-y-2.5">
+<label class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E5E0D8] cursor-pointer hover:bg-[#F2EFE9] transition-colors min-h-[48px]">
+<input class="mt-0.5 w-5 h-5 rounded border-slate-300 text-primary focus:ring-primary" type="checkbox"/>
+<span class="text-sm font-medium text-slate-800">Approve 2 Infusion Pump transfer to Emergency Bay</span>
+</label>
+<label class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E5E0D8] cursor-pointer hover:bg-[#F2EFE9] transition-colors min-h-[48px]">
+<input class="mt-0.5 w-5 h-5 rounded border-slate-300 text-primary focus:ring-primary" type="checkbox"/>
+<span class="text-sm font-medium text-slate-800">Schedule biomedical SLA review for Defibrillator turnaround</span>
+</label>
+<label class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E5E0D8] cursor-pointer hover:bg-[#F2EFE9] transition-colors min-h-[48px]">
+<input checked="" class="mt-0.5 w-5 h-5 rounded border-slate-300 text-primary focus:ring-primary" type="checkbox"/>
+<span class="text-sm font-medium text-slate-500 line-through">Verify ICU morning shift device readiness (28 units)</span>
+</label>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+    const toggleBtn = document.getElementById('toggle-insights-btn');
+    const toggleLabel = document.getElementById('toggle-insights-label');
+    const toggleIcon = document.getElementById('toggle-insights-icon');
+    const insightsGrid = document.getElementById('insights-grid');
+    let isExpanded = true;
+
+    toggleBtn.addEventListener('click', () => {
+      isExpanded = !isExpanded;
+      if (isExpanded) {
+        insightsGrid.style.maxHeight = '500px';
+        insightsGrid.style.opacity = '1';
+        toggleLabel.textContent = 'Collapse';
+        toggleIcon.style.transform = 'rotate(0deg)';
+      } else {
+        insightsGrid.style.maxHeight = '0px';
+        insightsGrid.style.opacity = '0';
+        toggleLabel.textContent = 'Expand';
+        toggleIcon.style.transform = 'rotate(180deg)';
+      }
+    });
+
+    const pingBtn = document.getElementById('ping-holder-btn');
+    const pingText = document.getElementById('ping-holder-text');
+    pingBtn.addEventListener('click', () => {
+      pingText.textContent = 'Ping Sent';
+      pingBtn.classList.add('opacity-80');
+      setTimeout(() => {
+        pingText.textContent = 'Ping Holder';
+        pingBtn.classList.remove('opacity-80');
+      }, 2500);
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

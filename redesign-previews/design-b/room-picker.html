@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Assign Equipment Location</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;family=Roboto+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0F766E",
+            "background-light": "#f6f8f8",
+            "background-dark": "#112120",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'Roboto Mono', monospace;
+    }
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.45) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-slate-900 min-h-screen overflow-hidden relative select-none">
+<!-- BACKGROUND: Blurred & Dimmed MediTrack TopNavBar + Level 2 Clinical Wing Blueprint -->
+<div class="fixed inset-0 flex flex-col pointer-events-none select-none filter blur-[2px] opacity-80">
+<!-- TopNavBar -->
+<header class="bg-white border-b border-slate-200 flex items-center justify-between w-full px-6 h-16 shrink-0">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-lg" data-icon="local_hospital">local_hospital</span>
+</div>
+<span class="font-heading text-xl font-bold text-slate-900 tracking-tight">MediTrack</span>
+</div>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-primary font-semibold border-b-2 border-primary pb-1 text-sm" href="#">Map View</a>
+<a class="text-slate-600 hover:text-slate-900 text-sm font-medium pb-1" href="#">List View</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden lg:flex items-center bg-slate-100 rounded-lg px-3 py-1.5 w-64 border border-slate-200">
+<span class="material-symbols-outlined text-slate-400 text-lg mr-2" data-icon="search">search</span>
+<span class="text-xs text-slate-400">Search equipment, ID, or bay...</span>
+</div>
+<button class="bg-primary text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base" data-icon="qr_code_scanner">qr_code_scanner</span>
+<span>Scan QR Sticker</span>
+</button>
+<button class="p-2 rounded-lg text-slate-600">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 rounded-lg text-slate-600">
+<span class="material-symbols-outlined text-xl" data-icon="dark_mode">dark_mode</span>
+</button>
+<div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+<div class="w-8 h-8 rounded-full bg-teal-100 text-primary flex items-center justify-center font-bold text-xs">DR</div>
+<span class="text-xs font-medium text-slate-700 hidden xl:inline">Dr. Rao · Manager</span>
+</div>
+</div>
+</header>
+<!-- Level 2 Clinical Wing Blueprint Floor Plan -->
+<main class="flex-1 bg-slate-100 blueprint-grid p-8 relative">
+<div class="max-w-7xl mx-auto h-full bg-white/90 border-2 border-slate-300 rounded-lg p-6 grid grid-cols-12 grid-rows-6 gap-4">
+<!-- ICU Zone -->
+<div class="col-span-5 row-span-3 bg-sky-50 border-2 border-slate-300 rounded-lg p-4 flex flex-col justify-between">
+<span class="text-xs font-bold uppercase tracking-wider text-sky-900">ICU Wing · Level 2</span>
+<div class="grid grid-cols-3 gap-2">
+<div class="h-12 bg-white/80 border border-slate-300 rounded"></div>
+<div class="h-12 bg-white/80 border border-slate-300 rounded"></div>
+<div class="h-12 bg-white/80 border border-slate-300 rounded"></div>
+</div>
+</div>
+<!-- Emergency Zone -->
+<div class="col-span-4 row-span-3 bg-rose-50 border-2 border-slate-300 rounded-lg p-4">
+<span class="text-xs font-bold uppercase tracking-wider text-rose-900">Emergency</span>
+</div>
+<!-- Radiology Zone -->
+<div class="col-span-3 row-span-3 bg-amber-50 border-2 border-slate-300 rounded-lg p-4">
+<span class="text-xs font-bold uppercase tracking-wider text-amber-900">Radiology</span>
+</div>
+<!-- Operation Theatre -->
+<div class="col-span-4 row-span-3 bg-violet-50 border-2 border-slate-300 rounded-lg p-4">
+<span class="text-xs font-bold uppercase tracking-wider text-violet-900">Operation Theatre</span>
+</div>
+<!-- Maternity -->
+<div class="col-span-4 row-span-3 bg-pink-50 border-2 border-slate-300 rounded-lg p-4">
+<span class="text-xs font-bold uppercase tracking-wider text-pink-900">Maternity</span>
+</div>
+<!-- General Ward -->
+<div class="col-span-4 row-span-3 bg-emerald-50 border-2 border-slate-300 rounded-lg p-4">
+<span class="text-xs font-bold uppercase tracking-wider text-emerald-900">General Ward</span>
+</div>
+</div>
+</main>
+</div>
+<!-- MODAL BACKDROP -->
+<div class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+<!-- FOREGROUND MODAL -->
+<div class="bg-white w-full max-w-3xl rounded-lg shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[942px]">
+<!-- 1. MODAL HEADER -->
+<div class="px-6 py-5 border-b border-slate-200 flex items-start justify-between">
+<div>
+<h1 class="font-heading text-xl font-bold text-slate-900 tracking-tight">Assign Equipment Location</h1>
+<p class="text-sm text-slate-500 mt-0.5">Select a destination bay on the wing map</p>
+</div>
+<button aria-label="Close modal" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="close">close</span>
+</button>
+</div>
+<!-- MODAL BODY -->
+<div class="p-6 space-y-6 overflow-y-auto">
+<!-- 2. SCANNED ASSET CARD -->
+<div class="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-start gap-3.5">
+<div class="w-10 h-10 rounded-full bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-xl" data-icon="check" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div>
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
+<span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                  Available
+                </span>
+<span class="font-mono-code text-xs text-slate-500 font-medium">QR Verified</span>
+</div>
+<h2 class="font-heading text-base font-bold text-slate-900 mt-1">Ventilator B · <span class="font-mono-code">MT-ICU-003</span></h2>
+</div>
+</div>
+<div class="flex items-center gap-6 text-sm border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200">
+<div>
+<span class="block text-xs text-slate-500">Condition</span>
+<span class="font-semibold text-slate-800">Usable</span>
+</div>
+<div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+<div>
+<span class="block text-xs text-slate-500">Current Location</span>
+<span class="font-semibold text-slate-800">ICU Storage</span>
+</div>
+</div>
+</div>
+<!-- 3. SPATIAL ROOM PICKER -->
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-heading text-sm font-bold text-slate-900">Tap a room or bed on the wing map to assign Ventilator B</h3>
+<span class="text-xs text-slate-500 font-medium">Level 2 · Clinical Wing</span>
+</div>
+<!-- Quick Wing Switchers -->
+<div class="flex items-center gap-2 flex-wrap" id="wing-tabs">
+<button class="wing-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-white shadow-sm transition-colors" data-wing="ICU Wing" type="button">ICU Wing</button>
+<button class="wing-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" data-wing="Emergency" type="button">Emergency</button>
+<button class="wing-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" data-wing="OR" type="button">OR</button>
+<button class="wing-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" data-wing="General Ward" type="button">General Ward</button>
+<button class="wing-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" data-wing="Maternity" type="button">Maternity</button>
+<button class="wing-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" data-wing="Radiology" type="button">Radiology</button>
+</div>
+<!-- Interactive Architectural Room Bays (ICU Wing) -->
+<div class="bg-sky-50 border-2 border-slate-300 rounded-lg p-4 blueprint-grid">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-bold uppercase tracking-wider text-sky-900">ICU Wing · Architectural Bay Layout</span>
+<span class="text-xs text-sky-800 font-medium">7 Bays</span>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="bay-grid">
+<!-- Bed 1 -->
+<button class="bay-card h-24 bg-white/95 border-2 border-slate-300 rounded-lg p-3 flex flex-col justify-between text-left hover:border-primary/60 transition-all" data-bay="Bed 1" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="font-heading text-sm font-bold text-slate-800">Bed 1</span>
+<span class="w-2 h-2 rounded-full bg-slate-300"></span>
+</div>
+<span class="text-xs text-slate-500">Standard Bay</span>
+</button>
+<!-- Bed 2 -->
+<button class="bay-card h-24 bg-white/95 border-2 border-slate-300 rounded-lg p-3 flex flex-col justify-between text-left hover:border-primary/60 transition-all" data-bay="Bed 2" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="font-heading text-sm font-bold text-slate-800">Bed 2</span>
+<span class="w-2 h-2 rounded-full bg-slate-300"></span>
+</div>
+<span class="text-xs text-slate-500">Standard Bay</span>
+</button>
+<!-- Bed 3 -->
+<button class="bay-card h-24 bg-white/95 border-2 border-slate-300 rounded-lg p-3 flex flex-col justify-between text-left hover:border-primary/60 transition-all" data-bay="Bed 3" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="font-heading text-sm font-bold text-slate-800">Bed 3</span>
+<span class="w-2 h-2 rounded-full bg-slate-300"></span>
+</div>
+<span class="text-xs text-slate-500">Standard Bay</span>
+</button>
+<!-- Bed 4 (SELECTED) -->
+<button class="bay-card h-24 bg-primary/10 border-2 border-primary rounded-lg p-3 flex flex-col justify-between text-left shadow-sm transition-all" data-bay="Bed 4" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="font-heading text-sm font-bold text-primary">Bed 4</span>
+<span class="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-sm" data-icon="location_on" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</span>
+</div>
+<span class="text-xs font-semibold text-primary">Pin Preview</span>
+</button>
+<!-- Bed 5 -->
+<button class="bay-card h-24 bg-white/95 border-2 border-slate-300 rounded-lg p-3 flex flex-col justify-between text-left hover:border-primary/60 transition-all" data-bay="Bed 5" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="font-heading text-sm font-bold text-slate-800">Bed 5</span>
+<span class="w-2 h-2 rounded-full bg-slate-300"></span>
+</div>
+<span class="text-xs text-slate-500">Standard Bay</span>
+</button>
+<!-- Bed 6 -->
+<button class="bay-card h-24 bg-white/95 border-2 border-slate-300 rounded-lg p-3 flex flex-col justify-between text-left hover:border-primary/60 transition-all" data-bay="Bed 6" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="font-heading text-sm font-bold text-slate-800">Bed 6</span>
+<span class="w-2 h-2 rounded-full bg-slate-300"></span>
+</div>
+<span class="text-xs text-slate-500">Standard Bay</span>
+</button>
+<!-- Isolation Room -->
+<button class="bay-card col-span-2 h-24 bg-white/95 border-2 border-slate-300 rounded-lg p-3 flex flex-col justify-between text-left hover:border-primary/60 transition-all" data-bay="Isolation Room" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="font-heading text-sm font-bold text-slate-800">Isolation Room</span>
+<span class="material-symbols-outlined text-slate-400 text-lg" data-icon="shield">shield</span>
+</div>
+<span class="text-xs text-slate-500">Negative Pressure · Airlock</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- 4. SELECTED CONFIRMATION FOOTER -->
+<div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="text-sm text-slate-700" id="confirmation-text">
+          Assigning <span class="font-mono-code font-semibold text-slate-900">MT-ICU-003</span> to: <span class="font-semibold text-slate-900" id="selected-destination">ICU, Bed 4</span> · Holder: <span class="font-semibold text-slate-900">Nurse Priya</span>
+</div>
+<button class="h-11 px-5 bg-primary hover:bg-teal-800 text-white font-semibold text-sm rounded-lg shadow-sm flex items-center justify-center gap-2 transition-colors shrink-0" id="confirm-cta" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="push_pin">push_pin</span>
+<span id="cta-label">Confirm &amp; Place Pin in ICU, Bed 4</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+    const bayCards = document.querySelectorAll('.bay-card');
+    const wingTabs = document.querySelectorAll('.wing-tab');
+    const selectedDestEl = document.getElementById('selected-destination');
+    const ctaLabelEl = document.getElementById('cta-label');
+    let currentWing = 'ICU';
+    let currentBay = 'Bed 4';
+
+    function updateFooter() {
+      const dest = `${currentWing}, ${currentBay}`;
+      selectedDestEl.textContent = dest;
+      ctaLabelEl.textContent = `Confirm & Place Pin in ${dest}`;
+    }
+
+    bayCards.forEach(card => {
+      card.addEventListener('click', () => {
+        bayCards.forEach(c => {
+          c.classList.remove('bg-primary/10', 'border-primary', 'shadow-sm');
+          c.classList.add('bg-white/95', 'border-slate-300');
+          const title = c.querySelector('span.font-heading');
+          if (title) {
+            title.classList.remove('text-primary');
+            title.classList.add('text-slate-800');
+          }
+          const badge = c.querySelector('.pin-badge');
+          if (badge) badge.remove();
+        });
+
+        card.classList.remove('bg-white/95', 'border-slate-300');
+        card.classList.add('bg-primary/10', 'border-primary', 'shadow-sm');
+        const title = card.querySelector('span.font-heading');
+        if (title) {
+          title.classList.remove('text-slate-800');
+          title.classList.add('text-primary');
+        }
+        currentBay = card.getAttribute('data-bay');
+        updateFooter();
+      });
+    });
+
+    wingTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        wingTabs.forEach(t => {
+          t.classList.remove('bg-primary', 'text-white', 'shadow-sm');
+          t.classList.add('bg-slate-100', 'text-slate-700');
+        });
+        tab.classList.remove('bg-slate-100', 'text-slate-700');
+        tab.classList.add('bg-primary', 'text-white', 'shadow-sm');
+        const wingName = tab.getAttribute('data-wing');
+        currentWing = wingName === 'ICU Wing' ? 'ICU' : wingName;
+        updateFooter();
+      });
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

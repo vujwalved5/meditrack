@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack Ops — Telemetry Audit Log</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#22D3EE",
+            "background-light": "#f6f8f8",
+            "background-dark": "#101f22",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    .font-headline { font-family: 'Space Grotesk', sans-serif; }
+    .font-body { font-family: 'IBM Plex Sans', sans-serif; }
+    .font-label { font-family: 'JetBrains Mono', monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .animate-pulse-dot {
+      animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-background-dark text-slate-100 font-body antialiased selection:bg-primary/20 selection:text-primary min-h-screen flex flex-col overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-40 bg-background-dark border-b border-slate-800/90 flex justify-between items-center w-full px-4 h-12">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2.5">
+<div class="w-6 h-6 rounded bg-primary/15 border border-primary/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" style="font-size: 16px;">radar</span>
+</div>
+<span class="font-headline font-bold text-slate-100 tracking-tight text-sm">MediTrack Ops</span>
+</div>
+<div class="hidden md:flex items-center relative">
+<span class="material-symbols-outlined text-slate-400 absolute left-2.5 pointer-events-none" style="font-size: 16px;">search</span>
+<input class="bg-slate-900/90 border border-slate-800 rounded text-xs text-slate-200 placeholder-slate-500 pl-8 pr-14 py-1.5 w-72 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body" id="global-search" placeholder="Quick jump to asset, unit, or staff..." type="text"/>
+<kbd class="absolute right-2 text-[10px] font-label text-slate-400 bg-slate-800/80 border border-slate-700 px-1.5 py-0.5 rounded">Ctrl+K</kbd>
+</div>
+</div>
+<!-- Right: Actions + Avatar -->
+<div class="flex items-center gap-2">
+<button class="h-8 px-3 rounded bg-primary/10 border border-primary/40 text-primary hover:bg-primary/20 text-xs font-medium flex items-center gap-1.5 transition-all duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined" style="font-size: 16px;">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+<button aria-label="notifications" class="w-8 h-8 rounded flex items-center justify-center text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-all duration-150 active:scale-95 relative" type="button">
+<span class="material-symbols-outlined">notifications</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary absolute top-1.5 right-1.5"></span>
+</button>
+<button aria-label="dark_mode" class="w-8 h-8 rounded flex items-center justify-center text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-all duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<div class="h-5 w-px bg-slate-800 mx-1"></div>
+<button class="flex items-center gap-2 rounded p-0.5 hover:bg-slate-800/70 transition-all duration-150" type="button">
+<img alt="Hospital Operations Manager Avatar" class="w-7 h-7 rounded object-cover border border-slate-700" data-alt="Portrait of a hospital operations manager in a dark mission control medical telemetry room, wearing modern clinical operations attire with subtle cyan rim lighting from diagnostic monitors, sharp focus, dark slate background, high contrast editorial photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwKDy7rtIO27NzvkhP5lHxRrDRxx89t2zHWLSdRG2yp87xoHHx5fCrZfaPJfQYaNTANQSKcK96OFmhR-n862XXn5fndgtoo-GTx6cMv9bEObPsthW1RYWgC4oP3UgZLca9v7CydAiW0zZKZpW4ZIkhULhDSj8zumho6fHbea4gfcSnvjWIzLyfFbUFgsnkVBXq67m3Mz8OFKEdtWzBZhLhr0ePu3kuAVfliR4Ez4ikLm4FBxeRAf2-ejoU-JSx_A"/>
+</button>
+</div>
+</header>
+<!-- Main Workspace Shell -->
+<div class="flex flex-1 min-h-[calc(100vh-3rem)]">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col justify-between w-[220px] shrink-0 bg-background-dark border-r border-slate-800/90 px-2 py-3">
+<!-- Top Department Rail -->
+<div>
+<div class="px-2.5 pb-3 mb-2 border-b border-slate-800/80">
+<div class="font-headline font-bold text-slate-100 tracking-tight text-xs">Departments</div>
+<div class="font-label text-[11px] text-slate-400 mt-0.5">Live Utilisation</div>
+</div>
+<nav aria-label="Departments" class="space-y-0.5">
+<a class="flex items-center gap-2.5 py-2 pr-2.5 pl-2.5 rounded text-xs text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">grid_view</span>
+<span>All Units</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 pl-2.5 rounded text-xs text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">monitor_heart</span>
+<span>ICU</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 pl-2.5 rounded text-xs text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">emergency</span>
+<span>ER</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 pl-2.5 rounded text-xs text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">surgical</span>
+<span>Surgery</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 pl-2.5 rounded text-xs text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">cardiology</span>
+<span>Cardiology</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 pl-2.5 rounded text-xs text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">child_care</span>
+<span>Pediatrics</span>
+</a>
+</nav>
+</div>
+<!-- Footer System Rail (Audit Log Active) -->
+<div class="pt-3 border-t border-slate-800/80">
+<nav aria-label="System" class="space-y-0.5">
+<a class="flex items-center gap-2.5 py-2 pr-2.5 pl-2.5 rounded text-xs text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span>Equipment</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 pl-2.5 rounded text-xs text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span>Analytics</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 rounded text-xs text-primary font-bold border-l-2 border-primary pl-2 bg-primary/5 hover:bg-primary/10 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">history</span>
+<span>Audit Log</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 pr-2.5 pl-2.5 rounded text-xs text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 p-4 md:p-6 space-y-4 max-w-[1220px]">
+<!-- 1. TOP TELEMETRY BAR + SUBNAV -->
+<section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800/90">
+<div class="flex items-center gap-3">
+<span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse-dot shrink-0"></span>
+<div>
+<h1 class="font-headline font-bold text-base md:text-lg tracking-tight text-slate-100">
+              TELEMETRY AUDIT LOG // IMMUTABLE EVENT STREAM
+            </h1>
+<p class="font-label text-[11px] text-slate-400 tabular-nums mt-0.5">
+              STREAM_ID: MT-OPS-9941 · SYNC: LIVE · RETENTION: 365D
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-2.5">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-slate-400 absolute left-2.5 pointer-events-none" style="font-size: 16px;">filter_list</span>
+<input class="h-11 bg-slate-900/90 border border-slate-800 rounded text-xs text-slate-200 placeholder-slate-500 pl-8 pr-14 w-52 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body" id="stream-filter" placeholder="Filter stream..." type="text"/>
+<kbd class="absolute right-2 text-[10px] font-label text-slate-400 bg-slate-800/80 border border-slate-700 px-1.5 py-0.5 rounded">Ctrl+K</kbd>
+</div>
+<button class="h-11 px-4 rounded border border-primary text-primary bg-primary/10 hover:bg-primary/20 font-label text-xs font-semibold tracking-tight flex items-center gap-2 transition-all duration-150 active:scale-95 shrink-0" id="export-csv-btn" type="button">
+<span class="material-symbols-outlined" style="font-size: 16px;">download</span>
+<span>[Export CSV]</span>
+</button>
+</div>
+</section>
+<!-- 2. FILTER STRIP (Compact Ops-Room Control Bar) -->
+<section class="bg-slate-900/70 border border-slate-800 rounded p-3 flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap items-center gap-2">
+<!-- Department Selector -->
+<div class="flex items-center gap-1.5">
+<label class="font-label text-[11px] text-slate-400" for="dept-select">DEPT:</label>
+<select class="h-9 bg-background-dark border border-slate-800 rounded text-xs text-slate-200 px-2.5 focus:outline-none focus:border-primary font-body" id="dept-select">
+<option value="all">All Depts</option>
+<option value="ICU">ICU</option>
+<option value="ER">ER</option>
+</select>
+</div>
+<div class="h-5 w-px bg-slate-800 hidden sm:block"></div>
+<!-- Event Type Chips -->
+<div aria-label="Event Type Filters" class="flex flex-wrap items-center gap-1.5" role="group">
+<button class="filter-chip h-9 px-2.5 rounded border border-primary/50 bg-primary/15 text-primary text-xs font-medium transition-all duration-150 active:scale-95" data-active="true" type="button">
+              Check-out
+            </button>
+<button class="filter-chip h-9 px-2.5 rounded border border-slate-800 bg-background-dark text-slate-300 hover:border-slate-700 hover:text-slate-100 text-xs font-medium transition-all duration-150 active:scale-95" data-active="false" type="button">
+              Release
+            </button>
+<button class="filter-chip h-9 px-2.5 rounded border border-slate-800 bg-background-dark text-slate-300 hover:border-slate-700 hover:text-slate-100 text-xs font-medium transition-all duration-150 active:scale-95" data-active="false" type="button">
+              Condition Change
+            </button>
+<button class="filter-chip h-9 px-2.5 rounded border border-slate-800 bg-background-dark text-slate-300 hover:border-slate-700 hover:text-slate-100 text-xs font-medium transition-all duration-150 active:scale-95" data-active="false" type="button">
+              Request Approved/Rejected
+            </button>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<!-- Date Range Selector -->
+<select class="h-9 bg-background-dark border border-slate-800 rounded text-xs text-slate-200 px-2.5 focus:outline-none focus:border-primary font-body" id="date-select">
+<option>Last 7 Days</option>
+<option>Last 24 Hours</option>
+<option>Last 30 Days</option>
+</select>
+<!-- Search Input -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-slate-400 absolute left-2.5 pointer-events-none" style="font-size: 16px;">search</span>
+<input class="h-9 bg-background-dark border border-slate-800 rounded text-xs text-slate-200 placeholder-slate-500 pl-8 pr-3 w-56 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body" id="asset-search" placeholder="Search by Asset ID or Staff" type="text"/>
+</div>
+</div>
+</section>
+<!-- 3. EXPANDABLE TIMELINE PER DEVICE -->
+<section class="space-y-3" id="device-timeline-list">
+<!-- Device Group 1 (EXPANDED) -->
+<article class="device-group bg-slate-900/70 border border-slate-800 rounded overflow-hidden" data-dept="ICU">
+<button aria-expanded="true" class="device-toggle w-full px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 hover:bg-slate-800/60 transition-colors text-left" type="button">
+<div class="flex items-center gap-3">
+<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse-dot shrink-0"></span>
+<span class="font-headline font-semibold text-sm text-slate-100">
+                Ventilator B · <span class="font-label tabular-nums text-primary">MT-ICU-003</span> · ICU
+              </span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label text-xs text-slate-400 tabular-nums">
+                6 events this week · Currently In Use (ICU, Bed 4)
+              </span>
+<span class="toggle-indicator font-label text-xs font-bold text-primary w-6 text-center">[-]</span>
+</div>
+</button>
+<div class="device-body px-4 py-4 border-t border-slate-800/80 bg-background-dark/60">
+<ol class="relative border-l border-slate-800 ml-2 space-y-4">
+<!-- Event 1 -->
+<li class="pl-5 relative">
+<span class="w-2 h-2 rounded-full bg-sky-400 absolute -left-[4.5px] top-1.5"></span>
+<div class="flex flex-wrap items-center gap-2 font-label text-xs tabular-nums">
+<span class="text-slate-300 font-semibold">22:10:04</span>
+<span class="text-slate-600">·</span>
+<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-400 font-semibold">CHECK-OUT</span>
+<span class="text-slate-600">·</span>
+<span class="font-body text-slate-200">Nurse Priya assigned to ICU, Bed 4</span>
+</div>
+</li>
+<!-- Event 2 -->
+<li class="pl-5 relative">
+<span class="w-2 h-2 rounded-full bg-emerald-400 absolute -left-[4.5px] top-1.5"></span>
+<div class="flex flex-wrap items-center gap-2 font-label text-xs tabular-nums">
+<span class="text-slate-300 font-semibold">17:45:19</span>
+<span class="text-slate-600">·</span>
+<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold">RELEASE</span>
+<span class="text-slate-600">·</span>
+<span class="font-body text-slate-200">Dr. Rao returned to ICU Storage (Duration 06h 12m)</span>
+</div>
+</li>
+<!-- Event 3 -->
+<li class="pl-5 relative">
+<span class="w-2 h-2 rounded-full bg-primary absolute -left-[4.5px] top-1.5"></span>
+<div class="flex flex-wrap items-center gap-2 font-label text-xs tabular-nums">
+<span class="text-slate-300 font-semibold">09:12:00</span>
+<span class="text-slate-600">·</span>
+<span class="px-1.5 py-0.5 rounded bg-primary/15 border border-primary/30 text-primary font-semibold">CONDITION</span>
+<span class="text-slate-600">·</span>
+<span class="font-body text-slate-200">Biomed Tech verified Usable</span>
+</div>
+</li>
+</ol>
+</div>
+</article>
+<!-- Device Group 2 (COLLAPSED) -->
+<article class="device-group bg-slate-900/70 border border-slate-800 rounded overflow-hidden" data-dept="ER">
+<button aria-expanded="false" class="device-toggle w-full px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 hover:bg-slate-800/60 transition-colors text-left" type="button">
+<div class="flex items-center gap-3">
+<span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
+<span class="font-headline font-semibold text-sm text-slate-100">
+                Defibrillator A · <span class="font-label tabular-nums text-red-400">MT-ER-011</span> · Emergency
+              </span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label text-xs text-red-400 tabular-nums flex items-center gap-1.5">
+<span class="material-symbols-outlined" style="font-size: 14px;">error</span>
+<span>Out of Order · 4 events · Click to expand</span>
+</span>
+<span class="toggle-indicator font-label text-xs font-bold text-slate-400 w-6 text-center">[+]</span>
+</div>
+</button>
+<div class="device-body hidden px-4 py-4 border-t border-slate-800/80 bg-background-dark/60">
+<ol class="relative border-l border-slate-800 ml-2 space-y-4">
+<li class="pl-5 relative">
+<span class="w-2 h-2 rounded-full bg-red-500 absolute -left-[4.5px] top-1.5"></span>
+<div class="flex flex-wrap items-center gap-2 font-label text-xs tabular-nums">
+<span class="text-slate-300 font-semibold">14:08:33</span>
+<span class="text-slate-600">·</span>
+<span class="px-1.5 py-0.5 rounded bg-red-500/15 border border-red-500/30 text-red-400 font-semibold">CONDITION</span>
+<span class="text-slate-600">·</span>
+<span class="font-body text-slate-200">Flagged Out of Order — Battery fault code E-402</span>
+</div>
+</li>
+<li class="pl-5 relative">
+<span class="w-2 h-2 rounded-full bg-amber-400 absolute -left-[4.5px] top-1.5"></span>
+<div class="flex flex-wrap items-center gap-2 font-label text-xs tabular-nums">
+<span class="text-slate-300 font-semibold">11:22:10</span>
+<span class="text-slate-600">·</span>
+<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 font-semibold">RELEASE</span>
+<span class="text-slate-600">·</span>
+<span class="font-body text-slate-200">ER Trauma Bay 2 returned to Biomed Bench</span>
+</div>
+</li>
+</ol>
+</div>
+</article>
+<!-- Device Group 3 (COLLAPSED) -->
+<article class="device-group bg-slate-900/70 border border-slate-800 rounded overflow-hidden" data-dept="Radiology">
+<button aria-expanded="false" class="device-toggle w-full px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 hover:bg-slate-800/60 transition-colors text-left" type="button">
+<div class="flex items-center gap-3">
+<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+<span class="font-headline font-semibold text-sm text-slate-100">
+                Portable Monitor D · <span class="font-label tabular-nums text-amber-400">MT-RAD-002</span> · Radiology
+              </span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label text-xs text-amber-400 tabular-nums flex items-center gap-1.5">
+<span class="material-symbols-outlined" style="font-size: 14px;">warning</span>
+<span>3 events · Overdue flag triggered</span>
+</span>
+<span class="toggle-indicator font-label text-xs font-bold text-slate-400 w-6 text-center">[+]</span>
+</div>
+</button>
+<div class="device-body hidden px-4 py-4 border-t border-slate-800/80 bg-background-dark/60">
+<ol class="relative border-l border-slate-800 ml-2 space-y-4">
+<li class="pl-5 relative">
+<span class="w-2 h-2 rounded-full bg-amber-400 absolute -left-[4.5px] top-1.5"></span>
+<div class="flex flex-wrap items-center gap-2 font-label text-xs tabular-nums">
+<span class="text-slate-300 font-semibold">08:00:00</span>
+<span class="text-slate-600">·</span>
+<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 font-semibold">OVERDUE</span>
+<span class="text-slate-600">·</span>
+<span class="font-body text-slate-200">Return window exceeded by 02h 15m (Radiology Suite 1)</span>
+</div>
+</li>
+</ol>
+</div>
+</article>
+</section>
+</main>
+</div>
+<!-- Toast Notification for CSV Export -->
+<div class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 border border-primary/50 text-slate-100 px-4 py-2.5 rounded text-xs font-label flex items-center gap-2" id="toast">
+<span class="material-symbols-outlined text-primary" style="font-size: 16px;">check_circle</span>
+<span>AUDIT_LOG_EXPORT.CSV generated (13 events)</span>
+</div>
+<script>
+    // Expand / Collapse Device Groups
+    document.querySelectorAll('.device-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const group = btn.closest('.device-group');
+        const body = group.querySelector('.device-body');
+        const indicator = btn.querySelector('.toggle-indicator');
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+
+        btn.setAttribute('aria-expanded', String(!isExpanded));
+        body.classList.toggle('hidden', isExpanded);
+        indicator.textContent = isExpanded ? '[+]' : '[-]';
+        indicator.classList.toggle('text-primary', !isExpanded);
+        indicator.classList.toggle('text-slate-400', isExpanded);
+      });
+    });
+
+    // Event Type Filter Chips
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const active = chip.getAttribute('data-active') === 'true';
+        chip.setAttribute('data-active', String(!active));
+        if (!active) {
+          chip.classList.remove('border-slate-800', 'bg-background-dark', 'text-slate-300');
+          chip.classList.add('border-primary/50', 'bg-primary/15', 'text-primary');
+        } else {
+          chip.classList.remove('border-primary/50', 'bg-primary/15', 'text-primary');
+          chip.classList.add('border-slate-800', 'bg-background-dark', 'text-slate-300');
+        }
+      });
+    });
+
+    // Ctrl+K Shortcut
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('stream-filter')?.focus();
+      }
+    });
+
+    // Export CSV Toast
+    document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+      const toast = document.getElementById('toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

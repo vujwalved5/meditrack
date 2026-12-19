@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Audit Log</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Outfit:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2E44E6",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111321",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --canvas-oatmeal: #FAF8F5;
+      --surface-card: #FFFFFF;
+      --well-stone: #F2EFE9;
+      --divider-soft: #E5E0D8;
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --urgent-red: #DC2626;
+      --urgent-red-bg: #FEF2F2;
+      --amber-warn: #D97706;
+      --amber-warn-bg: #FFFBEB;
+      --cobalt-tint: #EEF2FF;
+    }
+
+    body {
+      background-color: var(--canvas-oatmeal);
+      color: var(--ink-primary);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-outfit {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .font-dm {
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .bento-card {
+      background-color: var(--surface-card);
+      border-radius: 20px;
+      box-shadow: 0 2px 10px rgba(24, 24, 27, 0.03), 0 1px 2px rgba(24, 24, 27, 0.04);
+      border: 1px solid var(--divider-soft);
+    }
+
+    .stone-well {
+      background-color: var(--well-stone);
+      border-radius: 16px;
+    }
+
+    .soft-divider {
+      border-color: var(--divider-soft);
+    }
+
+    .status-chip-red {
+      background-color: var(--urgent-red-bg);
+      color: var(--urgent-red);
+      border: 1px solid rgba(220, 38, 38, 0.18);
+    }
+
+    .status-chip-amber {
+      background-color: var(--amber-warn-bg);
+      color: var(--amber-warn);
+      border: 1px solid rgba(217, 119, 6, 0.2);
+    }
+
+    .status-chip-cobalt {
+      background-color: var(--cobalt-tint);
+      color: #2E44E6;
+      border: 1px solid rgba(46, 68, 230, 0.16);
+    }
+
+    .nav-shell {
+      background-color: var(--surface-card);
+      box-shadow: 0 1px 8px rgba(24, 24, 27, 0.04);
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-dm">
+<!-- TopNavBar -->
+<header class="nav-shell sticky top-0 z-30 w-full">
+<div class="flex justify-between items-center w-full px-6 py-3 max-w-7xl mx-auto gap-6">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-5 shrink-0">
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm">
+<span class="material-symbols-outlined text-xl" data-icon="medical_services">medical_services</span>
+</div>
+<span class="text-xl font-outfit font-bold tracking-tight text-zinc-900">MediTrack</span>
+</a>
+<!-- Search Bar on Left -->
+<div class="relative hidden lg:block w-64">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-lg" data-icon="search">search</span>
+<input aria-label="Quick find device or ID" class="w-full pl-10 pr-4 py-2 text-sm rounded-full bg-background-light border border-transparent focus:border-primary focus:bg-white focus:ring-0 transition-all text-zinc-800 placeholder-zinc-400" placeholder="Quick find device or ID..." type="text"/>
+</div>
+</div>
+<!-- Center: Navigation Links -->
+<nav aria-label="Main Navigation" class="hidden md:flex items-center gap-7">
+<a class="text-sm font-medium text-zinc-500 hover:text-zinc-900 hover:bg-background-light rounded-full px-3 py-1.5 transition-all pb-1" href="#">Board</a>
+<a class="text-sm font-medium text-zinc-500 hover:text-zinc-900 hover:bg-background-light rounded-full px-3 py-1.5 transition-all pb-1" href="#">Requests (4)</a>
+<a aria-current="page" class="text-sm border-b-2 border-primary text-primary font-bold pb-1 px-1" href="#">Audit Log</a>
+<a class="text-sm font-medium text-zinc-500 hover:text-zinc-900 hover:bg-background-light rounded-full px-3 py-1.5 transition-all pb-1" href="#">Users</a>
+<a class="text-sm font-medium text-zinc-500 hover:text-zinc-900 hover:bg-background-light rounded-full px-3 py-1.5 transition-all pb-1" href="#">AI Insights</a>
+</nav>
+<!-- Right: Primary Action + Icons + Profile -->
+<div class="flex items-center gap-3 shrink-0">
+<button class="inline-flex items-center gap-2 bg-primary text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:opacity-95 active:scale-95 transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="qr_code_scanner">qr_code_scanner</span>
+<span>Scan QR Code</span>
+</button>
+<button aria-label="notifications" class="w-10 h-10 rounded-full flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-background-light transition-all relative" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+<span class="w-2 h-2 rounded-full bg-primary absolute top-2.5 right-2.5"></span>
+</button>
+<button aria-label="dark_mode" class="w-10 h-10 rounded-full flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-background-light transition-all" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="dark_mode">dark_mode</span>
+</button>
+<div class="pl-1 flex items-center gap-2.5">
+<img alt="Dr. Rao" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" data-alt="A warm, friendly portrait of Dr. Rao, an experienced South Asian physician in his 40s wearing a crisp white clinical coat over a navy shirt, smiling gently in a softly lit modern hospital corridor with warm oatmeal and neutral tones, natural daylight, high-key clean medical editorial photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDV3XObd_m69q3mBJ8B9_9VHtbkMeQNvuC3SsIcj6ohSTMpZ4H0Cj5VEFSIR76lyuLJtVeSGyHxrQFCH6XgxalhJZyOv2Izgs0OtJeit2ihmBk3ATpLEujt1y1DuNQfQ7ZvKHLwW_euPsV89yr7rrtOEDf4ekQV9btc4v7kqa0_BPezc-Ps2nwBr5563d_qjMx5HHD0LGU_bAb71X2QOlACigPuMCOqZ3_rCicZ5tcexZLMTtp2HT4FTKX5wZ6oOPI"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="max-w-7xl mx-auto px-6 py-8 space-y-6">
+<!-- 2. HEADER & EXPORT -->
+<section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h1 class="font-outfit text-4xl font-bold tracking-tight text-zinc-900">Audit Log</h1>
+<p class="text-base text-zinc-600 mt-1">Every checkout, release, request, and condition change</p>
+</div>
+<button class="inline-flex items-center justify-center gap-2.5 h-12 px-6 rounded-full bg-white border soft-divider text-zinc-800 font-semibold text-sm hover:bg-background-light active:scale-95 transition-all shadow-sm shrink-0" id="exportCsvBtn" type="button">
+<span class="material-symbols-outlined text-xl text-primary" data-icon="download">download</span>
+<span>Export CSV</span>
+</button>
+</section>
+<!-- 3. FILTER PILLS & SEARCH -->
+<section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
+<!-- Search Input -->
+<div class="relative w-full lg:w-96">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-xl" data-icon="search">search</span>
+<input aria-label="Search device, asset ID, or staff" class="w-full h-12 pl-12 pr-4 rounded-full bg-white border soft-divider text-sm text-zinc-900 placeholder-zinc-400 focus:border-primary focus:ring-0 transition-all shadow-sm" id="auditSearchInput" placeholder="Search device, asset ID, or staff..." type="text"/>
+</div>
+<!-- Rounded Filter Pills -->
+<div aria-label="Filter audit logs" class="flex flex-wrap items-center gap-2.5" role="group">
+<button class="filter-pill h-12 px-5 rounded-full text-sm font-semibold bg-primary text-white shadow-sm transition-all" data-filter="all" type="button">
+          All Departments
+        </button>
+<button class="filter-pill h-12 px-5 rounded-full text-sm font-medium bg-white border soft-divider text-zinc-700 hover:bg-background-light transition-all" data-filter="ICU" type="button">
+          ICU
+        </button>
+<button class="filter-pill h-12 px-5 rounded-full text-sm font-medium bg-white border soft-divider text-zinc-700 hover:bg-background-light transition-all" data-filter="Emergency" type="button">
+          Emergency
+        </button>
+<button class="filter-pill h-12 px-5 rounded-full text-sm font-medium bg-white border soft-divider text-zinc-700 hover:bg-background-light transition-all" data-filter="7days" type="button">
+          Last 7 Days
+        </button>
+<button class="filter-pill h-12 px-5 rounded-full text-sm font-medium bg-white border soft-divider text-zinc-700 hover:bg-background-light transition-all" data-filter="condition" type="button">
+          Condition Changes
+        </button>
+</div>
+</section>
+<!-- 4. EXPANDABLE BENTO TIMELINE CARDS PER DEVICE -->
+<section class="space-y-4 pt-2" id="auditCardsContainer">
+<!-- Card 1 (EXPANDED): Ventilator B · MT-ICU-003 -->
+<article class="bento-card p-6 transition-all" data-condition="true" data-dept="ICU" data-search="Ventilator B MT-ICU-003 Nurse Priya Dr. Rao Manager ICU Bed 4">
+<button aria-expanded="true" class="card-toggle w-full flex flex-wrap items-center justify-between gap-4 text-left min-h-[48px] focus:outline-none" type="button">
+<div class="flex flex-wrap items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-background-light flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="air">air</span>
+</div>
+<div>
+<h2 class="font-outfit text-xl font-bold text-zinc-900">Ventilator B · MT-ICU-003</h2>
+</div>
+<span class="status-chip-cobalt inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle">check_circle</span>
+<span>In Use · ICU, Bed 4</span>
+</span>
+</div>
+<div class="flex items-center gap-2 text-zinc-500">
+<span class="text-sm font-medium hidden sm:inline">Collapse timeline</span>
+<div class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-background-light transition-colors">
+<span class="material-symbols-outlined text-2xl chevron-icon transition-transform duration-200 rotate-180" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+</button>
+<!-- Warm #F2EFE9 Stone Well Timeline -->
+<div class="card-body mt-5 stone-well p-6">
+<ol class="relative space-y-6 before:absolute before:left-[15px] before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-300/80">
+<!-- Event 1 -->
+<li class="relative flex items-start gap-4 pl-10">
+<span class="absolute left-0 top-0.5 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-base" data-icon="outbound">outbound</span>
+</span>
+<div class="flex-1 pt-1">
+<p class="text-base font-medium text-zinc-900">
+                  Nurse Priya checked out to <span class="font-semibold">ICU, Bed 4</span>
+<span class="text-zinc-500 font-normal"> · 4h 18m ago</span>
+</p>
+</div>
+</li>
+<!-- Event 2 -->
+<li class="relative flex items-start gap-4 pl-10">
+<span class="absolute left-0 top-0.5 w-8 h-8 rounded-full bg-white border soft-divider text-zinc-700 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-base" data-icon="assignment_return">assignment_return</span>
+</span>
+<div class="flex-1 pt-1">
+<p class="text-base font-medium text-zinc-900">
+                  Dr. Rao released to <span class="font-semibold">ICU Storage</span>
+<span class="text-zinc-500 font-normal"> · Today, 5:45 PM</span>
+</p>
+</div>
+</li>
+<!-- Event 3 -->
+<li class="relative flex items-start gap-4 pl-10">
+<span class="absolute left-0 top-0.5 w-8 h-8 rounded-full bg-white border soft-divider text-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-base" data-icon="verified">verified</span>
+</span>
+<div class="flex-1 pt-1">
+<p class="text-base font-medium text-zinc-900">
+                  Manager marked <span class="font-semibold">Usable</span> after check
+                  <span class="text-zinc-500 font-normal"> · Yesterday</span>
+</p>
+</div>
+</li>
+</ol>
+</div>
+</article>
+<!-- Card 2 (COLLAPSED): Defibrillator A · MT-ER-011 -->
+<article class="bento-card p-6 transition-all" data-condition="true" data-dept="Emergency" data-search="Defibrillator A MT-ER-011 Emergency Out of Order">
+<button aria-expanded="false" class="card-toggle w-full flex flex-wrap items-center justify-between gap-4 text-left min-h-[48px] focus:outline-none" type="button">
+<div class="flex flex-wrap items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center text-red-600 shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="monitor_heart">monitor_heart</span>
+</div>
+<div>
+<h2 class="font-outfit text-xl font-bold text-zinc-900">Defibrillator A · MT-ER-011</h2>
+</div>
+<span class="status-chip-red inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold">
+<span class="material-symbols-outlined text-sm" data-icon="error">error</span>
+<span>Out of Order</span>
+</span>
+</div>
+<div class="flex items-center gap-2 text-zinc-600">
+<span class="text-sm font-medium">4 events · Expand timeline</span>
+<div class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-background-light transition-colors">
+<span class="material-symbols-outlined text-2xl chevron-icon transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+</button>
+<!-- Hidden Timeline Well -->
+<div class="card-body hidden mt-5 stone-well p-6">
+<ol class="relative space-y-6 before:absolute before:left-[15px] before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-300/80">
+<li class="relative flex items-start gap-4 pl-10">
+<span class="absolute left-0 top-0.5 w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-base" data-icon="report_problem">report_problem</span>
+</span>
+<div class="flex-1 pt-1">
+<p class="text-base font-medium text-zinc-900">
+                  Biomed Tech marked <span class="font-semibold">Out of Order</span> (battery fault)
+                  <span class="text-zinc-500 font-normal"> · 2h 10m ago</span>
+</p>
+</div>
+</li>
+<li class="relative flex items-start gap-4 pl-10">
+<span class="absolute left-0 top-0.5 w-8 h-8 rounded-full bg-white border soft-divider text-zinc-700 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-base" data-icon="assignment_return">assignment_return</span>
+</span>
+<div class="flex-1 pt-1">
+<p class="text-base font-medium text-zinc-900">
+                  Nurse Kabir returned from <span class="font-semibold">ER Bay 2</span>
+<span class="text-zinc-500 font-normal"> · Today, 11:20 AM</span>
+</p>
+</div>
+</li>
+</ol>
+</div>
+</article>
+<!-- Card 3 (COLLAPSED): Portable Monitor D · MT-RAD-002 -->
+<article class="bento-card p-6 transition-all" data-condition="false" data-dept="Radiology" data-search="Portable Monitor D MT-RAD-002 Overdue 18h">
+<button aria-expanded="false" class="card-toggle w-full flex flex-wrap items-center justify-between gap-4 text-left min-h-[48px] focus:outline-none" type="button">
+<div class="flex flex-wrap items-center gap-3.5">
+<div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="vital_signs">vital_signs</span>
+</div>
+<div>
+<h2 class="font-outfit text-xl font-bold text-zinc-900">Portable Monitor D · MT-RAD-002</h2>
+</div>
+<span class="status-chip-amber inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold">
+<span class="material-symbols-outlined text-sm" data-icon="schedule">schedule</span>
+<span>Overdue 18h</span>
+</span>
+</div>
+<div class="flex items-center gap-2 text-zinc-600">
+<span class="text-sm font-medium">3 events · Expand timeline</span>
+<div class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-background-light transition-colors">
+<span class="material-symbols-outlined text-2xl chevron-icon transition-transform duration-200" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+</button>
+<!-- Hidden Timeline Well -->
+<div class="card-body hidden mt-5 stone-well p-6">
+<ol class="relative space-y-6 before:absolute before:left-[15px] before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-300/80">
+<li class="relative flex items-start gap-4 pl-10">
+<span class="absolute left-0 top-0.5 w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-base" data-icon="notifications_active">notifications_active</span>
+</span>
+<div class="flex-1 pt-1">
+<p class="text-base font-medium text-zinc-900">
+                  System flagged <span class="font-semibold">Overdue 18h</span> reminder sent
+                  <span class="text-zinc-500 font-normal"> · 1h ago</span>
+</p>
+</div>
+</li>
+<li class="relative flex items-start gap-4 pl-10">
+<span class="absolute left-0 top-0.5 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-base" data-icon="outbound">outbound</span>
+</span>
+<div class="flex-1 pt-1">
+<p class="text-base font-medium text-zinc-900">
+                  Dr. Rao checked out to <span class="font-semibold">Radiology Suite 1</span>
+<span class="text-zinc-500 font-normal"> · Yesterday, 3:15 PM</span>
+</p>
+</div>
+</li>
+</ol>
+</div>
+</article>
+</section>
+</main>
+<!-- Subtle Toast for CSV Export -->
+<div class="fixed bottom-6 right-6 bg-zinc-900 text-white px-5 py-3.5 rounded-full shadow-lg flex items-center gap-3 text-sm font-medium opacity-0 pointer-events-none transition-opacity duration-300" id="exportToast">
+<span class="material-symbols-outlined text-lg text-primary" data-icon="check_circle">check_circle</span>
+<span>Audit Log CSV exported</span>
+</div>
+<script>
+    // Expand / Collapse Bento Timeline Cards
+    document.querySelectorAll('.card-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('article');
+        const body = card.querySelector('.card-body');
+        const chevron = btn.querySelector('.chevron-icon');
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+
+        btn.setAttribute('aria-expanded', String(!isExpanded));
+        body.classList.toggle('hidden');
+        chevron.classList.toggle('rotate-180');
+      });
+    });
+
+    // Filter Pills & Live Search
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const searchInput = document.getElementById('auditSearchInput');
+    const cards = document.querySelectorAll('#auditCardsContainer article');
+    let activeFilter = 'all';
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const dept = card.getAttribute('data-dept');
+        const hasCondition = card.getAttribute('data-condition') === 'true';
+        const searchable = (card.getAttribute('data-search') || '').toLowerCase();
+
+        let matchesFilter = true;
+        if (activeFilter === 'ICU' || activeFilter === 'Emergency') {
+          matchesFilter = dept === activeFilter;
+        } else if (activeFilter === 'condition') {
+          matchesFilter = hasCondition;
+        }
+
+        const matchesSearch = !query || searchable.includes(query);
+        card.classList.toggle('hidden', !(matchesFilter && matchesSearch));
+      });
+    }
+
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeFilter = pill.getAttribute('data-filter');
+        filterPills.forEach(p => {
+          p.classList.remove('bg-primary', 'text-white', 'font-semibold');
+          p.classList.add('bg-white', 'border', 'soft-divider', 'text-zinc-700', 'font-medium');
+        });
+        pill.classList.remove('bg-white', 'border', 'soft-divider', 'text-zinc-700', 'font-medium');
+        pill.classList.add('bg-primary', 'text-white', 'font-semibold');
+        applyFilters();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+
+    // Export CSV Toast Feedback
+    const exportBtn = document.getElementById('exportCsvBtn');
+    const exportToast = document.getElementById('exportToast');
+    exportBtn.addEventListener('click', () => {
+      exportToast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        exportToast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2600);
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

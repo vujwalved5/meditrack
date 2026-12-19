@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Manage Users</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2E44E6",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111321",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Outfit:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #FAF8F5;
+      color: #18181B;
+    }
+    h1, h2, h3, .font-headline {
+      font-family: 'Outfit', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-primary/15 selection:text-primary">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md shadow-[0_1px_3px_rgba(24,24,27,0.05)]">
+<div class="flex justify-between items-center w-full px-6 py-3 max-w-[1440px] mx-auto gap-4">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 shrink-0" href="#">
+<div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">medical_services</span>
+</div>
+<span class="text-xl font-headline font-bold tracking-tight text-zinc-900">MediTrack</span>
+</a>
+<div class="hidden md:flex items-center bg-[#F2EFE9] rounded-full px-3.5 py-2 w-64 border border-transparent focus-within:border-primary/40 focus-within:bg-white transition-all">
+<span class="material-symbols-outlined text-zinc-500 text-[18px] mr-2">search</span>
+<input class="bg-transparent border-none p-0 text-sm text-zinc-800 placeholder-zinc-500 focus:ring-0 w-full" placeholder="Search devices, rooms..." type="text"/>
+</div>
+</div>
+<!-- Center: Navigation Links -->
+<nav class="hidden lg:flex items-center gap-7 text-sm font-medium">
+<a class="text-zinc-600 hover:text-zinc-900 pb-1 transition-colors" href="#">Board</a>
+<a class="text-zinc-600 hover:text-zinc-900 pb-1 transition-colors flex items-center gap-1.5" href="#">
+          Requests (4)
+        </a>
+<a class="text-zinc-600 hover:text-zinc-900 pb-1 transition-colors" href="#">Audit Log</a>
+<a class="border-b-2 border-primary text-primary font-bold pb-1 transition-colors" href="#">Users</a>
+<a class="text-zinc-600 hover:text-zinc-900 pb-1 transition-colors" href="#">AI Insights</a>
+</nav>
+<!-- Right: Actions & Profile -->
+<div class="flex items-center gap-3 shrink-0">
+<button class="hidden sm:inline-flex items-center gap-2 bg-primary hover:bg-primary/90 active:scale-[0.98] text-white font-semibold text-sm px-4 py-2.5 rounded-full transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+<span>Scan QR Code</span>
+</button>
+<button aria-label="Notifications" class="w-10 h-10 rounded-full flex items-center justify-center text-zinc-600 hover:bg-[#F2EFE9] hover:text-zinc-900 transition-colors relative" type="button">
+<span class="material-symbols-outlined text-[21px]">notifications</span>
+<span class="w-2 h-2 rounded-full bg-red-600 absolute top-2.5 right-2.5 ring-2 ring-white"></span>
+</button>
+<button aria-label="Toggle Dark Mode" class="w-10 h-10 rounded-full flex items-center justify-center text-zinc-600 hover:bg-[#F2EFE9] hover:text-zinc-900 transition-colors" type="button">
+<span class="material-symbols-outlined text-[21px]">dark_mode</span>
+</button>
+<div class="pl-1 flex items-center gap-2.5">
+<img alt="Dr. Rao" class="w-9 h-9 rounded-full object-cover ring-2 ring-[#E5E0D8]" data-alt="Warm, approachable studio portrait of Dr. Rao, a senior South Asian male physician in his late 40s wearing a crisp white medical coat over a light blue collared shirt, soft natural daylight, neutral warm oatmeal background, modern clinical photography aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmqLJW7S5xhTd5ncceIjOSARpEkYmxvGHMn6Dks1mtzc_SfER2VSUbyZ7pFAFIscZGC0E1chLScOknVHCzzqBEwnU0TyhEvnjXTQsDXQdC6LfGdMu-D5MehArVD8YwDX4U2bNKAC0Gax6QXznlsf5WVtjbSlSxz1_Fhw40e-KWhCUW5xGC594g1Ofg4xxdtKtW41gfRo8ZgEynGKO8XGka4-9vetfg_1uELUh4pY95WtfgYRoICUn2qgMjl6tBLts"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="max-w-[1440px] mx-auto px-6 py-8">
+<!-- Page Header -->
+<div class="mb-7">
+<h1 class="text-3xl font-headline font-bold tracking-tight text-zinc-900">Manage Users</h1>
+<p class="text-zinc-600 text-base mt-1">Add hospital team members and set role permissions</p>
+</div>
+<!-- Bento 2-Column Layout -->
+<div class="flex flex-col lg:flex-row gap-6 items-start">
+<!-- LEFT BENTO CARD (380px fixed width on desktop) -->
+<section class="w-full lg:w-[380px] shrink-0 bg-white rounded-[20px] p-6 border border-[#E5E0D8]/80 shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
+<div class="flex items-center gap-2.5 mb-5">
+<div class="w-9 h-9 rounded-xl bg-[#F2EFE9] flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">person_add</span>
+</div>
+<h2 class="text-xl font-headline font-bold text-zinc-900">Create New User</h2>
+</div>
+<form class="space-y-4" id="createUserForm">
+<!-- Full Name -->
+<div>
+<label class="block text-sm font-semibold text-zinc-800 mb-1.5" for="fullName">Full Name</label>
+<input class="w-full h-12 px-4 rounded-xl bg-[#F2EFE9] border border-transparent focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 text-sm text-zinc-900 placeholder-zinc-500 transition-all" id="fullName" placeholder="e.g., Dr. Ananya Sharma" required="" type="text"/>
+</div>
+<!-- Hospital Email -->
+<div>
+<label class="block text-sm font-semibold text-zinc-800 mb-1.5" for="hospitalEmail">Hospital Email</label>
+<input class="w-full h-12 px-4 rounded-xl bg-[#F2EFE9] border border-transparent focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 text-sm text-zinc-900 placeholder-zinc-500 transition-all" id="hospitalEmail" placeholder="e.g., ananya.sharma@meditrack.org" required="" type="email"/>
+</div>
+<!-- Role Selection Pills -->
+<div>
+<label class="block text-sm font-semibold text-zinc-800 mb-2">Role</label>
+<div class="grid grid-cols-3 gap-2" id="rolePills">
+<button class="role-pill h-11 rounded-full text-xs font-semibold border transition-all bg-primary text-white border-primary shadow-sm" data-role="Staff" type="button">
+                Staff
+              </button>
+<button class="role-pill h-11 rounded-full text-xs font-semibold border transition-all bg-[#F2EFE9] text-zinc-700 border-transparent hover:border-[#E5E0D8]" data-role="Senior Doctor" type="button">
+                Senior Doctor
+              </button>
+<button class="role-pill h-11 rounded-full text-xs font-semibold border transition-all bg-[#F2EFE9] text-zinc-700 border-transparent hover:border-[#E5E0D8]" data-role="Manager" type="button">
+                Manager
+              </button>
+</div>
+<p class="mt-2.5 text-xs text-zinc-600 bg-[#FAF8F5] border border-[#E5E0D8] rounded-xl px-3 py-2 flex items-start gap-2" id="roleHint">
+<span class="material-symbols-outlined text-[16px] text-primary shrink-0 mt-0.5">info</span>
+<span>Can check out devices, log transfers, and report maintenance issues.</span>
+</p>
+</div>
+<!-- Department Dropdown -->
+<div>
+<label class="block text-sm font-semibold text-zinc-800 mb-1.5" for="department">Department</label>
+<div class="relative">
+<select class="w-full h-12 pl-4 pr-10 rounded-xl bg-[#F2EFE9] border border-transparent focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 text-sm text-zinc-900 appearance-none transition-all" id="department">
+<option value="ICU">ICU</option>
+<option value="Emergency">Emergency</option>
+<option value="Maternity">Maternity</option>
+<option value="Radiology">Radiology</option>
+<option value="General Ward">General Ward</option>
+<option value="Operation Theatre">Operation Theatre</option>
+</select>
+<span class="material-symbols-outlined text-zinc-500 text-[20px] absolute right-3 top-3 pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Submit Button -->
+<div class="pt-2">
+<button class="w-full h-12 rounded-full bg-primary hover:bg-primary/90 active:scale-[0.98] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add Team Member</span>
+</button>
+</div>
+</form>
+</section>
+<!-- RIGHT BENTO CARD (flex-1) -->
+<section class="flex-1 w-full bg-white rounded-[20px] p-6 border border-[#E5E0D8]/80 shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
+<!-- Card Header + Controls -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-[#E5E0D8]">
+<div class="flex items-center gap-3">
+<h2 class="text-xl font-headline font-bold text-zinc-900" id="teamCountHeading">Hospital Team (18)</h2>
+</div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+<!-- Search Bar -->
+<div class="flex items-center bg-[#F2EFE9] rounded-full px-3.5 h-11 w-full sm:w-60 border border-transparent focus-within:bg-white focus-within:border-primary/40 transition-all">
+<span class="material-symbols-outlined text-zinc-500 text-[18px] mr-2">search</span>
+<input class="bg-transparent border-none p-0 text-sm text-zinc-800 placeholder-zinc-500 focus:ring-0 w-full" id="teamSearch" placeholder="Filter by name or dept..." type="text"/>
+</div>
+<!-- Role Filter Pills -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="filterPills">
+<button class="filter-pill h-10 px-4 rounded-full text-xs font-semibold bg-zinc-900 text-white transition-all shrink-0" data-filter="All" type="button">All</button>
+<button class="filter-pill h-10 px-4 rounded-full text-xs font-semibold bg-[#F2EFE9] text-zinc-700 hover:bg-[#E5E0D8]/60 transition-all shrink-0" data-filter="Manager" type="button">Manager</button>
+<button class="filter-pill h-10 px-4 rounded-full text-xs font-semibold bg-[#F2EFE9] text-zinc-700 hover:bg-[#E5E0D8]/60 transition-all shrink-0" data-filter="Senior Doctor" type="button">Senior Doctor</button>
+<button class="filter-pill h-10 px-4 rounded-full text-xs font-semibold bg-[#F2EFE9] text-zinc-700 hover:bg-[#E5E0D8]/60 transition-all shrink-0" data-filter="Staff" type="button">Staff</button>
+</div>
+</div>
+</div>
+<!-- Table -->
+<div class="overflow-x-auto mt-4">
+<table class="w-full text-left border-separate border-spacing-y-2.5">
+<thead>
+<tr class="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+<th class="pb-1 pl-4">Team Member</th>
+<th class="pb-1">Email</th>
+<th class="pb-1">Role</th>
+<th class="pb-1">Primary Dept</th>
+<th class="pb-1">Devices Held</th>
+<th class="pb-1 pr-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="text-sm" id="teamTableBody">
+<!-- Row 1: Dr. Rao -->
+<tr class="team-row bg-[#FAF8F5] hover:bg-[#F2EFE9]/70 transition-colors rounded-2xl" data-role="Manager" data-search="dr. rao rao@meditrack.org manager all departments">
+<td class="py-3.5 pl-4 rounded-l-2xl">
+<div class="flex items-center gap-3">
+<img alt="Dr. Rao" class="w-10 h-10 rounded-full object-cover ring-2 ring-white shrink-0" data-alt="Warm, approachable studio portrait of Dr. Rao, a senior South Asian male physician in his late 40s wearing a crisp white medical coat over a light blue collared shirt, soft natural daylight, neutral warm oatmeal background, modern clinical photography aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfKyvqNTJj46v8FeKn8gl6C9Bg9yi8yn5tJ8xm8WeSFaJkUvpdGhQ0dBkxH-_WldYnKBMfV22Lifu-9J5RIWc1VySI77Czm7VtLepPDJFVJLbsKvS7jUs5WPzkAC8znG0aJRcdSRMPz6HWwjKVBoAvD3ht-helcvRJgf5SrAGNh4DPTOK8v3wFjirKryMCcTun0WfVk6wTfY6q-phWKYUtPtV_scXsD7Ycz9Ii_z96GEoitGUfs4QOYvRy8CE9yTI"/>
+<span class="font-semibold text-zinc-900">Dr. Rao</span>
+</div>
+</td>
+<td class="py-3.5 text-zinc-600">rao@meditrack.org</td>
+<td class="py-3.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+<span class="material-symbols-outlined text-[15px]">shield_person</span>
+                    Manager
+                  </span>
+</td>
+<td class="py-3.5">
+<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5E0D8] text-zinc-700">All Departments</span>
+</td>
+<td class="py-3.5 text-zinc-600 font-medium">0 devices</td>
+<td class="py-3.5 pr-4 rounded-r-2xl text-right">
+<div class="inline-flex items-center gap-1.5">
+<button aria-label="Edit Dr. Rao" class="w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-600 hover:bg-white hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">edit</span>
+</button>
+<button aria-label="Remove Dr. Rao" class="remove-btn w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-500 hover:bg-red-50 hover:text-red-600 transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Dr. Mehta -->
+<tr class="team-row bg-[#FAF8F5] hover:bg-[#F2EFE9]/70 transition-colors rounded-2xl" data-role="Senior Doctor" data-search="dr. mehta mehta@meditrack.org senior doctor emergency">
+<td class="py-3.5 pl-4 rounded-l-2xl">
+<div class="flex items-center gap-3">
+<img alt="Dr. Mehta" class="w-10 h-10 rounded-full object-cover ring-2 ring-white shrink-0" data-alt="Professional portrait of Dr. Mehta, an experienced female emergency physician in her 40s wearing navy scrubs and a stethoscope, warm natural lighting, soft neutral oatmeal studio backdrop, clean modern healthcare aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxL4seSIw-y6QZJ26XsuvZbEqj6DKkBcvhMvmND6kdd6hbVcFxrLwItkcjUyEo76wtyyTCupmWikFAtjo_hAP9BDKTnV9wg9WyYDRYdiENwe6n30ns8PmFTvAmQVyIl--aPjtj5Z5QVa14r-txXOmi_N1_vlvDhp6xdjOv0Gq4rRj0oCdd2s600iP8526meOxuEX8PgsiH4XUWIYmmYvWqcex7Yvp6vjFQWAYhCA7-P6p3dKo6WnDYAIKsCGRG0gs"/>
+<span class="font-semibold text-zinc-900">Dr. Mehta</span>
+</div>
+</td>
+<td class="py-3.5 text-zinc-600">mehta@meditrack.org</td>
+<td class="py-3.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100/80 text-amber-900">
+<span class="material-symbols-outlined text-[15px]">stethoscope</span>
+                    Senior Doctor
+                  </span>
+</td>
+<td class="py-3.5">
+<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5E0D8] text-zinc-700">Emergency</span>
+</td>
+<td class="py-3.5 text-zinc-900 font-medium">1 device</td>
+<td class="py-3.5 pr-4 rounded-r-2xl text-right">
+<div class="inline-flex items-center gap-1.5">
+<button aria-label="Edit Dr. Mehta" class="w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-600 hover:bg-white hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">edit</span>
+</button>
+<button aria-label="Remove Dr. Mehta" class="remove-btn w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-500 hover:bg-red-50 hover:text-red-600 transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Nurse Priya -->
+<tr class="team-row bg-[#FAF8F5] hover:bg-[#F2EFE9]/70 transition-colors rounded-2xl" data-role="Staff" data-search="nurse priya priya@meditrack.org staff icu">
+<td class="py-3.5 pl-4 rounded-l-2xl">
+<div class="flex items-center gap-3">
+<img alt="Nurse Priya" class="w-10 h-10 rounded-full object-cover ring-2 ring-white shrink-0" data-alt="Friendly portrait of Nurse Priya, a young South Asian female ICU nurse in her late 20s wearing teal medical scrubs, warm smile, soft daylight, clean light oatmeal background, modern clinical photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwQgunk82JQ2g8fMHiY1oPQPR8tHEBYPH54xe-v8_LNP4QVDvQKKO4RpsBZ-hMitmEaLa5MdROvQPZ3IAgpsoxKacAtTuPawwj5whjwdV5CSuWJ7yV7MxllT6kxsgPmCAjRgx6ZlzwsWTRxTk-Sr-TTLWAYa3ZRg3HKvfIb6KetgX_5AmUV-DLxlwfQXiInVSAJgdKzDE18rJ0G3Tp9jmYr-j7viZ3QCpZEFnGyS-AdoHxqMdER2g5eauJaHMUj_o"/>
+<span class="font-semibold text-zinc-900">Nurse Priya</span>
+</div>
+</td>
+<td class="py-3.5 text-zinc-600">priya@meditrack.org</td>
+<td class="py-3.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E5E0D8]/70 text-zinc-800">
+<span class="material-symbols-outlined text-[15px]">badge</span>
+                    Staff
+                  </span>
+</td>
+<td class="py-3.5">
+<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5E0D8] text-zinc-700">ICU</span>
+</td>
+<td class="py-3.5 text-zinc-900 font-medium">2 devices</td>
+<td class="py-3.5 pr-4 rounded-r-2xl text-right">
+<div class="inline-flex items-center gap-1.5">
+<button aria-label="Edit Nurse Priya" class="w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-600 hover:bg-white hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">edit</span>
+</button>
+<button aria-label="Remove Nurse Priya" class="remove-btn w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-500 hover:bg-red-50 hover:text-red-600 transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Nurse Kavya -->
+<tr class="team-row bg-[#FAF8F5] hover:bg-[#F2EFE9]/70 transition-colors rounded-2xl" data-role="Staff" data-search="nurse kavya kavya@meditrack.org staff maternity">
+<td class="py-3.5 pl-4 rounded-l-2xl">
+<div class="flex items-center gap-3">
+<img alt="Nurse Kavya" class="w-10 h-10 rounded-full object-cover ring-2 ring-white shrink-0" data-alt="Warm studio portrait of Nurse Kavya, a compassionate female maternity nurse in her early 30s wearing soft sage scrubs, gentle confident expression, bright natural lighting, warm neutral oatmeal background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_NAqmHM68sz9RcexF9Ceq8EffURqrInazWGBUwpZKXbsAAHSFq2yRpzd-ifcqq9oyIKD4pu-Orq55vwGlttlxEy8FoAYfY_B92ZN4xDqDUNyjHrJhrOGcueQUeQTB7VWjjqwul_jnSQ2_y5X97A1tvz7J9JvNgldoSHpLyPF6HRJLQKNl6HpW2C2c7pWfQy1BScbIXFZGBeQgqksMmnw--BevGkEOqpSiSS0Ki3OShqQ1Vjk__FhhFA6Fr4UF8uE"/>
+<span class="font-semibold text-zinc-900">Nurse Kavya</span>
+</div>
+</td>
+<td class="py-3.5 text-zinc-600">kavya@meditrack.org</td>
+<td class="py-3.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E5E0D8]/70 text-zinc-800">
+<span class="material-symbols-outlined text-[15px]">badge</span>
+                    Staff
+                  </span>
+</td>
+<td class="py-3.5">
+<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5E0D8] text-zinc-700">Maternity</span>
+</td>
+<td class="py-3.5 text-zinc-900 font-medium">1 device</td>
+<td class="py-3.5 pr-4 rounded-r-2xl text-right">
+<div class="inline-flex items-center gap-1.5">
+<button aria-label="Edit Nurse Kavya" class="w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-600 hover:bg-white hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">edit</span>
+</button>
+<button aria-label="Remove Nurse Kavya" class="remove-btn w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-500 hover:bg-red-50 hover:text-red-600 transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Tech Arjun -->
+<tr class="team-row bg-[#FAF8F5] hover:bg-[#F2EFE9]/70 transition-colors rounded-2xl" data-role="Staff" data-search="tech arjun arjun@meditrack.org staff radiology">
+<td class="py-3.5 pl-4 rounded-l-2xl">
+<div class="flex items-center gap-3">
+<img alt="Tech Arjun" class="w-10 h-10 rounded-full object-cover ring-2 ring-white shrink-0" data-alt="Clean modern portrait of Tech Arjun, a male radiology technician in his late 20s wearing slate grey medical scrubs, focused and approachable expression, soft daylight, neutral warm oatmeal studio background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYPYdjBOwXpiQn1m7MFOYSdDNN-fh_jpHMduy9YjxdClxWY5IhhrAMwOEb5ZN3BL9dGyv7L22H6JDp1RwOvdLXFNmbjL7OruDlXsUSFYOplpvh50rjAFYbicEHK3VOJFnddH7BO2Tg9u8xlKYD-lTbldgsVlI-ybPCSdovLDNzFYX2hN6Nvsdeosu_CNG8wk5lrRwfhUNLHGzu8xAfQ_XZDDWfBh1WIDHvkdVTf1wCkeeL0KFmBhG0AAEtgdZIJII"/>
+<span class="font-semibold text-zinc-900">Tech Arjun</span>
+</div>
+</td>
+<td class="py-3.5 text-zinc-600">arjun@meditrack.org</td>
+<td class="py-3.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E5E0D8]/70 text-zinc-800">
+<span class="material-symbols-outlined text-[15px]">badge</span>
+                    Staff
+                  </span>
+</td>
+<td class="py-3.5">
+<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5E0D8] text-zinc-700">Radiology</span>
+</td>
+<td class="py-3.5 text-zinc-900 font-medium">1 device</td>
+<td class="py-3.5 pr-4 rounded-r-2xl text-right">
+<div class="inline-flex items-center gap-1.5">
+<button aria-label="Edit Tech Arjun" class="w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-600 hover:bg-white hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">edit</span>
+</button>
+<button aria-label="Remove Tech Arjun" class="remove-btn w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-500 hover:bg-red-50 hover:text-red-600 transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+<script>
+    (function () {
+      const roleHints = {
+        "Staff": "Can check out devices, log transfers, and report maintenance issues.",
+        "Senior Doctor": "Can prioritize urgent equipment requests and approve department transfers.",
+        "Manager": "Full access to user permissions, audit logs, and hospital-wide inventory."
+      };
+
+      let selectedRole = "Staff";
+      let activeFilter = "All";
+
+      const rolePills = document.querySelectorAll(".role-pill");
+      const roleHintEl = document.getElementById("roleHint").querySelector("span:last-child");
+      const filterPills = document.querySelectorAll(".filter-pill");
+      const teamSearch = document.getElementById("teamSearch");
+      const teamTableBody = document.getElementById("teamTableBody");
+      const createUserForm = document.getElementById("createUserForm");
+
+      rolePills.forEach(pill => {
+        pill.addEventListener("click", () => {
+          selectedRole = pill.dataset.role;
+          rolePills.forEach(p => {
+            if (p === pill) {
+              p.className = "role-pill h-11 rounded-full text-xs font-semibold border transition-all bg-primary text-white border-primary shadow-sm";
+            } else {
+              p.className = "role-pill h-11 rounded-full text-xs font-semibold border transition-all bg-[#F2EFE9] text-zinc-700 border-transparent hover:border-[#E5E0D8]";
+            }
+          });
+          roleHintEl.textContent = roleHints[selectedRole];
+        });
+      });
+
+      function applyFilters() {
+        const query = teamSearch.value.trim().toLowerCase();
+        const rows = teamTableBody.querySelectorAll(".team-row");
+        rows.forEach(row => {
+          const matchesRole = activeFilter === "All" || row.dataset.role === activeFilter;
+          const matchesSearch = !query || row.dataset.search.includes(query);
+          row.style.display = matchesRole && matchesSearch ? "" : "none";
+        });
+      }
+
+      filterPills.forEach(pill => {
+        pill.addEventListener("click", () => {
+          activeFilter = pill.dataset.filter;
+          filterPills.forEach(p => {
+            if (p === pill) {
+              p.className = "filter-pill h-10 px-4 rounded-full text-xs font-semibold bg-zinc-900 text-white transition-all shrink-0";
+            } else {
+              p.className = "filter-pill h-10 px-4 rounded-full text-xs font-semibold bg-[#F2EFE9] text-zinc-700 hover:bg-[#E5E0D8]/60 transition-all shrink-0";
+            }
+          });
+          applyFilters();
+        });
+      });
+
+      teamSearch.addEventListener("input", applyFilters);
+
+      teamTableBody.addEventListener("click", (e) => {
+        const removeBtn = e.target.closest(".remove-btn");
+        if (removeBtn) {
+          const row = removeBtn.closest(".team-row");
+          row.remove();
+        }
+      });
+
+      createUserForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("fullName").value.trim();
+        const email = document.getElementById("hospitalEmail").value.trim();
+        const dept = document.getElementById("department").value;
+        if (!name || !email) return;
+
+        const initials = name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+        const badgeStyles = {
+          "Manager": { cls: "bg-primary/10 text-primary", icon: "shield_person" },
+          "Senior Doctor": { cls: "bg-amber-100/80 text-amber-900", icon: "stethoscope" },
+          "Staff": { cls: "bg-[#E5E0D8]/70 text-zinc-800", icon: "badge" }
+        };
+        const badge = badgeStyles[selectedRole];
+
+        const tr = document.createElement("tr");
+        tr.className = "team-row bg-[#FAF8F5] hover:bg-[#F2EFE9]/70 transition-colors rounded-2xl";
+        tr.dataset.role = selectedRole;
+        tr.dataset.search = `${name} ${email} ${selectedRole} ${dept}`.toLowerCase();
+
+        tr.innerHTML = `
+          <td class="py-3.5 pl-4 rounded-l-2xl">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-primary/15 text-primary font-bold text-xs flex items-center justify-center ring-2 ring-white shrink-0">${initials}</div>
+              <span class="font-semibold text-zinc-900">${name}</span>
+            </div>
+          </td>
+          <td class="py-3.5 text-zinc-600">${email}</td>
+          <td class="py-3.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${badge.cls}">
+              <span class="material-symbols-outlined text-[15px]">${badge.icon}</span>
+              ${selectedRole}
+            </span>
+          </td>
+          <td class="py-3.5">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5E0D8] text-zinc-700">${dept}</span>
+          </td>
+          <td class="py-3.5 text-zinc-600 font-medium">0 devices</td>
+          <td class="py-3.5 pr-4 rounded-r-2xl text-right">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" aria-label="Edit ${name}" class="w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-600 hover:bg-white hover:text-primary transition-colors">
+                <span class="material-symbols-outlined text-[19px]">edit</span>
+              </button>
+              <button type="button" aria-label="Remove ${name}" class="remove-btn w-11 h-11 rounded-full inline-flex items-center justify-center text-zinc-500 hover:bg-red-50 hover:text-red-600 transition-colors">
+                <span class="material-symbols-outlined text-[19px]">delete</span>
+              </button>
+            </div>
+          </td>
+        `;
+
+        teamTableBody.prepend(tr);
+        createUserForm.reset();
+        applyFilters();
+      });
+    })();
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

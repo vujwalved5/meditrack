@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack Ops — Mission Control</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Public+Sans:wght@400;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#22D3EE",
+            "background-light": "#f6f8f8",
+            "background-dark": "#101f22",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --ops-void: #080C12;
+      --ops-panel: #0F1622;
+      --ops-elevated: #162030;
+      --ops-hairline: #1E2D42;
+      --ops-text: #F1F5F9;
+      --ops-muted: #94A3B8;
+      --ops-emerald: #10B981;
+      --ops-telemetry: #38BDF8;
+      --ops-amber: #F59E0B;
+      --ops-crimson: #EF4444;
+    }
+
+    body {
+      background-color: var(--ops-void);
+      color: var(--ops-text);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ops-panel {
+      background-color: var(--ops-panel);
+      border-color: var(--ops-hairline);
+    }
+
+    .ops-elevated {
+      background-color: var(--ops-elevated);
+      border-color: var(--ops-hairline);
+    }
+
+    .ops-border {
+      border-color: var(--ops-hairline);
+    }
+
+    .ops-muted {
+      color: var(--ops-muted);
+    }
+
+    .status-available {
+      color: var(--ops-emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+
+    .status-inuse {
+      color: var(--ops-telemetry);
+      border-color: rgba(56, 189, 248, 0.35);
+      background-color: rgba(56, 189, 248, 0.08);
+    }
+
+    .status-maintenance {
+      color: var(--ops-amber);
+      border-color: rgba(245, 158, 11, 0.4);
+      background-color: rgba(245, 158, 11, 0.08);
+    }
+
+    .status-out {
+      color: var(--ops-crimson);
+      border-color: rgba(239, 68, 68, 0.5);
+      background-color: rgba(239, 68, 68, 0.1);
+    }
+
+    .tile-out-flare {
+      border-color: rgba(239, 68, 68, 0.65) !important;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.07) 0%, var(--ops-panel) 45%);
+    }
+
+    .urgent-flare {
+      border-color: rgba(239, 68, 68, 0.7) !important;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.09) 0%, var(--ops-elevated) 35%);
+    }
+
+    .command-glow:focus-within {
+      border-color: #22D3EE;
+      background-color: var(--ops-elevated);
+    }
+
+    @keyframes telemetryPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .pulse-telemetry {
+      animation: telemetryPulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* Custom thin scrollbar for ops-room density */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--ops-void);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--ops-hairline);
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2E4361;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- 1. TOP WIDE TELEMETRY STRIP -->
+<header class="ops-panel border-b ops-border flex justify-between items-center w-full px-4 h-14 shrink-0 z-20">
+<!-- Left: Brand + Live Telemetry -->
+<div class="flex items-center gap-3 shrink-0">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded bg-primary/15 border border-primary/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">radar</span>
+</div>
+<span class="font-headline font-bold tracking-tight text-base">MediTrack Ops</span>
+</div>
+<div class="h-4 w-px bg-[#1E2D42] hidden sm:block"></div>
+<div class="flex items-center gap-2 px-2 py-1 rounded ops-elevated border ops-border">
+<span class="w-2 h-2 rounded-full bg-[#10B981] pulse-telemetry"></span>
+<span class="font-label text-[11px] font-semibold tracking-wider text-[#10B981]">LIVE · 63 ASSETS</span>
+</div>
+</div>
+<!-- Centerpiece: Command Bar + Scan QR -->
+<div class="flex items-center gap-2 flex-1 max-w-xl mx-4">
+<div class="command-glow flex items-center gap-2 flex-1 h-11 px-3 rounded ops-elevated border ops-border transition-colors">
+<span class="material-symbols-outlined text-[18px] ops-muted">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-xs font-body w-full p-0 placeholder:text-[#94A3B8] text-[#F1F5F9]" id="commandInput" placeholder="Search assets, rooms, staff or run action... [Ctrl+K]" type="text"/>
+<kbd class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-label ops-panel border ops-border ops-muted">Ctrl+K</kbd>
+</div>
+<button class="h-11 px-3.5 rounded bg-primary text-[#080C12] font-headline font-bold text-xs flex items-center gap-1.5 hover:opacity-90 active:scale-95 transition-all duration-150 shrink-0" id="scanQrBtn">
+<span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+<span>[Scan QR] (S)</span>
+</button>
+</div>
+<!-- Right: KPI Telemetry Pills + Actions + Profile -->
+<div class="flex items-center gap-2 shrink-0">
+<div class="hidden xl:flex items-center gap-1.5 mr-1">
+<span class="px-2 py-1 rounded border status-available font-label text-[11px] font-semibold">28 AVAILABLE</span>
+<span class="px-2 py-1 rounded border status-inuse font-label text-[11px] font-semibold">29 IN USE</span>
+<span class="px-2 py-1 rounded border status-out font-label text-[11px] font-semibold">6 ATTENTION</span>
+<span class="px-2 py-1 rounded border status-maintenance font-label text-[11px] font-semibold">4 PENDING</span>
+</div>
+<button aria-label="Notifications" class="relative w-11 h-11 rounded ops-elevated border ops-border flex items-center justify-center ops-muted hover:text-[#F1F5F9] active:scale-95 transition-all duration-150">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-[#F1F5F9] font-label text-[10px] font-bold flex items-center justify-center">4</span>
+</button>
+<button aria-label="Toggle theme" class="w-11 h-11 rounded ops-elevated border ops-border flex items-center justify-center ops-muted hover:text-[#F1F5F9] active:scale-95 transition-all duration-150" id="themeToggleBtn">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+</button>
+<button class="h-11 pl-1.5 pr-2.5 rounded ops-elevated border ops-border flex items-center gap-2 hover:border-primary/50 active:scale-95 transition-all duration-150">
+<img class="w-7 h-7 rounded object-cover border ops-border" data-alt="Portrait of Dr. Rao, a confident hospital operations manager in dark navy medical scrubs inside a dimly lit mission control center, illuminated by subtle cyan telemetry screens, crisp editorial photography style, dark ops-room aesthetic, high contrast, sharp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDch4SwnYlkQI5ssta7IFmodHlcJI8S268VQ7g-Sh1tDCpXgDls4THKLoSkXf9LltTZwdU8FNLBhB6_mUsMWpPNR-gGRjW4B8dvOWoI60EaOI1VohXnAqulotLasObh7vhNqN_Xpja66OjipURVcTFDy4MjAE3nv0tvAT0KUTyWepY1zrkKDKGsRS10KBN2hSVol59AFygI4jh-xOw7Ro_ZpObFdvPnHbXrg3wje8oKRdYdmemTjOPwt4znHbijVA"/>
+<div class="hidden lg:flex flex-col items-start leading-tight">
+<span class="text-xs font-medium text-[#F1F5F9]">Dr. Rao · Manager</span>
+<span class="font-label text-[10px] text-primary">OPS-CMD-01</span>
+</div>
+<span class="material-symbols-outlined text-[16px] ops-muted">expand_more</span>
+</button>
+</div>
+</header>
+<!-- 2. 3-PANE OPS WORKSPACE -->
+<div class="flex flex-1 overflow-hidden">
+<!-- LEFT PANE: 220px Department Rail -->
+<aside class="ops-panel border-r ops-border flex flex-col justify-between h-full w-[220px] px-2 py-3 shrink-0">
+<div>
+<div class="px-2 pb-2 mb-2 border-b ops-border flex items-center justify-between">
+<div>
+<h2 class="font-headline font-bold text-xs tracking-tight text-[#F1F5F9]">Departments</h2>
+<p class="font-label text-[10px] ops-muted">Live Utilisation</p>
+</div>
+<span class="font-label text-[10px] text-primary">7 UNITS</span>
+</div>
+<nav class="flex flex-col gap-1" id="deptNav">
+<button class="dept-btn w-full min-h-[44px] px-2 py-1.5 rounded text-left flex flex-col justify-center gap-1 text-primary font-bold border-l-2 border-primary pl-2 ops-elevated transition-all duration-150 active:scale-95" data-dept="All">
+<div class="flex items-center justify-between w-full">
+<span class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[16px]">grid_view</span>
+<span>All</span>
+</span>
+<span class="font-label text-[11px]">(63)</span>
+</div>
+<div class="w-full h-1 rounded-full bg-[#080C12] overflow-hidden">
+<div class="h-full bg-primary" style="width: 46%"></div>
+</div>
+</button>
+<button class="dept-btn w-full min-h-[44px] px-2 py-1.5 rounded text-left flex flex-col justify-center gap-1 ops-muted hover:text-[#F1F5F9] hover:bg-[#162030] pl-2.5 transition-all duration-150 active:scale-95" data-dept="ICU">
+<div class="flex items-center justify-between w-full">
+<span class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[16px]">monitor_heart</span>
+<span>ICU</span>
+</span>
+<span class="font-label text-[11px]">8/14</span>
+</div>
+<div class="w-full h-1 rounded-full bg-[#080C12] overflow-hidden">
+<div class="h-full bg-[#38BDF8]" style="width: 57%"></div>
+</div>
+</button>
+<button class="dept-btn w-full min-h-[44px] px-2 py-1.5 rounded text-left flex flex-col justify-center gap-1 ops-muted hover:text-[#F1F5F9] hover:bg-[#162030] pl-2.5 transition-all duration-150 active:scale-95" data-dept="Emergency">
+<div class="flex items-center justify-between w-full">
+<span class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[16px]">emergency</span>
+<span>Emergency</span>
+</span>
+<span class="font-label text-[11px]">3/11</span>
+</div>
+<div class="w-full h-1 rounded-full bg-[#080C12] overflow-hidden">
+<div class="h-full bg-[#EF4444]" style="width: 73%"></div>
+</div>
+</button>
+<button class="dept-btn w-full min-h-[44px] px-2 py-1.5 rounded text-left flex flex-col justify-center gap-1 ops-muted hover:text-[#F1F5F9] hover:bg-[#162030] pl-2.5 transition-all duration-150 active:scale-95" data-dept="Operation Theatre">
+<div class="flex items-center justify-between w-full">
+<span class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[16px]">surgical</span>
+<span class="truncate">Operation Theatre</span>
+</span>
+<span class="font-label text-[11px]">5/10</span>
+</div>
+<div class="w-full h-1 rounded-full bg-[#080C12] overflow-hidden">
+<div class="h-full bg-[#10B981]" style="width: 50%"></div>
+</div>
+</button>
+<button class="dept-btn w-full min-h-[44px] px-2 py-1.5 rounded text-left flex flex-col justify-center gap-1 ops-muted hover:text-[#F1F5F9] hover:bg-[#162030] pl-2.5 transition-all duration-150 active:scale-95" data-dept="General Ward">
+<div class="flex items-center justify-between w-full">
+<span class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[16px]">local_hospital</span>
+<span>General Ward</span>
+</span>
+<span class="font-label text-[11px]">7/13</span>
+</div>
+<div class="w-full h-1 rounded-full bg-[#080C12] overflow-hidden">
+<div class="h-full bg-[#10B981]" style="width: 46%"></div>
+</div>
+</button>
+<button class="dept-btn w-full min-h-[44px] px-2 py-1.5 rounded text-left flex flex-col justify-center gap-1 ops-muted hover:text-[#F1F5F9] hover:bg-[#162030] pl-2.5 transition-all duration-150 active:scale-95" data-dept="Maternity Ward">
+<div class="flex items-center justify-between w-full">
+<span class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[16px]">child_care</span>
+<span>Maternity Ward</span>
+</span>
+<span class="font-label text-[11px]">3/8</span>
+</div>
+<div class="w-full h-1 rounded-full bg-[#080C12] overflow-hidden">
+<div class="h-full bg-[#F59E0B]" style="width: 62%"></div>
+</div>
+</button>
+<button class="dept-btn w-full min-h-[44px] px-2 py-1.5 rounded text-left flex flex-col justify-center gap-1 ops-muted hover:text-[#F1F5F9] hover:bg-[#162030] pl-2.5 transition-all duration-150 active:scale-95" data-dept="Radiology">
+<div class="flex items-center justify-between w-full">
+<span class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[16px]">radiology</span>
+<span>Radiology</span>
+</span>
+<span class="font-label text-[11px]">2/7</span>
+</div>
+<div class="w-full h-1 rounded-full bg-[#080C12] overflow-hidden">
+<div class="h-full bg-[#38BDF8]" style="width: 71%"></div>
+</div>
+</button>
+</nav>
+</div>
+<!-- Bottom Navigation Links -->
+<div class="pt-2 border-t ops-border flex flex-col gap-1">
+<a class="min-h-[44px] px-2.5 rounded flex items-center gap-2 text-xs ops-muted hover:text-[#F1F5F9] hover:bg-[#162030] transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">history</span>
+<span>Audit Log</span>
+</a>
+<a class="min-h-[44px] px-2.5 rounded flex items-center gap-2 text-xs ops-muted hover:text-[#F1F5F9] hover:bg-[#162030] transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">group</span>
+<span>Manage Users</span>
+</a>
+<a class="min-h-[44px] px-2.5 rounded flex items-center gap-2 text-xs ops-muted hover:text-[#F1F5F9] hover:bg-[#162030] transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">analytics</span>
+<span>AI Weekly Report</span>
+</a>
+</div>
+</aside>
+<!-- CENTRE PANE: Live Equipment Grid -->
+<main class="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
+<!-- Sub-header telemetry bar -->
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<h1 class="font-headline font-bold text-sm tracking-tight text-[#F1F5F9]">LIVE EQUIPMENT TELEMETRY</h1>
+<span class="px-2 py-0.5 rounded ops-elevated border ops-border font-label text-[11px] text-primary" id="activeDeptBadge">ALL UNITS</span>
+</div>
+<div class="flex items-center gap-3 font-label text-[11px] ops-muted">
+<span id="visibleCountLabel">12 TILES SHOWN</span>
+<span class="hidden sm:inline">SYNC: 1.2s</span>
+</div>
+</div>
+<!-- 3-4 Column Telemetry Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2.5" id="equipmentGrid">
+<!-- Tile 1: Ventilator B (In Use) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#38BDF8]/60 transition-colors" data-dept="ICU">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-inuse font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px] pulse-telemetry">radio_button_checked</span>
+<span>In Use</span>
+</span>
+<span class="font-label text-[11px] ops-muted">MT-ICU-003</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Ventilator B</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>ICU, Bed 4</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="ops-muted truncate">Nurse Priya</span>
+<span class="font-label text-xs text-[#38BDF8] font-semibold live-timer" data-seconds="15502">04:18:22</span>
+</div>
+</article>
+<!-- Tile 2: Defibrillator A (Out of Order) -->
+<article class="equipment-tile ops-panel border tile-out-flare rounded p-3 flex flex-col justify-between gap-2.5" data-dept="Emergency">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-out font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px]">warning</span>
+<span>Out of Order</span>
+</span>
+<span class="font-label text-[11px] text-[#EF4444]">MT-ER-011</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Defibrillator A</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>ER, Bay 1</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="text-[#EF4444] font-medium truncate">Biomed Tech</span>
+<span class="font-label text-[11px] text-[#EF4444]">TICKET #892</span>
+</div>
+</article>
+<!-- Tile 3: Infusion Pump C (Available) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#10B981]/50 transition-colors" data-dept="General Ward">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-available font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>Available</span>
+</span>
+<span class="font-label text-[11px] ops-muted">MT-GW-009</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Infusion Pump C</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>General Ward, Storage</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="ops-muted">Ready · 100% Bat</span>
+<span class="font-label text-[11px] text-[#10B981]">STANDBY</span>
+</div>
+</article>
+<!-- Tile 4: Anesthesia Machine (In Use) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#38BDF8]/60 transition-colors" data-dept="Operation Theatre">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-inuse font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px] pulse-telemetry">radio_button_checked</span>
+<span>In Use</span>
+</span>
+<span class="font-label text-[11px] ops-muted">MT-OT-002</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Anesthesia Machine</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>OT-2, Suite B</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="ops-muted truncate">Dr. Kapoor</span>
+<span class="font-label text-xs text-[#38BDF8] font-semibold live-timer" data-seconds="6855">01:54:15</span>
+</div>
+</article>
+<!-- Tile 5: Portable X-Ray (In Use) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#38BDF8]/60 transition-colors" data-dept="Radiology">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-inuse font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px] pulse-telemetry">radio_button_checked</span>
+<span>In Use</span>
+</span>
+<span class="font-label text-[11px] ops-muted">MT-RAD-005</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Portable X-Ray</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>Radiology, Bay 3</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="ops-muted truncate">Tech. Verma</span>
+<span class="font-label text-xs text-[#38BDF8] font-semibold live-timer" data-seconds="2530">00:42:10</span>
+</div>
+</article>
+<!-- Tile 6: Fetal Monitor (In Use) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#38BDF8]/60 transition-colors" data-dept="Maternity Ward">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-inuse font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px] pulse-telemetry">radio_button_checked</span>
+<span>In Use</span>
+</span>
+<span class="font-label text-[11px] ops-muted">MT-MAT-004</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Fetal Monitor</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>Maternity, Room 6</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="ops-muted truncate">Nurse Ananya</span>
+<span class="font-label text-xs text-[#38BDF8] font-semibold live-timer" data-seconds="9740">02:42:20</span>
+</div>
+</article>
+<!-- Tile 7: Patient Monitor (Maintenance) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#F59E0B]/50 transition-colors" data-dept="ICU">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-maintenance font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px]">build</span>
+<span>Maintenance</span>
+</span>
+<span class="font-label text-[11px] ops-muted">MT-ICU-012</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Patient Monitor</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>ICU, Biomed Bay</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="text-[#F59E0B] truncate">Calibration</span>
+<span class="font-label text-[11px] text-[#F59E0B]">ETA 45m</span>
+</div>
+</article>
+<!-- Tile 8: Suction Unit (Available) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#10B981]/50 transition-colors" data-dept="Emergency">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-available font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>Available</span>
+</span>
+<span class="font-label text-[11px] ops-muted">MT-ER-007</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Suction Unit</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>ER, Trauma Alcove</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="ops-muted">Ready · Sterilized</span>
+<span class="font-label text-[11px] text-[#10B981]">STANDBY</span>
+</div>
+</article>
+<!-- Tile 9: Infusion Pump A (In Use) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#38BDF8]/60 transition-colors" data-dept="General Ward">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-inuse font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px] pulse-telemetry">radio_button_checked</span>
+<span>In Use</span>
+</span>
+<span class="font-label text-[11px] ops-muted">MT-GW-004</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Infusion Pump A</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>General Ward, Bed 11</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="ops-muted truncate">Nurse Meera</span>
+<span class="font-label text-xs text-[#38BDF8] font-semibold live-timer" data-seconds="4920">01:22:00</span>
+</div>
+</article>
+<!-- Tile 10: Electrosurgical Unit (Available) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#10B981]/50 transition-colors" data-dept="Operation Theatre">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-available font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>Available</span>
+</span>
+<span class="font-label text-[11px] ops-muted">MT-OT-008</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Electrosurgical Unit</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>OT-1, Prep Room</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="ops-muted">Ready · Checked</span>
+<span class="font-label text-[11px] text-[#10B981]">STANDBY</span>
+</div>
+</article>
+<!-- Tile 11: Portable Monitor D (In Use - Long Duration) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#F59E0B]/60 transition-colors" data-dept="Radiology">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-inuse font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px] pulse-telemetry">radio_button_checked</span>
+<span>In Use</span>
+</span>
+<span class="font-label text-[11px] text-[#F59E0B]">MT-RAD-002</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Portable Monitor D</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>Radiology, Corridor 2</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="text-[#F59E0B] truncate">Unverified Holder</span>
+<span class="font-label text-xs text-[#F59E0B] font-semibold live-timer" data-seconds="67200">18:40:00</span>
+</div>
+</article>
+<!-- Tile 12: Neonatal Warmer (Available) -->
+<article class="equipment-tile ops-panel border ops-border rounded p-3 flex flex-col justify-between gap-2.5 hover:border-[#10B981]/50 transition-colors" data-dept="Maternity Ward">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border status-available font-label text-[10px] font-semibold">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>Available</span>
+</span>
+<span class="font-label text-[11px] ops-muted">MT-MAT-001</span>
+</div>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#F1F5F9]">Neonatal Warmer</h3>
+<p class="text-xs ops-muted mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>Maternity, NICU Bay</span>
+</p>
+</div>
+<div class="pt-2 border-t ops-border flex items-center justify-between text-xs">
+<span class="ops-muted">Ready · 37.0°C</span>
+<span class="font-label text-[11px] text-[#10B981]">STANDBY</span>
+</div>
+</article>
+</div>
+</main>
+<!-- RIGHT PANE: 340px Action Queue & Collapsible AI Strip -->
+<aside class="ops-panel border-l ops-border w-[340px] shrink-0 flex flex-col justify-between h-full overflow-y-auto">
+<div class="p-3 flex flex-col gap-2.5">
+<div class="flex items-center justify-between pb-2 border-b ops-border">
+<h2 class="font-headline font-bold text-xs tracking-wider text-[#F1F5F9]">ACTION QUEUE — DECISIONS REQUIRED</h2>
+<span class="px-1.5 py-0.5 rounded bg-[#EF4444]/15 border border-[#EF4444]/40 font-label text-[10px] text-[#EF4444] font-bold">3</span>
+</div>
+<!-- Urgent Request Card -->
+<div class="action-card urgent-flare border rounded p-3 flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 font-label text-[10px] font-bold text-[#EF4444]">
+<span class="material-symbols-outlined text-[14px]">priority_high</span>
+<span>URGENT</span>
+</span>
+<span class="font-label text-[10px] ops-muted">2m ago</span>
+</div>
+<p class="text-xs font-medium text-[#F1F5F9] leading-snug">
+            URGENT · Ventilator B · Requested by Dr. Mehta for ER Bay 2
+          </p>
+<div class="flex items-center gap-2">
+<button class="decision-btn flex-1 min-h-[44px] rounded bg-primary text-[#080C12] font-headline font-bold text-xs hover:opacity-90 active:scale-95 transition-all">
+              Approve
+            </button>
+<button class="decision-btn flex-1 min-h-[44px] rounded ops-panel border ops-border text-[#F1F5F9] font-headline font-semibold text-xs hover:border-[#EF4444]/60 hover:text-[#EF4444] active:scale-95 transition-all">
+              Reject
+            </button>
+</div>
+</div>
+<!-- Normal Request Card -->
+<div class="action-card ops-elevated border ops-border rounded p-3 flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 font-label text-[10px] font-semibold text-primary">
+<span class="material-symbols-outlined text-[14px]">swap_horiz</span>
+<span>TRANSFER</span>
+</span>
+<span class="font-label text-[10px] ops-muted">11m ago</span>
+</div>
+<p class="text-xs font-medium text-[#F1F5F9] leading-snug">
+            Wheelchair E · Ward 3
+          </p>
+<div class="flex items-center gap-2">
+<button class="decision-btn flex-1 min-h-[44px] rounded bg-primary/15 border border-primary/40 text-primary font-headline font-bold text-xs hover:bg-primary hover:text-[#080C12] active:scale-95 transition-all">
+              Approve
+            </button>
+<button class="decision-btn flex-1 min-h-[44px] rounded ops-panel border ops-border ops-muted font-headline font-semibold text-xs hover:text-[#F1F5F9] active:scale-95 transition-all">
+              Reject
+            </button>
+</div>
+</div>
+<!-- Forgotten Equipment Alert Card -->
+<div class="ops-elevated border border-[#F59E0B]/40 rounded p-3 flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 font-label text-[10px] font-semibold text-[#F59E0B]">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>FORGOTTEN EQUIPMENT</span>
+</span>
+<span class="font-label text-[10px] text-[#F59E0B]">18h 40m</span>
+</div>
+<p class="text-xs font-medium text-[#F1F5F9] leading-snug">
+            Portable Monitor D · MT-RAD-002 · In use 18h 40m · Check status
+          </p>
+<button class="w-full min-h-[44px] rounded ops-panel border border-[#F59E0B]/50 text-[#F59E0B] font-headline font-bold text-xs hover:bg-[#F59E0B]/10 active:scale-95 transition-all">
+            Ping Last Holder
+          </button>
+</div>
+</div>
+<!-- Bottom: Collapsible AI Strip + Compact Recent Audit Ticker -->
+<div class="p-3 pt-0 flex flex-col gap-2.5">
+<!-- Collapsible AI Accordion -->
+<div class="ops-elevated border ops-border rounded overflow-hidden">
+<button class="w-full min-h-[44px] px-3 py-2 flex items-center justify-between text-left hover:bg-[#1E2D42]/40 transition-colors" id="aiAccordionBtn">
+<span class="flex items-center gap-2 text-xs font-medium text-primary">
+<span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+<span>AI Daily Insights (Collapsed — 2 alerts: Morning brief, Rebalancing ICU→ER)</span>
+</span>
+<span class="material-symbols-outlined text-[18px] ops-muted transition-transform" id="aiChevron">expand_more</span>
+</button>
+<div class="hidden px-3 pb-3 pt-1 border-t ops-border text-xs ops-muted space-y-2" id="aiAccordionBody">
+<p><strong class="text-[#F1F5F9]">Morning brief:</strong> 94% SLA compliance across 63 tracked assets.</p>
+<p><strong class="text-[#F1F5F9]">Rebalancing ICU→ER:</strong> Recommend moving 1 standby ventilator from ICU to ER Bay 2.</p>
+</div>
+</div>
+<!-- Compact Recent Audit Ticker -->
+<div class="ops-elevated border ops-border rounded p-2.5">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label text-[10px] font-semibold ops-muted tracking-wider">RECENT AUDIT TICKER</span>
+<span class="font-label text-[10px] text-primary">LIVE</span>
+</div>
+<div class="space-y-1 font-label text-[11px]">
+<div class="flex items-center justify-between text-[#94A3B8]">
+<span class="truncate">MT-GW-009 · Checked in</span>
+<span>10:42</span>
+</div>
+<div class="flex items-center justify-between text-[#94A3B8]">
+<span class="truncate">MT-ER-011 · Flagged OOO</span>
+<span>10:38</span>
+</div>
+<div class="flex items-center justify-between text-[#94A3B8]">
+<span class="truncate">MT-ICU-003 · Assigned</span>
+<span>10:15</span>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- Minimal Vanilla JS for Ops-Room Interactivity -->
+<script>
+    (function () {
+      const commandInput = document.getElementById('commandInput');
+      const deptButtons = document.querySelectorAll('.dept-btn');
+      const tiles = document.querySelectorAll('.equipment-tile');
+      const activeDeptBadge = document.getElementById('activeDeptBadge');
+      const visibleCountLabel = document.getElementById('visibleCountLabel');
+      let currentDept = 'All';
+
+      function filterTiles() {
+        const query = commandInput.value.trim().toLowerCase();
+        let visible = 0;
+
+        tiles.forEach(tile => {
+          const dept = tile.getAttribute('data-dept');
+          const text = tile.innerText.toLowerCase();
+          const matchesDept = currentDept === 'All' || dept === currentDept;
+          const matchesQuery = !query || text.includes(query);
+
+          if (matchesDept && matchesQuery) {
+            tile.classList.remove('hidden');
+            visible++;
+          } else {
+            tile.classList.add('hidden');
+          }
+        });
+
+        visibleCountLabel.textContent = `${visible} TILES SHOWN`;
+      }
+
+      // Department Rail Filtering
+      deptButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentDept = btn.getAttribute('data-dept');
+          activeDeptBadge.textContent = currentDept === 'All' ? 'ALL UNITS' : currentDept.toUpperCase();
+
+          deptButtons.forEach(b => {
+            b.classList.remove('text-primary', 'font-bold', 'border-l-2', 'border-primary', 'pl-2', 'ops-elevated');
+            b.classList.add('ops-muted', 'pl-2.5');
+          });
+
+          btn.classList.remove('ops-muted', 'pl-2.5');
+          btn.classList.add('text-primary', 'font-bold', 'border-l-2', 'border-primary', 'pl-2', 'ops-elevated');
+          filterTiles();
+        });
+      });
+
+      // Command Bar Search + Ctrl+K Shortcut
+      commandInput.addEventListener('input', filterTiles);
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          commandInput.focus();
+        }
+      });
+
+      // Live Ticking Timers
+      setInterval(() => {
+        document.querySelectorAll('.live-timer').forEach(el => {
+          let sec = parseInt(el.getAttribute('data-seconds'), 10) + 1;
+          el.setAttribute('data-seconds', sec);
+          const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+          const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          el.textContent = `${h}:${m}:${s}`;
+        });
+      }, 1000);
+
+      // AI Accordion Toggle
+      const aiBtn = document.getElementById('aiAccordionBtn');
+      const aiBody = document.getElementById('aiAccordionBody');
+      const aiChevron = document.getElementById('aiChevron');
+      aiBtn.addEventListener('click', () => {
+        const isHidden = aiBody.classList.toggle('hidden');
+        aiChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+
+      // Action Queue Decision Feedback
+      document.querySelectorAll('.decision-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.action-card');
+          card.style.opacity = '0.45';
+          card.style.pointerEvents = 'none';
+        });
+      });
+    })();
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

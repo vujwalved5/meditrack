@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack Ops — Optical Asset Acquisition</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#22D3EE",
+            "background-light": "#f6f8f8",
+            "background-dark": "#101f22",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --ops-canvas: #080C12;
+      --ops-surface: #0F1622;
+      --ops-elevated: #162030;
+      --ops-border: #1E2D42;
+      --ops-text: #F1F5F9;
+      --ops-muted: #94A3B8;
+      --ops-emerald: #10B981;
+      --ops-blue: #38BDF8;
+      --ops-amber: #F59E0B;
+      --ops-crimson: #EF4444;
+    }
+
+    body {
+      background-color: var(--ops-canvas);
+      color: var(--ops-text);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono-telemetry {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ops-surface {
+      background-color: var(--ops-surface);
+      border-color: var(--ops-border);
+    }
+
+    .ops-elevated {
+      background-color: var(--ops-elevated);
+      border-color: var(--ops-border);
+    }
+
+    .ops-border {
+      border-color: var(--ops-border);
+    }
+
+    .ops-text-muted {
+      color: var(--ops-muted);
+    }
+
+    .ops-backdrop {
+      background-color: rgba(8, 12, 18, 0.82);
+    }
+
+    @keyframes scanline-sweep {
+      0% {
+        top: 8%;
+        opacity: 0.25;
+      }
+      50% {
+        opacity: 0.95;
+      }
+      100% {
+        top: 90%;
+        opacity: 0.25;
+      }
+    }
+
+    .scanline-pulse {
+      animation: scanline-sweep 2.6s ease-in-out infinite alternate;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.75), 0 0 24px rgba(34, 211, 238, 0.35);
+    }
+
+    .reticle-glow {
+      filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.65));
+    }
+
+    .viewfinder-grid {
+      background-image:
+        linear-gradient(to right, rgba(30, 45, 66, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 45, 66, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden select-none">
+<!-- Background MediTrack Ops Desktop Dashboard (Dimmed & Blurred beneath Modal) -->
+<div aria-hidden="true" class="relative flex flex-col h-full w-full pointer-events-none">
+<!-- TopNavBar -->
+<header class="ops-surface border-b flex justify-between items-center w-full px-4 h-12 shrink-0">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-headline font-bold tracking-tight text-sm text-slate-100">MediTrack Ops</span>
+</div>
+<div class="hidden md:flex items-center ops-elevated border rounded-lg px-2.5 h-8 w-64 gap-2">
+<span class="material-symbols-outlined text-base ops-text-muted">search</span>
+<span class="text-xs ops-text-muted font-mono-telemetry">Search asset ID, bay, unit...</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="bg-primary text-slate-950 font-mono-telemetry font-semibold text-xs px-3 h-8 rounded-lg flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base">qr_code_scanner</span>
+<span>Scan QR</span>
+</div>
+<div class="w-8 h-8 rounded-lg ops-elevated border flex items-center justify-center ops-text-muted">
+<span class="material-symbols-outlined text-lg">notifications</span>
+</div>
+<div class="w-8 h-8 rounded-lg ops-elevated border flex items-center justify-center ops-text-muted">
+<span class="material-symbols-outlined text-lg">dark_mode</span>
+</div>
+<img alt="Hospital Operations Manager Avatar" class="w-7 h-7 rounded-lg object-cover border ops-border ml-1" data-alt="A crisp, high-contrast studio portrait of a hospital operations manager wearing dark navy medical scrubs and a lanyard badge, illuminated by cool cyan and slate ambient lighting matching a dark mission control room aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCLsuH_UzylFDvl59tcA0CrvoJDQ496iwbjBxqgPlk5RTZVlCDwg3avWCn4aG3kPDtgvpH-o83XQjjo9R2i9y6itKG9zQvSG9nnZKTkC7je1mg-ECRuC_mj8loeVpmvqwuogmQcMacrqxArlXYv_-myV-hxGGGgdYEQgZ2bL0E2mLjVTfxbzwv7pyRVLhXKfQRSDjptDbk74Th6lU7yd-h-FtYa87EIwoSkGmgyjt0TCiwk6RWg2kySrRuoAya4w"/>
+</div>
+</header>
+<!-- Main Shell: SideNavBar + Dashboard Telemetry Canvas -->
+<div class="flex flex-1 min-h-0">
+<!-- SideNavBar -->
+<aside class="ops-surface border-r flex flex-col justify-between h-full w-[220px] px-2 py-3 shrink-0 hidden md:flex">
+<div>
+<div class="px-2 pb-3 mb-2 border-b ops-border flex items-center gap-2.5">
+<img alt="MediTrack Ops Emblem" class="w-7 h-7 rounded-lg object-cover border ops-border" data-alt="A minimalist geometric medical telemetry emblem glowing in electric cyan against a deep obsidian dark-mode background, featuring a crisp heartbeat waveform inside a technical octagon." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBA4P3oMiwN6Gmh_lzLbR76_9c_Ll1nNB11HDlccH_X6ajWZb-rxhxlKaib0BHUSA_vNmzS9p-zuSEjdfuFzYB_1wZcc5HMzS-LB0gDM5swL-iM9rbv9nui3mxfRlIFbXx2ehiUHf79WSmZ8eaPesoJRrB335IH5HQFDLm7etzcljlAQkcm2fhV1IeeeUqquKePs9jmRTiib5rn2UbJxrRxslvguLWyd6cp0SuBl5QMFi5gFYYSrBlTHIoMoVamnw"/>
+<div>
+<div class="font-headline font-bold text-xs text-slate-100 tracking-tight">Departments</div>
+<div class="text-[11px] ops-text-muted font-mono-telemetry">Live Utilisation</div>
+</div>
+</div>
+<nav class="space-y-1">
+<div class="flex items-center gap-2.5 py-2 text-xs text-primary font-bold border-l-2 border-primary pl-2">
+<span class="material-symbols-outlined text-base">grid_view</span>
+<span>All Units</span>
+</div>
+<div class="flex items-center gap-2.5 py-2 text-xs ops-text-muted pl-2.5">
+<span class="material-symbols-outlined text-base">monitor_heart</span>
+<span>ICU</span>
+</div>
+<div class="flex items-center gap-2.5 py-2 text-xs ops-text-muted pl-2.5">
+<span class="material-symbols-outlined text-base">emergency</span>
+<span>ER</span>
+</div>
+<div class="flex items-center gap-2.5 py-2 text-xs ops-text-muted pl-2.5">
+<span class="material-symbols-outlined text-base">surgical</span>
+<span>Surgery</span>
+</div>
+<div class="flex items-center gap-2.5 py-2 text-xs ops-text-muted pl-2.5">
+<span class="material-symbols-outlined text-base">cardiology</span>
+<span>Cardiology</span>
+</div>
+<div class="flex items-center gap-2.5 py-2 text-xs ops-text-muted pl-2.5">
+<span class="material-symbols-outlined text-base">child_care</span>
+<span>Pediatrics</span>
+</div>
+</nav>
+</div>
+<div class="space-y-1 pt-3 border-t ops-border">
+<div class="flex items-center gap-2.5 py-1.5 text-xs ops-text-muted pl-2.5">
+<span class="material-symbols-outlined text-base">inventory_2</span>
+<span>Equipment</span>
+</div>
+<div class="flex items-center gap-2.5 py-1.5 text-xs ops-text-muted pl-2.5">
+<span class="material-symbols-outlined text-base">analytics</span>
+<span>Analytics</span>
+</div>
+<div class="flex items-center gap-2.5 py-1.5 text-xs ops-text-muted pl-2.5">
+<span class="material-symbols-outlined text-base">history</span>
+<span>Audit Log</span>
+</div>
+<div class="flex items-center gap-2.5 py-1.5 text-xs ops-text-muted pl-2.5">
+<span class="material-symbols-outlined text-base">settings</span>
+<span>Settings</span>
+</div>
+</div>
+</aside>
+<!-- Background Telemetry Bento Grid -->
+<main class="flex-1 p-4 grid grid-cols-12 gap-3 content-start overflow-hidden">
+<div class="col-span-3 ops-surface border rounded-lg p-3">
+<div class="text-[11px] font-mono-telemetry ops-text-muted">ACTIVE ASSETS</div>
+<div class="text-2xl font-mono-telemetry font-bold text-slate-100 mt-1">1,284</div>
+</div>
+<div class="col-span-3 ops-surface border rounded-lg p-3">
+<div class="text-[11px] font-mono-telemetry ops-text-muted">IN USE // TELEMETRY</div>
+<div class="text-2xl font-mono-telemetry font-bold text-primary mt-1">842</div>
+</div>
+<div class="col-span-3 ops-surface border rounded-lg p-3">
+<div class="text-[11px] font-mono-telemetry ops-text-muted">MAINTENANCE</div>
+<div class="text-2xl font-mono-telemetry font-bold mt-1" style="color: var(--ops-amber);">29</div>
+</div>
+<div class="col-span-3 ops-surface border rounded-lg p-3">
+<div class="text-[11px] font-mono-telemetry ops-text-muted">CRITICAL ALERTS</div>
+<div class="text-2xl font-mono-telemetry font-bold mt-1" style="color: var(--ops-crimson);">04</div>
+</div>
+<div class="col-span-8 ops-surface border rounded-lg p-4 h-64"></div>
+<div class="col-span-4 ops-surface border rounded-lg p-4 h-64"></div>
+</main>
+</div>
+</div>
+<!-- Centered Modal Overlay -->
+<div aria-labelledby="scanner-modal-title" aria-modal="true" class="fixed inset-0 z-50 ops-backdrop backdrop-blur-sm flex items-center justify-center p-4" id="scanner-modal-backdrop" role="dialog">
+<div class="ops-surface border rounded-lg w-full max-w-[540px] overflow-hidden">
+<!-- Modal Header -->
+<div class="flex items-center justify-between px-4 py-3 border-b ops-border">
+<div class="flex flex-col gap-0.5 min-w-0">
+<h1 class="font-headline font-bold text-sm tracking-wider text-slate-100 uppercase truncate" id="scanner-modal-title">
+            SCANNER // OPTICAL ASSET ACQUISITION
+          </h1>
+<span class="font-mono-telemetry text-[11px] ops-text-muted">
+            [Esc to Close]
+          </span>
+</div>
+<div class="flex items-center gap-1.5 shrink-0 ml-3">
+<button aria-label="Toggle Flashlight" aria-pressed="false" class="w-11 h-11 rounded-lg ops-elevated border flex items-center justify-center text-slate-300 hover:text-primary hover:border-primary transition-colors active:scale-95" id="btn-flashlight" type="button">
+<span class="material-symbols-outlined text-xl">flashlight_on</span>
+</button>
+<button aria-label="Switch Camera" class="w-11 h-11 rounded-lg ops-elevated border flex items-center justify-center text-slate-300 hover:text-primary hover:border-primary transition-colors active:scale-95" id="btn-camera-switch" type="button">
+<span class="material-symbols-outlined text-xl">cameraswitch</span>
+</button>
+<button aria-label="Close Scanner Modal" class="w-11 h-11 rounded-lg ops-elevated border flex items-center justify-center text-slate-300 hover:text-slate-100 hover:border-slate-500 transition-colors active:scale-95" id="btn-close-modal" type="button">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+</div>
+</div>
+<!-- Camera Viewfinder -->
+<div class="p-4">
+<div class="relative w-full h-64 rounded-lg border ops-border overflow-hidden viewfinder-grid flex flex-col items-center justify-center" style="background-color: #060A10;">
+<!-- Top Status Label -->
+<div class="absolute top-3 inset-x-3 flex items-center justify-center z-10">
+<div class="px-2.5 py-1 rounded-lg border ops-border bg-slate-950/85 font-mono-telemetry text-[11px] tracking-wide text-primary flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span>POINT AT DEVICE QR STICKER · AUTO-DETECT ACTIVE</span>
+</div>
+</div>
+<!-- Technical Reticle Frame with Glowing Cyan Corner Brackets -->
+<div class="relative w-44 h-44 reticle-glow">
+<!-- Top-Left Bracket -->
+<span class="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-primary rounded-tl-lg"></span>
+<!-- Top-Right Bracket -->
+<span class="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-primary rounded-tr-lg"></span>
+<!-- Bottom-Left Bracket -->
+<span class="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-primary rounded-bl-lg"></span>
+<!-- Bottom-Right Bracket -->
+<span class="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-primary rounded-br-lg"></span>
+<!-- Subtle Horizontal Cyan Scanline Pulse -->
+<div class="absolute inset-x-2 h-[2px] bg-primary scanline-pulse"></div>
+</div>
+<!-- Live Detection Preview Toast -->
+<div class="absolute bottom-3 inset-x-3 flex justify-center z-10">
+<div class="px-3 py-1.5 rounded-lg border ops-border bg-slate-950/90 flex items-center gap-2 font-mono-telemetry text-xs text-slate-100">
+<span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--ops-emerald);"></span>
+<span>Detected: <strong class="text-primary font-semibold">MT-ICU-003</strong> (Ventilator B)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 1px #1E2D42 Divider -->
+<div class="border-t ops-border"></div>
+<!-- Manual Asset-ID Fallback Section -->
+<form class="p-4 space-y-3" id="manual-lookup-form">
+<div class="flex items-center justify-between">
+<label class="font-mono-telemetry text-xs tracking-wide ops-text-muted" for="asset-id-input">
+            OR ENTER ASSET ID MANUALLY [Tab]
+          </label>
+<span class="font-mono-telemetry text-[11px] text-primary hidden" id="lookup-feedback">
+            LOCKED // QUERYING TELEMETRY...
+          </span>
+</div>
+<input autocomplete="off" class="w-full h-11 px-3 rounded-lg ops-elevated border font-mono-telemetry text-sm text-slate-100 uppercase tracking-wider placeholder:text-slate-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="asset-id-input" placeholder="MT-ICU-003" spellcheck="false" style="background-color:#162030;color:#F1F5F9;border-color:#1E2D42;" type="text" value="MT-ICU-003"/>
+<!-- Quick-suggest Chips -->
+<div class="flex flex-wrap items-center gap-2">
+<button class="chip-btn min-h-[44px] px-3 rounded-lg ops-elevated border font-mono-telemetry text-xs text-slate-200 hover:border-primary hover:text-primary transition-colors active:scale-95" data-chip="MT-ICU-003" type="button">
+            MT-ICU-003
+          </button>
+<button class="chip-btn min-h-[44px] px-3 rounded-lg ops-elevated border font-mono-telemetry text-xs text-slate-200 hover:border-primary hover:text-primary transition-colors active:scale-95" data-chip="MT-ER-011" type="button">
+            MT-ER-011
+          </button>
+<button class="chip-btn min-h-[44px] px-3 rounded-lg ops-elevated border font-mono-telemetry text-xs text-slate-200 hover:border-primary hover:text-primary transition-colors active:scale-95" data-chip="MT-GW-009" type="button">
+            MT-GW-009
+          </button>
+</div>
+<!-- Primary 44px Cyan Lookup Button -->
+<button class="w-full h-11 rounded-lg bg-primary text-slate-950 font-headline font-bold text-sm tracking-wide hover:opacity-95 transition-opacity active:scale-[0.99] flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined text-lg">search</span>
+<span>Lookup Asset [Enter]</span>
+</button>
+</form>
+</div>
+</div>
+<script>
+    (function () {
+      const assetInput = document.getElementById('asset-id-input');
+      const chipButtons = document.querySelectorAll('.chip-btn');
+      const flashlightBtn = document.getElementById('btn-flashlight');
+      const cameraSwitchBtn = document.getElementById('btn-camera-switch');
+      const lookupForm = document.getElementById('manual-lookup-form');
+      const lookupFeedback = document.getElementById('lookup-feedback');
+
+      chipButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          assetInput.value = btn.getAttribute('data-chip');
+          assetInput.focus();
+        });
+      });
+
+      flashlightBtn.addEventListener('click', () => {
+        const isPressed = flashlightBtn.getAttribute('aria-pressed') === 'true';
+        flashlightBtn.setAttribute('aria-pressed', String(!isPressed));
+        flashlightBtn.classList.toggle('border-primary', !isPressed);
+        flashlightBtn.classList.toggle('text-primary', !isPressed);
+      });
+
+      cameraSwitchBtn.addEventListener('click', () => {
+        cameraSwitchBtn.classList.add('border-primary', 'text-primary');
+        setTimeout(() => {
+          cameraSwitchBtn.classList.remove('border-primary', 'text-primary');
+        }, 300);
+      });
+
+      lookupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!assetInput.value.trim()) return;
+        lookupFeedback.textContent = 'LOCKED // ' + assetInput.value.trim().toUpperCase();
+        lookupFeedback.classList.remove('hidden');
+      });
+    })();
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

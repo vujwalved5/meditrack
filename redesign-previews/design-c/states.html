@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Status Board (System States Showcase)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Outfit:wght@500;600;700;800&amp;family=Public+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2E44E6",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111321",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --oatmeal-canvas: #FAF8F5;
+      --bento-card: #FFFFFF;
+      --swimlane-well: #F2EFE9;
+      --soft-divider: #E5E0D8;
+      --ink-primary: #1C1917;
+      --ink-secondary: #57534E;
+      --ink-muted: #78716C;
+      --offline-bg: #FEF3C7;
+      --offline-border: #FDE68A;
+      --offline-text: #92400E;
+      --crimson-bg: #FEF2F2;
+      --crimson-border: #FECACA;
+      --crimson-text: #991B1B;
+      --crimson-accent: #DC2626;
+    }
+
+    body {
+      background-color: var(--oatmeal-canvas);
+      color: var(--ink-primary);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .font-headline {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .font-body, .font-label {
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .bento-card {
+      background-color: var(--bento-card);
+      border: 1px solid var(--soft-divider);
+      border-radius: 20px;
+    }
+
+    .swimlane-well {
+      background-color: var(--swimlane-well);
+      border-radius: 24px;
+    }
+
+    .offline-banner {
+      background-color: var(--offline-bg);
+      border: 1px solid var(--offline-border);
+      color: var(--offline-text);
+    }
+
+    .error-toast {
+      background-color: var(--crimson-bg);
+      border: 1px solid var(--crimson-border);
+      color: var(--crimson-text);
+      border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgba(220, 38, 38, 0.12), 0 8px 10px -6px rgba(220, 38, 38, 0.08);
+    }
+
+    @keyframes warmShimmer {
+      0% {
+        background-position: -400px 0;
+      }
+      100% {
+        background-position: 400px 0;
+      }
+    }
+
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #E5E0D8 25%, #F2EFE9 50%, #E5E0D8 75%);
+      background-size: 800px 100%;
+      animation: warmShimmer 1.8s infinite linear;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-primary selection:text-white">
+<header class="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center w-full px-6 py-3 max-w-7xl mx-auto">
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 text-xl font-headline font-bold text-stone-900 tracking-tight" href="#">
+<span class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">medical_services</span>
+</span>
+<span>MediTrack</span>
+</a>
+<div class="hidden lg:flex items-center relative w-64">
+<span class="material-symbols-outlined absolute left-3.5 text-stone-400 text-lg pointer-events-none">search</span>
+<input class="w-full pl-10 pr-4 py-2 text-sm bg-stone-100 border-0 rounded-full text-stone-800 placeholder:text-stone-400 focus:ring-2 focus:ring-primary/30 focus:bg-white transition-all" placeholder="Search assets, rooms..." type="text"/>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-6 text-sm font-label">
+<a class="border-b-2 border-primary text-primary font-bold pb-1 transition-all" href="#">Board</a>
+<a class="text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-full px-3 py-1.5 pb-1 transition-all" href="#">Requests (4)</a>
+<a class="text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-full px-3 py-1.5 pb-1 transition-all" href="#">Audit Log</a>
+<a class="text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-full px-3 py-1.5 pb-1 transition-all" href="#">Users</a>
+<a class="text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-full px-3 py-1.5 pb-1 transition-all" href="#">AI Insights</a>
+</nav>
+<div class="flex items-center gap-2.5">
+<button class="inline-flex items-center gap-2 bg-primary text-white font-label font-semibold text-sm px-4 py-2.5 rounded-full shadow-sm hover:opacity-95 active:scale-95 transition-all duration-200 min-h-[44px]" type="button">
+<span class="material-symbols-outlined text-lg">qr_code_scanner</span>
+<span>Scan QR Code</span>
+</button>
+<button aria-label="notifications" class="w-11 h-11 rounded-full flex items-center justify-center text-stone-600 hover:text-stone-900 hover:bg-stone-100 active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button aria-label="dark_mode" class="w-11 h-11 rounded-full flex items-center justify-center text-stone-600 hover:text-stone-900 hover:bg-stone-100 active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<div class="pl-1">
+<img alt="Dr. Rao" class="w-10 h-10 rounded-full object-cover ring-2 ring-stone-200" data-alt="A warm, approachable portrait of Dr. Rao, a South Asian male physician in his 40s wearing a crisp white clinical coat over a navy scrub top, smiling gently in a softly lit modern hospital corridor with warm oatmeal and clean white tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQjLNHb3COUbt4YrLxfZiCft5D2RrnoM6Nl8Ghn34f9GRMSdBze1rhplFwMleMSwSqOFbnm18o9zCj2yjp02rwBR_GRi_cI_BBPazGAi5quMyIelV26UD4KT_tBU0B0B0Pz_g3YFj55Q5TYSmYotnHjobpbStP0A9qS-5OZuosWs_g19wJQyz0nfEZ88t7gFnI-G7WhkmDCvLnp07a7BPouTaAr6caR57PqXVM-cwTum-YCWqprtd102vE-IU60P4"/>
+</div>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
+<section aria-label="Offline Status Banner" class="offline-banner rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-full bg-amber-200/70 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-xl">wifi_off</span>
+</div>
+<p class="text-sm sm:text-base font-medium">
+<span class="font-bold">You're offline</span> — Changes are saved safely on this device and will sync automatically.
+        </p>
+</div>
+<button class="inline-flex items-center gap-2 bg-white/90 hover:bg-white text-amber-900 font-semibold text-sm px-5 py-2.5 rounded-full border border-amber-300 shadow-sm active:scale-95 transition-all min-h-[44px]" id="retrySyncBtn" type="button">
+<span class="material-symbols-outlined text-lg" id="retrySyncIcon">sync</span>
+<span id="retrySyncText">Retry Sync</span>
+</button>
+</section>
+<section aria-label="Needs You Now" class="swimlane-well p-6">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-3">
+<h2 class="font-headline text-xl font-bold text-stone-900">Needs You Now</h2>
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-stone-200/80 text-stone-700">0 Pending</span>
+</div>
+<span class="text-xs font-medium text-stone-500">Live Triage Queue</span>
+</div>
+<div class="bento-card p-8 flex flex-col items-center justify-center text-center">
+<div class="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mb-3.5">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<h3 class="font-headline text-lg font-bold text-stone-900">All caught up! No pending requests right now.</h3>
+<p class="text-sm text-stone-500 mt-1 max-w-md">Equipment alerts and transfer requests will show up here.</p>
+</div>
+</section>
+<section aria-label="Equipment Status Board" class="space-y-5">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div>
+<h1 class="font-headline text-2xl font-extrabold text-stone-900 tracking-tight">Status Board</h1>
+<p class="text-sm text-stone-500">Syncing live telemetry across clinical departments...</p>
+</div>
+<div aria-label="Department filters" class="flex flex-wrap items-center gap-2" role="group">
+<button class="px-4 py-2 rounded-full text-sm font-semibold bg-primary text-white shadow-sm min-h-[40px]" type="button">All Departments</button>
+<button class="px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 min-h-[40px]" type="button">Emergency (ER)</button>
+<button class="px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 min-h-[40px]" type="button">ICU</button>
+<button class="px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 min-h-[40px]" type="button">Pediatrics</button>
+<button class="px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 min-h-[40px]" type="button">Radiology</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="swimlane-well p-4 space-y-4">
+<div class="flex items-center justify-between px-2 pt-1">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+<h2 class="font-headline text-sm font-bold tracking-wider uppercase text-stone-700">AVAILABLE</h2>
+</div>
+<div class="h-5 w-8 rounded-full skeleton-shimmer"></div>
+</div>
+<div class="bento-card p-5 space-y-4">
+<div class="flex items-center justify-between gap-3">
+<div class="h-6 w-24 rounded-full skeleton-shimmer"></div>
+<div class="h-5 w-14 rounded-full skeleton-shimmer"></div>
+</div>
+<div class="space-y-2">
+<div class="h-5 w-3/4 rounded-lg skeleton-shimmer"></div>
+<div class="h-4 w-1/2 rounded-lg skeleton-shimmer"></div>
+</div>
+<div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+<div class="h-4 w-28 rounded-md skeleton-shimmer"></div>
+<div class="h-4 w-16 rounded-md skeleton-shimmer"></div>
+</div>
+</div>
+<div class="bento-card p-5 space-y-4">
+<div class="flex items-center justify-between gap-3">
+<div class="h-6 w-28 rounded-full skeleton-shimmer"></div>
+<div class="h-5 w-14 rounded-full skeleton-shimmer"></div>
+</div>
+<div class="space-y-2">
+<div class="h-5 w-2/3 rounded-lg skeleton-shimmer"></div>
+<div class="h-4 w-2/5 rounded-lg skeleton-shimmer"></div>
+</div>
+<div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+<div class="h-4 w-24 rounded-md skeleton-shimmer"></div>
+<div class="h-4 w-16 rounded-md skeleton-shimmer"></div>
+</div>
+</div>
+</div>
+<div class="swimlane-well p-4 space-y-4">
+<div class="flex items-center justify-between px-2 pt-1">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<h2 class="font-headline text-sm font-bold tracking-wider uppercase text-stone-700">IN USE</h2>
+</div>
+<div class="h-5 w-8 rounded-full skeleton-shimmer"></div>
+</div>
+<div class="bento-card p-5 space-y-4">
+<div class="flex items-center justify-between gap-3">
+<div class="h-6 w-24 rounded-full skeleton-shimmer"></div>
+<div class="h-5 w-16 rounded-full skeleton-shimmer"></div>
+</div>
+<div class="space-y-2">
+<div class="h-5 w-4/5 rounded-lg skeleton-shimmer"></div>
+<div class="h-4 w-1/2 rounded-lg skeleton-shimmer"></div>
+</div>
+<div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+<div class="h-4 w-32 rounded-md skeleton-shimmer"></div>
+<div class="h-4 w-14 rounded-md skeleton-shimmer"></div>
+</div>
+</div>
+<div class="bento-card p-5 space-y-4">
+<div class="flex items-center justify-between gap-3">
+<div class="h-6 w-20 rounded-full skeleton-shimmer"></div>
+<div class="h-5 w-14 rounded-full skeleton-shimmer"></div>
+</div>
+<div class="space-y-2">
+<div class="h-5 w-3/5 rounded-lg skeleton-shimmer"></div>
+<div class="h-4 w-2/5 rounded-lg skeleton-shimmer"></div>
+</div>
+<div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+<div class="h-4 w-24 rounded-md skeleton-shimmer"></div>
+<div class="h-4 w-16 rounded-md skeleton-shimmer"></div>
+</div>
+</div>
+</div>
+<div class="swimlane-well p-4 space-y-4">
+<div class="flex items-center justify-between px-2 pt-1">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+<h2 class="font-headline text-sm font-bold tracking-wider uppercase text-stone-700">NEEDS ATTENTION</h2>
+</div>
+<div class="h-5 w-8 rounded-full skeleton-shimmer"></div>
+</div>
+<div class="bento-card p-5 space-y-4">
+<div class="flex items-center justify-between gap-3">
+<div class="h-6 w-28 rounded-full skeleton-shimmer"></div>
+<div class="h-5 w-14 rounded-full skeleton-shimmer"></div>
+</div>
+<div class="space-y-2">
+<div class="h-5 w-3/4 rounded-lg skeleton-shimmer"></div>
+<div class="h-4 w-1/2 rounded-lg skeleton-shimmer"></div>
+</div>
+<div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+<div class="h-4 w-28 rounded-md skeleton-shimmer"></div>
+<div class="h-4 w-16 rounded-md skeleton-shimmer"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<aside class="error-toast fixed bottom-6 right-6 z-50 max-w-md w-[calc(100%-3rem)] p-4 flex items-center justify-between gap-4 transition-all duration-300" id="errorToast" role="alert">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">error</span>
+</div>
+<div class="text-sm leading-snug">
+<p class="font-bold text-red-900">Couldn't complete checkout</p>
+<p class="text-red-800/90 mt-0.5">Defibrillator A (MT-ER-011) is marked Out of Order.</p>
+</div>
+</div>
+<button class="shrink-0 px-4 rounded-full bg-white hover:bg-red-50 text-red-800 font-semibold text-sm border border-red-200 shadow-sm active:scale-95 transition-all h-[44px] flex items-center justify-center" id="dismissToastBtn" type="button">
+      Dismiss
+    </button>
+</aside>
+<script>
+    const retryBtn = document.getElementById('retrySyncBtn');
+    const retryIcon = document.getElementById('retrySyncIcon');
+    const retryText = document.getElementById('retrySyncText');
+
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        retryIcon.classList.add('animate-spin');
+        retryText.textContent = 'Syncing...';
+        setTimeout(() => {
+          retryIcon.classList.remove('animate-spin');
+          retryText.textContent = 'Retry Sync';
+        }, 1200);
+      });
+    }
+
+    const dismissBtn = document.getElementById('dismissToastBtn');
+    const errorToast = document.getElementById('errorToast');
+
+    if (dismissBtn && errorToast) {
+      dismissBtn.addEventListener('click', () => {
+        errorToast.style.opacity = '0';
+        errorToast.style.transform = 'translateY(12px)';
+        setTimeout(() => {
+          errorToast.style.display = 'none';
+        }, 250);
+      });
+    }
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

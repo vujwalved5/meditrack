@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack Ops — AI Insights &amp; Weekly Deep Analysis</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#22D3EE",
+          "background-light": "#f6f8f8",
+          "background-dark": "#101f22",
+        },
+        fontFamily: {
+          "display": ["Public Sans"]
+        },
+        borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+      },
+    },
+  }
+  </script>
+<style>
+    :root {
+      --ops-canvas: #080C12;
+      --ops-panel: #0F1622;
+      --ops-elevated: #162030;
+      --ops-border: #1E2D42;
+      --ops-text: #F1F5F9;
+      --ops-muted: #94A3B8;
+      --ops-emerald: #10B981;
+      --ops-blue: #38BDF8;
+      --ops-amber: #F59E0B;
+      --ops-crimson: #EF4444;
+    }
+
+    body {
+      background-color: var(--ops-canvas);
+      color: var(--ops-text);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .font-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ops-canvas { background-color: var(--ops-canvas); }
+    .ops-panel { background-color: var(--ops-panel); }
+    .ops-elevated { background-color: var(--ops-elevated); }
+    .ops-border { border-color: var(--ops-border); }
+    .ops-text { color: var(--ops-text); }
+    .ops-muted { color: var(--ops-muted); }
+
+    .status-emerald { color: var(--ops-emerald); }
+    .bg-status-emerald { background-color: var(--ops-emerald); }
+    .status-blue { color: var(--ops-blue); }
+    .bg-status-blue { background-color: var(--ops-blue); }
+    .status-amber { color: var(--ops-amber); }
+    .bg-status-amber { background-color: var(--ops-amber); }
+    .border-status-amber { border-color: var(--ops-amber); }
+    .status-crimson { color: var(--ops-crimson); }
+    .bg-status-crimson { background-color: var(--ops-crimson); }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+    }
+
+    .ops-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .ops-scrollbar::-webkit-scrollbar-track {
+      background: var(--ops-canvas);
+    }
+    .ops-scrollbar::-webkit-scrollbar-thumb {
+      background: var(--ops-border);
+      border-radius: 2px;
+    }
+
+    @keyframes telemetryPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .pulse-telemetry {
+      animation: telemetryPulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="ops-canvas ops-text min-h-screen flex flex-col antialiased selection:bg-primary selection:text-background-dark">
+<!-- TopNavBar (Shared Component) -->
+<header class="ops-panel w-full sticky top-0 z-30">
+<div class="flex justify-between items-center w-full px-4 h-12">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-xl">radar</span>
+<span class="font-headline font-bold ops-text tracking-tight text-base">MediTrack Ops</span>
+<span class="font-label text-xs px-1.5 py-0.5 rounded ops-elevated text-primary border ops-border">v4.2</span>
+</div>
+<!-- Search Bar on Left -->
+<div class="hidden md:flex items-center ops-canvas border ops-border rounded px-2.5 h-8 w-72 focus-within:border-primary transition-colors">
+<span class="material-symbols-outlined ops-muted text-base mr-2">search</span>
+<input class="bg-transparent border-none text-xs ops-text placeholder:text-slate-500 focus:ring-0 w-full p-0 font-body" placeholder="Search asset ID, tech, or unit..." type="text"/>
+<span class="font-label text-xs ops-muted border ops-border px-1 rounded">⌘K</span>
+</div>
+</div>
+<!-- Right: Primary Action, Icon Actions, Profile -->
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1.5 bg-primary text-background-dark font-headline font-semibold text-xs px-3 h-8 rounded hover:opacity-90 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-base">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+<button aria-label="Notifications" class="relative flex items-center justify-center w-8 h-8 rounded ops-muted hover:ops-text ops-elevated/0 hover:bg-background-dark active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-status-amber"></span>
+</button>
+<button aria-label="Toggle Theme" class="flex items-center justify-center w-8 h-8 rounded ops-muted hover:ops-text hover:bg-background-dark active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg">dark_mode</span>
+</button>
+<div class="h-5 w-px ops-border border-l mx-1"></div>
+<div class="flex items-center gap-2 pl-1">
+<img alt="Hospital Operations Manager Avatar" class="w-7 h-7 rounded object-cover border ops-border" data-alt="Portrait of a hospital operations manager in a modern dark-themed mission control room, wearing crisp dark clinical attire with subtle cyan ambient monitor reflections on their face, sharp editorial photography, cool slate and deep navy color palette, high contrast, calm focused expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBChisOGQkrXPtnfrHj1jf1PGkaA4VDu8Zy8z1k52ZsJHq6uzaWc3ZTxIWtxHWi-J5wzwVWye-C8jM_vJlbCk-xN81m5T1xSa3grBV7X8mWGwhgTe8XrUfuIAZlwlnzM0p-M185m3n_rJY-AcNi0HIQDXygx5yG7-B-gDRRmOoeWdKIAvpG9FhdfObJX73KPuRqlTFW5j6Zv0Od4XxdBq3WFdF1ObXV0uNC8OiUfuTd_2VBvTPBfBq0Xik3evYLvg"/>
+<div class="hidden lg:flex flex-col leading-none">
+<span class="text-xs font-medium ops-text">Dr. Elena Vance</span>
+<span class="font-label text-[10px] ops-muted">OPS_MGR // L4</span>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Workspace Shell -->
+<div class="flex flex-1 min-h-[calc(100vh-3rem)]">
+<!-- SideNavBar (Shared Component) -->
+<aside class="hidden md:flex flex-col justify-between w-[220px] shrink-0 ops-panel border-r ops-border px-2 py-3 sticky top-12 h-[calc(100vh-3rem)]">
+<!-- Top Department Section -->
+<div class="flex flex-col gap-3">
+<div class="px-2.5 py-1.5 flex items-center justify-between">
+<div>
+<div class="font-headline font-bold text-xs ops-text tracking-tight">Departments</div>
+<div class="font-label text-[11px] ops-muted">Live Utilisation</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-status-emerald pulse-telemetry" title="Live Telemetry"></span>
+</div>
+<nav aria-label="Departments" class="flex flex-col gap-0.5">
+<a class="flex items-center justify-between py-2 rounded text-xs ops-muted pl-2.5 hover:ops-text hover:bg-background-dark active:scale-95 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-base">grid_view</span>
+<span>All Units</span>
+</span>
+<span class="font-label text-[11px]">74%</span>
+</a>
+<a class="flex items-center justify-between py-2 rounded text-xs ops-muted pl-2.5 hover:ops-text hover:bg-background-dark active:scale-95 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-base">monitor_heart</span>
+<span>ICU</span>
+</span>
+<span class="font-label text-[11px] status-amber">78%</span>
+</a>
+<a class="flex items-center justify-between py-2 rounded text-xs ops-muted pl-2.5 hover:ops-text hover:bg-background-dark active:scale-95 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-base">emergency</span>
+<span>ER</span>
+</span>
+<span class="font-label text-[11px] status-crimson">91%</span>
+</a>
+<a class="flex items-center justify-between py-2 rounded text-xs ops-muted pl-2.5 hover:ops-text hover:bg-background-dark active:scale-95 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-base">surgical</span>
+<span>Surgery</span>
+</span>
+<span class="font-label text-[11px]">68%</span>
+</a>
+<a class="flex items-center justify-between py-2 rounded text-xs ops-muted pl-2.5 hover:ops-text hover:bg-background-dark active:scale-95 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-base">cardiology</span>
+<span>Cardiology</span>
+</span>
+<span class="font-label text-[11px]">64%</span>
+</a>
+<a class="flex items-center justify-between py-2 rounded text-xs ops-muted pl-2.5 hover:ops-text hover:bg-background-dark active:scale-95 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-base">child_care</span>
+<span>Pediatrics</span>
+</span>
+<span class="font-label text-[11px] status-emerald">52%</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation (Analytics / AI Weekly Report Active) -->
+<div class="flex flex-col gap-0.5 pt-3 border-t ops-border">
+<a class="flex items-center gap-2.5 py-2 rounded text-xs ops-muted pl-2.5 hover:ops-text hover:bg-background-dark active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">inventory_2</span>
+<span>Equipment</span>
+</a>
+<a class="flex items-center justify-between py-2 rounded text-xs text-primary font-bold border-l-2 border-primary pl-2 bg-background-dark/60 active:scale-95 transition-all duration-150" href="#">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-base">analytics</span>
+<span>Analytics</span>
+</span>
+<span class="font-label text-[10px] px-1 py-0.5 rounded ops-elevated text-primary">AI</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 rounded text-xs ops-muted pl-2.5 hover:ops-text hover:bg-background-dark active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">history</span>
+<span>Audit Log</span>
+</a>
+<a class="flex items-center gap-2.5 py-2 rounded text-xs ops-muted pl-2.5 hover:ops-text hover:bg-background-dark active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base">settings</span>
+<span>Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-4 lg:p-6 flex flex-col gap-5 max-w-[1220px] mx-auto w-full">
+<!-- TOP COLLAPSIBLE DAILY INSIGHTS STRIP (Expanded) -->
+<section aria-label="Daily Insights Strip" class="ops-panel border ops-border rounded">
+<div class="flex items-center justify-between px-4 py-2.5 border-b ops-border">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-base">bolt</span>
+<h2 class="font-headline font-bold text-xs tracking-wide ops-text">DAILY TELEMETRY INSIGHTS</h2>
+<span class="font-label text-[11px] ops-muted">SYNC: 06:00 UTC // 3 ACTIVE SIGNALS</span>
+</div>
+<button class="flex items-center gap-1.5 text-xs font-label ops-muted hover:ops-text px-2 py-1 rounded hover:bg-background-dark transition-colors" id="toggle-insights-btn" type="button">
+<span id="toggle-insights-label">COLLAPSE</span>
+<span class="material-symbols-outlined text-base" id="toggle-insights-icon">expand_less</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3" id="insights-grid">
+<!-- Card 1: MORNING BRIEF -->
+<div class="ops-elevated border ops-border rounded p-3.5 flex flex-col justify-between gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] font-semibold text-primary tracking-wider">MORNING BRIEF</span>
+<span class="material-symbols-outlined text-primary text-base">monitoring</span>
+</div>
+<p class="text-xs ops-text leading-relaxed font-body">
+              ICU utilisation at <span class="font-label font-semibold status-blue">78%</span> (+14% vs 7d avg). <span class="font-label font-semibold status-emerald">28 assets</span> ready.
+            </p>
+<div class="flex items-center gap-2 pt-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-blue pulse-telemetry"></span>
+<span class="font-label text-[10px] ops-muted">TELEMETRY // NOMINAL</span>
+</div>
+</div>
+<!-- Card 2: FORGOTTEN EQUIPMENT (Amber border) -->
+<div class="ops-elevated border border-status-amber rounded p-3.5 flex flex-col justify-between gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] font-semibold status-amber tracking-wider">FORGOTTEN EQUIPMENT</span>
+<span class="material-symbols-outlined status-amber text-base">warning</span>
+</div>
+<p class="text-xs ops-text leading-relaxed font-body">
+              Portable Monitor D (<span class="font-label font-semibold text-primary">MT-RAD-002</span>) held <span class="font-label font-semibold status-amber">18h 40m</span> by Tech Arjun — flag for return.
+            </p>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label text-[10px] status-amber">SLA BREACH &gt; 12H</span>
+<button class="font-label text-[10px] px-2 py-0.5 rounded border border-status-amber status-amber hover:bg-background-dark transition-colors" type="button">FLAG RETURN</button>
+</div>
+</div>
+<!-- Card 3: REBALANCING SUGGESTION -->
+<div class="ops-elevated border ops-border rounded p-3.5 flex flex-col justify-between gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] font-semibold status-emerald tracking-wider">REBALANCING SUGGESTION</span>
+<span class="material-symbols-outlined status-emerald text-base">swap_horiz</span>
+</div>
+<p class="text-xs ops-text leading-relaxed font-body">
+              Move <span class="font-label font-semibold ops-text">2 idle Infusion Pumps</span> from General Ward (<span class="font-label">54%</span> util) to Emergency (<span class="font-label status-crimson">91%</span> util).
+            </p>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label text-[10px] ops-muted">CONFIDENCE: 94.2%</span>
+<button class="font-label text-[10px] px-2 py-0.5 rounded border ops-border text-primary hover:border-primary transition-colors" type="button">DISPATCH</button>
+</div>
+</div>
+</div>
+</section>
+<!-- MANAGER-ONLY WEEKLY DEEP ANALYSIS SECTION -->
+<section aria-label="Weekly Deep Analysis Engine" class="flex flex-col gap-4">
+<!-- Control Header Bar -->
+<div class="ops-panel border ops-border rounded p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex flex-col gap-2 flex-1">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-lg">neurology</span>
+<h1 class="font-headline font-bold text-sm tracking-wide ops-text">WEEKLY DEEP ANALYSIS ENGINE // MANAGER CLEARANCE</h1>
+<span class="font-label text-[11px] px-2 py-0.5 rounded ops-elevated border ops-border status-amber flex items-center gap-1.5">
+<span class="material-symbols-outlined text-xs">schedule</span>
+<span>NEXT RUN COOLDOWN: 05d 14h 22m</span>
+</span>
+</div>
+<!-- Live Progress Bar -->
+<div class="flex flex-col gap-1.5 max-w-2xl">
+<div class="flex items-center justify-between text-xs">
+<span class="font-label text-primary">74% — Synthesizing 63 asset logs &amp; 142 checkout events...</span>
+<span class="font-label ops-muted">WINDOW: OCT 14 – OCT 20</span>
+</div>
+<div class="w-full h-1.5 ops-canvas rounded overflow-hidden border ops-border">
+<div class="h-full bg-primary rounded" style="width: 74%;"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<button class="h-11 px-4 rounded border ops-border ops-elevated ops-muted font-headline font-semibold text-xs flex items-center gap-2 cursor-not-allowed opacity-70" disabled="" type="button">
+<span class="material-symbols-outlined text-base">lock_clock</span>
+<span>Run Weekly Analysis (Cooldown Active)</span>
+</button>
+</div>
+</div>
+<!-- REPORT VIEWER PANEL -->
+<div class="ops-panel border ops-border rounded grid grid-cols-1 lg:grid-cols-12 min-h-[640px]">
+<!-- Left: Table of Contents -->
+<aside class="lg:col-span-3 border-b lg:border-b-0 lg:border-r ops-border p-4 flex flex-col justify-between gap-6">
+<div class="flex flex-col gap-3">
+<div class="font-label text-[11px] ops-muted tracking-wider">REPORT INDEX // W42</div>
+<nav class="flex flex-col gap-1" id="report-toc">
+<a class="toc-link flex items-center gap-2 px-2.5 py-2 rounded text-xs font-medium text-primary ops-elevated border-l-2 border-primary" href="#sec-exec">
+<span class="font-label text-[11px]">01</span>
+<span>Executive Summary</span>
+</a>
+<a class="toc-link flex items-center gap-2 px-2.5 py-2 rounded text-xs font-medium ops-muted hover:ops-text hover:bg-background-dark transition-colors" href="#sec-util">
+<span class="font-label text-[11px]">02</span>
+<span>Department Utilisation</span>
+</a>
+<a class="toc-link flex items-center gap-2 px-2.5 py-2 rounded text-xs font-medium ops-muted hover:ops-text hover:bg-background-dark transition-colors" href="#sec-maint">
+<span class="font-label text-[11px]">03</span>
+<span>Maintenance Bottlenecks</span>
+</a>
+<a class="toc-link flex items-center gap-2 px-2.5 py-2 rounded text-xs font-medium ops-muted hover:ops-text hover:bg-background-dark transition-colors" href="#sec-rec">
+<span class="font-label text-[11px]">04</span>
+<span>Recommendations</span>
+</a>
+</nav>
+</div>
+<div class="flex flex-col gap-3 pt-4 border-t ops-border">
+<div class="ops-elevated border ops-border rounded p-3 flex flex-col gap-1">
+<span class="font-label text-[10px] ops-muted">REPORT HASH</span>
+<span class="font-label text-xs ops-text">MT-W42-9F8A2C</span>
+<span class="font-label text-[10px] status-emerald">VERIFIED // CLINICAL OPS</span>
+</div>
+<button class="h-11 w-full px-4 rounded bg-primary text-background-dark font-headline font-bold text-xs flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all duration-150" id="export-btn" type="button">
+<span class="material-symbols-outlined text-base">download</span>
+<span>Export PDF / Markdown</span>
+</button>
+</div>
+</aside>
+<!-- Right: Formatted Clinical Ops Report -->
+<div class="lg:col-span-9 p-6 lg:p-8 flex flex-col gap-8 ops-scrollbar overflow-y-auto">
+<!-- 01. Executive Summary -->
+<article class="flex flex-col gap-3 scroll-mt-16" id="sec-exec">
+<div class="flex items-center justify-between border-b ops-border pb-2">
+<h2 class="font-headline font-bold text-base ops-text flex items-center gap-2">
+<span class="font-label text-xs text-primary">01 //</span>
+<span>Executive Summary</span>
+</h2>
+<span class="font-label text-[11px] ops-muted">WEEK 42 TELEMETRY</span>
+</div>
+<p class="text-sm ops-text leading-relaxed font-body">
+                Hospital-wide biomedical asset utilisation averaged <span class="font-label font-semibold text-primary">74.2%</span> across 63 tracked critical-care devices and 142 verified checkout events. Emergency (<span class="font-label status-crimson">91%</span>) and ICU (<span class="font-label status-amber">78%</span>) operated near peak capacity thresholds, while General Ward (<span class="font-label status-emerald">54%</span>) maintained surplus infusion and monitoring capacity.
+              </p>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+<div class="ops-elevated border ops-border rounded p-3">
+<div class="font-label text-[10px] ops-muted">FLEET AVAILABILITY</div>
+<div class="font-label text-xl font-bold status-emerald mt-1">88.9%</div>
+</div>
+<div class="ops-elevated border ops-border rounded p-3">
+<div class="font-label text-[10px] ops-muted">AVG CHECKOUT DURATION</div>
+<div class="font-label text-xl font-bold status-blue mt-1">06h 18m</div>
+</div>
+<div class="ops-elevated border ops-border rounded p-3">
+<div class="font-label text-[10px] ops-muted">UNRETURNED &gt; 12H</div>
+<div class="font-label text-xl font-bold status-amber mt-1">03 ASSETS</div>
+</div>
+</div>
+</article>
+<!-- 02. Department Utilisation (CSS Bar Charts across all 6 departments) -->
+<article class="flex flex-col gap-4 scroll-mt-16" id="sec-util">
+<div class="flex items-center justify-between border-b ops-border pb-2">
+<h2 class="font-headline font-bold text-base ops-text flex items-center gap-2">
+<span class="font-label text-xs text-primary">02 //</span>
+<span>Department Utilisation</span>
+</h2>
+<span class="font-label text-[11px] ops-muted">6 CLINICAL UNITS</span>
+</div>
+<div class="ops-elevated border ops-border rounded p-4 flex flex-col gap-3.5">
+<!-- ICU -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-xs">
+<span class="font-medium ops-text">ICU</span>
+<span class="font-label status-amber">78% (18/23 assets)</span>
+</div>
+<div class="w-full h-2.5 ops-canvas rounded overflow-hidden border ops-border">
+<div class="h-full bg-status-amber rounded" style="width: 78%;"></div>
+</div>
+</div>
+<!-- Emergency -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-xs">
+<span class="font-medium ops-text">Emergency</span>
+<span class="font-label status-crimson">91% (21/23 assets)</span>
+</div>
+<div class="w-full h-2.5 ops-canvas rounded overflow-hidden border ops-border">
+<div class="h-full bg-status-crimson rounded" style="width: 91%;"></div>
+</div>
+</div>
+<!-- Operation Theatre -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-xs">
+<span class="font-medium ops-text">Operation Theatre</span>
+<span class="font-label status-blue">68% (15/22 assets)</span>
+</div>
+<div class="w-full h-2.5 ops-canvas rounded overflow-hidden border ops-border">
+<div class="h-full bg-status-blue rounded" style="width: 68%;"></div>
+</div>
+</div>
+<!-- General Ward -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-xs">
+<span class="font-medium ops-text">General Ward</span>
+<span class="font-label status-emerald">54% (13/24 assets)</span>
+</div>
+<div class="w-full h-2.5 ops-canvas rounded overflow-hidden border ops-border">
+<div class="h-full bg-status-emerald rounded" style="width: 54%;"></div>
+</div>
+</div>
+<!-- Maternity Ward -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-xs">
+<span class="font-medium ops-text">Maternity Ward</span>
+<span class="font-label status-emerald">61% (11/18 assets)</span>
+</div>
+<div class="w-full h-2.5 ops-canvas rounded overflow-hidden border ops-border">
+<div class="h-full bg-status-emerald rounded" style="width: 61%;"></div>
+</div>
+</div>
+<!-- Radiology -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-xs">
+<span class="font-medium ops-text">Radiology</span>
+<span class="font-label status-blue">72% (13/18 assets)</span>
+</div>
+<div class="w-full h-2.5 ops-canvas rounded overflow-hidden border ops-border">
+<div class="h-full bg-status-blue rounded" style="width: 72%;"></div>
+</div>
+</div>
+</div>
+</article>
+<!-- 03. Maintenance Bottlenecks -->
+<article class="flex flex-col gap-3 scroll-mt-16" id="sec-maint">
+<div class="flex items-center justify-between border-b ops-border pb-2">
+<h2 class="font-headline font-bold text-base ops-text flex items-center gap-2">
+<span class="font-label text-xs text-primary">03 //</span>
+<span>Maintenance Bottlenecks</span>
+</h2>
+<span class="font-label text-[11px] status-amber">MTTR: 04h 42m</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<div class="ops-elevated border ops-border rounded p-3.5 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label text-xs text-primary">MT-ICU-003 // Ventilator Servo-U</span>
+<span class="font-label text-[11px] status-crimson">OUT OF ORDER</span>
+</div>
+<p class="text-xs ops-muted leading-relaxed">
+                    Awaiting O2 sensor calibration module. Downtime: <span class="font-label ops-text">14h 15m</span>.
+                  </p>
+</div>
+<div class="ops-elevated border ops-border rounded p-3.5 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label text-xs text-primary">MT-ER-011 // Defibrillator X-Series</span>
+<span class="font-label text-[11px] status-amber">PM OVERDUE</span>
+</div>
+<p class="text-xs ops-muted leading-relaxed">
+                    Battery cycle threshold reached (412/400). Scheduled for Biomed Bay 2.
+                  </p>
+</div>
+</div>
+</article>
+<!-- 04. Recommendations -->
+<article class="flex flex-col gap-3 scroll-mt-16" id="sec-rec">
+<div class="flex items-center justify-between border-b ops-border pb-2">
+<h2 class="font-headline font-bold text-base ops-text flex items-center gap-2">
+<span class="font-label text-xs text-primary">04 //</span>
+<span>Recommendations</span>
+</h2>
+<span class="font-label text-[11px] status-emerald">3 ACTIONABLE ITEMS</span>
+</div>
+<ul class="flex flex-col gap-2.5 text-xs ops-text font-body">
+<li class="ops-elevated border ops-border rounded p-3 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-base mt-0.5">arrow_right</span>
+<span><strong class="font-headline">Rebalance Infusion Pumps:</strong> Transfer 2 idle units from General Ward (<span class="font-label">54%</span>) to Emergency (<span class="font-label status-crimson">91%</span>) prior to 18:00 shift change.</span>
+</li>
+<li class="ops-elevated border ops-border rounded p-3 flex items-start gap-2.5">
+<span class="material-symbols-outlined status-amber text-base mt-0.5">arrow_right</span>
+<span><strong class="font-headline">Enforce 12h Checkout SLA:</strong> Trigger automated pager alert for <span class="font-label text-primary">MT-RAD-002</span> held by Tech Arjun (<span class="font-label status-amber">18h 40m</span>).</span>
+</li>
+<li class="ops-elevated border ops-border rounded p-3 flex items-start gap-2.5">
+<span class="material-symbols-outlined status-emerald text-base mt-0.5">arrow_right</span>
+<span><strong class="font-headline">Pre-stock O2 Sensors:</strong> Increase Biomed Bay 2 par level by 4 units to cut Ventilator MTTR below <span class="font-label">02h 30m</span>.</span>
+</li>
+</ul>
+</article>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+    // Collapsible Daily Insights Strip
+    const toggleBtn = document.getElementById('toggle-insights-btn');
+    const insightsGrid = document.getElementById('insights-grid');
+    const toggleLabel = document.getElementById('toggle-insights-label');
+    const toggleIcon = document.getElementById('toggle-insights-icon');
+
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = insightsGrid.classList.toggle('hidden');
+      toggleLabel.textContent = isHidden ? 'EXPAND' : 'COLLAPSE';
+      toggleIcon.textContent = isHidden ? 'expand_more' : 'expand_less';
+    });
+
+    // Report TOC active state
+    const tocLinks = document.querySelectorAll('.toc-link');
+    tocLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        tocLinks.forEach(l => {
+          l.classList.remove('text-primary', 'ops-elevated', 'border-l-2', 'border-primary');
+          l.classList.add('ops-muted');
+        });
+        link.classList.remove('ops-muted');
+        link.classList.add('text-primary', 'ops-elevated', 'border-l-2', 'border-primary');
+      });
+    });
+
+    // Export feedback
+    const exportBtn = document.getElementById('export-btn');
+    exportBtn.addEventListener('click', () => {
+      const original = exportBtn.innerHTML;
+      exportBtn.innerHTML = '<span class="material-symbols-outlined text-base">check</span><span>Exported MT-W42.md</span>';
+      setTimeout(() => {
+        exportBtn.innerHTML = original;
+      }, 2000);
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

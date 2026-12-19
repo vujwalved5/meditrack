@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Sign in to Floor Map</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Public+Sans:wght@400;600;700&amp;family=Roboto+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0F766E",
+            "background-light": "#f6f8f8",
+            "background-dark": "#112120",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-code {
+      font-family: 'Google Sans Mono', 'Roboto Mono', monospace;
+    }
+    .blueprint-grid {
+      background-color: #F4F7F9;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.45) 1px, transparent 1px),
+        linear-gradient(to right, rgba(203, 213, 225, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.2) 1px, transparent 1px);
+      background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+    }
+    .dark .blueprint-grid {
+      background-color: #112120;
+      background-image:
+        linear-gradient(to right, rgba(51, 65, 85, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(51, 65, 85, 0.45) 1px, transparent 1px),
+        linear-gradient(to right, rgba(51, 65, 85, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(51, 65, 85, 0.2) 1px, transparent 1px);
+      background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+    }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col lg:flex-row">
+<!-- LEFT BRAND PANEL (55% width on desktop) -->
+<section class="w-full lg:w-[55%] blueprint-grid border-b lg:border-b-0 lg:border-r border-slate-300 dark:border-slate-700 p-8 lg:p-14 flex flex-col justify-between relative overflow-hidden">
+<!-- Top Brand & Blueprint Coordinate Tag -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-xl">medical_services</span>
+</div>
+<span class="font-heading text-xl font-bold tracking-tight text-slate-900 dark:text-white">MediTrack</span>
+</div>
+<div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-xs font-code text-slate-600 dark:text-slate-300">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>WING A-F · LIVE TELEMETRY</span>
+</div>
+</div>
+<!-- Architectural Hospital Floor-Plan Illustration -->
+<div class="my-8 lg:my-6 w-full max-w-2xl mx-auto">
+<div class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-5 shadow-sm">
+<div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200 dark:border-slate-800">
+<span class="font-code text-xs text-slate-500 dark:text-slate-400">FLOOR 02 · CLINICAL ASSET MAP</span>
+<span class="font-code text-xs text-primary font-medium">SCALE 1:250</span>
+</div>
+<svg aria-label="Architectural hospital floor plan showing ICU, General Ward, and Emergency bays with equipment pins" class="w-full h-auto" role="img" viewbox="0 0 640 360">
+<!-- Outer Structural Walls -->
+<rect fill="#FFFFFF" height="328" rx="4" stroke="#CBD5E1" stroke-width="2" width="608" x="16" y="16"></rect>
+<!-- ICU Wing (Top Left) -->
+<rect fill="#E0F2FE" height="148" rx="3" stroke="#0F766E" stroke-width="1.5" width="240" x="28" y="28"></rect>
+<line stroke="#0F766E" stroke-dasharray="4 3" stroke-width="1" x1="108" x2="108" y1="28" y2="176"></line>
+<line stroke="#0F766E" stroke-dasharray="4 3" stroke-width="1" x1="188" x2="188" y1="28" y2="176"></line>
+<text fill="#0F766E" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" x="40" y="48">ICU WING</text>
+<text fill="#475569" font-family="Roboto Mono, monospace" font-size="9" x="40" y="63">BAYS 01–06</text>
+<!-- General Ward (Top Right) -->
+<rect fill="#ECFDF5" height="148" rx="3" stroke="#0F766E" stroke-width="1.5" width="324" x="288" y="28"></rect>
+<line stroke="#0F766E" stroke-dasharray="4 3" stroke-width="1" x1="396" x2="396" y1="28" y2="176"></line>
+<line stroke="#0F766E" stroke-dasharray="4 3" stroke-width="1" x1="504" x2="504" y1="28" y2="176"></line>
+<text fill="#0F766E" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" x="302" y="48">GENERAL WARD</text>
+<text fill="#475569" font-family="Roboto Mono, monospace" font-size="9" x="302" y="63">BAYS 07–14</text>
+<!-- Central Corridor -->
+<rect fill="#F8FAFC" height="32" stroke="#CBD5E1" stroke-width="1" width="584" x="28" y="188"></rect>
+<text fill="#64748B" font-family="Roboto Mono, monospace" font-size="9" letter-spacing="2" x="255" y="208">MAIN CLINICAL CORRIDOR</text>
+<!-- Emergency Wing (Bottom Left) -->
+<rect fill="#FEE2E2" height="100" rx="3" stroke="#0F766E" stroke-width="1.5" width="340" x="28" y="232"></rect>
+<line stroke="#0F766E" stroke-dasharray="4 3" stroke-width="1" x1="142" x2="142" y1="232" y2="332"></line>
+<line stroke="#0F766E" stroke-dasharray="4 3" stroke-width="1" x1="256" x2="256" y1="232" y2="332"></line>
+<text fill="#991B1B" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" x="40" y="252">EMERGENCY</text>
+<text fill="#7F1D1D" font-family="Roboto Mono, monospace" font-size="9" x="40" y="267">TRAUMA BAYS 1–3</text>
+<!-- Radiology / Support (Bottom Right) -->
+<rect fill="#F8FAFC" height="100" rx="3" stroke="#CBD5E1" stroke-width="1.5" width="224" x="388" y="232"></rect>
+<text fill="#334155" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" x="402" y="252">RADIOLOGY &amp; LAB</text>
+<text fill="#64748B" font-family="Roboto Mono, monospace" font-size="9" x="402" y="267">IMAGING SUITE</text>
+<!-- Pin 1: MT-ICU-003 Available (Teal Circle) -->
+<g transform="translate(148, 112)">
+<circle cx="0" cy="0" fill="#0D9488" r="11" stroke="#FFFFFF" stroke-width="2"></circle>
+<path d="M-4 0 L-1 3 L4 -3" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<rect fill="#FFFFFF" height="24" rx="12" stroke="#0D9488" stroke-width="1.5" width="128" x="16" y="-14"></rect>
+<text fill="#0F172A" font-family="Roboto Mono, monospace" font-size="10" font-weight="600" x="26" y="2">MT-ICU-003 Available</text>
+</g>
+<!-- Pin 2: General Ward Pump (Cobalt Rounded Square) -->
+<g transform="translate(450, 118)">
+<rect fill="#2563EB" height="20" rx="5" stroke="#FFFFFF" stroke-width="2" width="20" x="-10" y="-10"></rect>
+<circle cx="0" cy="0" fill="none" r="4" stroke="#FFFFFF" stroke-width="1.8"></circle>
+<rect fill="#FFFFFF" height="24" rx="12" stroke="#2563EB" stroke-width="1.5" width="96" x="16" y="-12"></rect>
+<text fill="#0F172A" font-family="Roboto Mono, monospace" font-size="10" font-weight="600" x="26" y="3">MT-GW-014</text>
+</g>
+<!-- Pin 3: ER Trauma 2 (Amber Diamond) -->
+<g transform="translate(198, 294)">
+<polygon fill="#D97706" points="0,-12 12,0 0,12 -12,0" stroke="#FFFFFF" stroke-width="2"></polygon>
+<line stroke="#FFFFFF" stroke-linecap="round" stroke-width="2" x1="0" x2="0" y1="-4" y2="2"></line>
+<circle cx="0" cy="5.5" fill="#FFFFFF" r="1"></circle>
+<rect fill="#FFFFFF" height="24" rx="12" stroke="#D97706" stroke-width="1.5" width="100" x="16" y="-12"></rect>
+<text fill="#0F172A" font-family="Roboto Mono, monospace" font-size="10" font-weight="600" x="26" y="3">ER Trauma 2</text>
+</g>
+</svg>
+</div>
+</div>
+<!-- Headline & Subtext -->
+<div class="max-w-xl">
+<h1 class="font-heading text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+        Spatial clarity for every clinical device.
+      </h1>
+<p class="mt-3 text-base lg:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+        Locate ventilators, pumps, and monitors across 6 hospital wings in 3 seconds.
+      </p>
+</div>
+</section>
+<!-- RIGHT FORM PANEL (45% width on desktop) -->
+<section class="w-full lg:w-[45%] bg-background-light dark:bg-background-dark p-6 sm:p-10 lg:p-16 flex flex-col justify-center items-center">
+<div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-8 shadow-sm">
+<!-- MediTrack Architectural Cross-Pin Mark & Heading -->
+<div class="mb-7">
+<div class="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-primary/10 text-primary mb-4 border border-primary/20">
+<span class="material-symbols-outlined text-2xl">location_on</span>
+</div>
+<h2 class="font-heading text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+          Sign in to MediTrack
+        </h2>
+<p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+          Enter your hospital credentials to access the live floor map.
+        </p>
+</div>
+<!-- Login Form -->
+<form action="#" class="space-y-5" method="POST" onsubmit="event.preventDefault();">
+<!-- Email Field -->
+<div>
+<label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5" for="email">
+            Hospital Email
+          </label>
+<input class="w-full h-11 px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm" id="email" name="email" placeholder="priya.sharma@hospital.org" required="" type="email" value="priya.sharma@hospital.org"/>
+</div>
+<!-- Password Field with Visibility Toggle -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="block text-sm font-medium text-slate-700 dark:text-slate-300" for="password">
+              Password
+            </label>
+<a class="text-xs font-medium text-primary hover:underline" href="#">
+              Forgot password?
+            </a>
+</div>
+<div class="relative">
+<input class="w-full h-11 pl-3.5 pr-11 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm" id="password" name="password" required="" type="password" value="••••••••••••"/>
+<button aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 w-11 h-11 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200" id="togglePassword" type="button">
+<span class="material-symbols-outlined text-xl" id="togglePasswordIcon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Remember this workstation (44px touch target) -->
+<div class="flex items-center">
+<label class="inline-flex items-center min-h-[44px] cursor-pointer select-none" for="remember">
+<input class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-primary focus:ring-primary" id="remember" name="remember" type="checkbox"/>
+<span class="ml-2.5 text-sm text-slate-700 dark:text-slate-300">
+              Remember this workstation
+            </span>
+</label>
+</div>
+<!-- Primary Action Button (44px height) -->
+<button class="w-full h-11 bg-primary hover:opacity-95 active:scale-[0.99] transition-all text-white font-semibold text-sm rounded-lg flex items-center justify-center gap-2 shadow-sm" type="submit">
+<span>Sign In to Floor Map</span>
+<span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+</form>
+<!-- Calm Footer with Light/Dark Toggle -->
+<div class="mt-7 pt-5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Staff · Senior Doctor · Manager access managed via hospital directory
+        </p>
+<button aria-label="Toggle Light/Dark mode" class="shrink-0 w-11 h-11 rounded-lg border border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" id="themeToggle" type="button">
+<span class="material-symbols-outlined text-xl" id="themeIcon">dark_mode</span>
+</button>
+</div>
+</div>
+</section>
+<script>
+    // Password visibility toggle
+    const togglePasswordBtn = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      togglePasswordIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+    });
+
+    // Light/Dark mode toggle
+    const themeToggleBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const htmlEl = document.documentElement;
+
+    themeToggleBtn.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

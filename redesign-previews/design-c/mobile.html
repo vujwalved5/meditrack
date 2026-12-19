@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Status Board</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Outfit:wght@600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2E44E6",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111321",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'DM Sans', 'Public Sans', sans-serif;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Outfit', 'Public Sans', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light text-stone-900 antialiased">
+<div class="max-w-[390px] mx-auto min-h-screen bg-background-light relative pb-32 shadow-sm">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-background-light/95 backdrop-blur-sm px-4 py-3 flex justify-between items-center shadow-sm">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined">medical_services</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-heading text-xl font-extrabold tracking-tight text-stone-900">MediTrack</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+<span class="w-1.5 h-1.5 rounded-full bg-green-600 animate-pulse"></span>
+            Live
+          </span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="Notifications" class="relative min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center text-stone-700 hover:bg-stone-200/60 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2.5 right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-bold flex items-center justify-center">4</span>
+</button>
+<button aria-label="User Profile Priya" class="min-h-[48px] flex items-center gap-1.5 pl-1 pr-2 rounded-full hover:bg-stone-200/60 active:scale-95 transition-all duration-150" type="button">
+<div class="w-8 h-8 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">P</div>
+<span class="text-xs font-semibold text-stone-800">Priya</span>
+</button>
+</div>
+</header>
+<main class="px-4 pt-4 space-y-5">
+<!-- Pinned "NEEDS YOU NOW" Urgent Card -->
+<section aria-label="Urgent Triage Request" class="bg-white rounded-xl border-2 border-red-600 p-4 shadow-sm space-y-3.5" id="urgent-card">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold tracking-wide">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">warning</span>
+            NEEDS YOU NOW
+          </span>
+<span class="text-xs font-medium text-stone-500">Just now</span>
+</div>
+<div>
+<h1 class="font-heading text-base font-bold text-stone-900 leading-snug">
+            URGENT · Ventilator for ER Bay 2 (Dr. Mehta)
+          </h1>
+<p class="text-xs text-stone-600 mt-1">Priority dispatch requested from ICU Reserve</p>
+</div>
+<div class="grid grid-cols-2 gap-2.5 pt-1">
+<button class="min-h-[48px] w-full rounded-lg bg-primary text-white font-semibold text-sm flex items-center justify-center gap-1.5 hover:bg-primary/90 active:scale-95 transition-all duration-150 shadow-sm" onclick="handleUrgentAction('approved')" type="button">
+<span class="material-symbols-outlined text-lg">check_circle</span>
+            Approve
+          </button>
+<button class="min-h-[48px] w-full rounded-lg border border-stone-300 bg-white text-stone-700 font-semibold text-sm flex items-center justify-center gap-1.5 hover:bg-stone-50 active:scale-95 transition-all duration-150" onclick="handleUrgentAction('rejected')" type="button">
+<span class="material-symbols-outlined text-lg">close</span>
+            Reject
+          </button>
+</div>
+</section>
+<!-- Status Segmented Swimlane Tabs & Department Filter Pills -->
+<section aria-label="Status Filters" class="space-y-3">
+<!-- Segmented Swimlane Tabs -->
+<div class="bg-stone-200/70 p-1 rounded-xl grid grid-cols-3 gap-1" role="tablist">
+<button aria-selected="false" class="status-tab min-h-[48px] rounded-lg px-2 py-1.5 flex flex-col items-center justify-center text-stone-600 hover:bg-white/60 transition-all duration-150" data-status="available" onclick="selectStatusTab('available')" role="tab" type="button">
+<div class="flex items-center gap-1 text-xs font-semibold">
+<span class="material-symbols-outlined text-base text-green-600">check_circle</span>
+<span>Available</span>
+</div>
+<span class="text-xs font-bold text-stone-800">28</span>
+</button>
+<button aria-selected="true" class="status-tab min-h-[48px] rounded-lg px-2 py-1.5 flex flex-col items-center justify-center bg-white text-primary shadow-sm transition-all duration-150" data-status="in_use" onclick="selectStatusTab('in_use')" role="tab" type="button">
+<div class="flex items-center gap-1 text-xs font-semibold">
+<span class="material-symbols-outlined text-base text-primary">schedule</span>
+<span>In Use</span>
+</div>
+<span class="text-xs font-bold text-primary">29</span>
+</button>
+<button aria-selected="false" class="status-tab min-h-[48px] rounded-lg px-2 py-1.5 flex flex-col items-center justify-center text-stone-600 hover:bg-white/60 transition-all duration-150" data-status="attention" onclick="selectStatusTab('attention')" role="tab" type="button">
+<div class="flex items-center gap-1 text-xs font-semibold">
+<span class="material-symbols-outlined text-base text-red-600">error</span>
+<span>Attention</span>
+</div>
+<span class="text-xs font-bold text-stone-800">6</span>
+</button>
+</div>
+<!-- Horizontal Department Filter Pills -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+<button class="dept-pill min-h-[40px] px-4 rounded-full text-xs font-semibold bg-primary text-white shrink-0 transition-all duration-150 active:scale-95" data-dept="All" onclick="selectDept('All')" type="button">All</button>
+<button class="dept-pill min-h-[40px] px-4 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200 shrink-0 hover:bg-stone-100 transition-all duration-150 active:scale-95" data-dept="ICU" onclick="selectDept('ICU')" type="button">ICU</button>
+<button class="dept-pill min-h-[40px] px-4 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200 shrink-0 hover:bg-stone-100 transition-all duration-150 active:scale-95" data-dept="ER" onclick="selectDept('ER')" type="button">ER</button>
+<button class="dept-pill min-h-[40px] px-4 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200 shrink-0 hover:bg-stone-100 transition-all duration-150 active:scale-95" data-dept="OT" onclick="selectDept('OT')" type="button">OT</button>
+</div>
+</section>
+<!-- Large Tactile Bento Cards List -->
+<section aria-label="Equipment Status Cards" class="space-y-3.5">
+<!-- Card 1: Ventilator B -->
+<article class="equipment-card bg-white rounded-xl p-4 shadow-sm border border-stone-200/80 space-y-3.5" data-dept="ICU">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h2 class="font-heading text-base font-bold text-stone-900">Ventilator B · MT-ICU-003</h2>
+<p class="text-xs text-stone-500 mt-0.5">Critical Care Respiratory</p>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold shrink-0">
+<span class="material-symbols-outlined text-sm">schedule</span>
+              In Use · 04h 18m
+            </span>
+</div>
+<div class="grid grid-cols-2 gap-2 bg-stone-100/80 rounded-lg p-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-base text-stone-500">location_on</span>
+<div>
+<p class="text-[11px] text-stone-500 leading-none">Room</p>
+<p class="text-xs font-semibold text-stone-900 mt-0.5">ICU, Bed 4</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-base text-stone-500">person</span>
+<div>
+<p class="text-[11px] text-stone-500 leading-none">Holder</p>
+<p class="text-xs font-semibold text-stone-900 mt-0.5">Nurse Priya</p>
+</div>
+</div>
+</div>
+<button class="min-h-[48px] w-full rounded-lg border border-stone-300 bg-white text-stone-900 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-stone-50 active:scale-95 transition-all duration-150" onclick="toggleCardAction(this, 'Released')" type="button">
+<span class="material-symbols-outlined text-lg">logout</span>
+            Release
+          </button>
+</article>
+<!-- Card 2: Infusion Pump C -->
+<article class="equipment-card bg-white rounded-xl p-4 shadow-sm border border-stone-200/80 space-y-3.5" data-dept="All">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h2 class="font-heading text-base font-bold text-stone-900">Infusion Pump C · MT-MAT-007</h2>
+<p class="text-xs text-stone-500 mt-0.5">Volumetric IV Delivery</p>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-100 text-green-800 text-xs font-semibold shrink-0">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+              Available
+            </span>
+</div>
+<div class="bg-stone-100/80 rounded-lg p-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-base text-stone-500">inventory_2</span>
+<div>
+<p class="text-[11px] text-stone-500 leading-none">Location</p>
+<p class="text-xs font-semibold text-stone-900 mt-0.5">Maternity Storage</p>
+</div>
+</div>
+<button class="min-h-[48px] w-full rounded-lg bg-primary text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-primary/90 active:scale-95 transition-all duration-150 shadow-sm" onclick="toggleCardAction(this, 'Checked Out')" type="button">
+<span class="material-symbols-outlined text-lg">qr_code_2</span>
+            Check Out
+          </button>
+</article>
+</section>
+</main>
+<!-- Giant Floating Scan QR Button (56px height, thumb-reach) -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 w-full max-w-[390px] px-4 pointer-events-none z-40 flex justify-end">
+<button class="pointer-events-auto h-[56px] px-5 rounded-full bg-primary text-white font-semibold text-sm shadow-lg flex items-center gap-2 hover:bg-primary/90 active:scale-95 transition-all duration-150" onclick="triggerScanFeedback()" type="button">
+<span class="material-symbols-outlined text-xl">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+</div>
+<!-- BottomNavBar (Shared Component) -->
+<nav aria-label="Main Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-background-light rounded-t-xl shadow-lg flex justify-around items-center px-2 py-2">
+<a class="flex flex-col items-center justify-center bg-primary/10 text-primary rounded-full px-4 py-1.5 min-h-[48px] active:scale-95 transition-all duration-150" href="#board">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-xs font-medium mt-0.5">Board</span>
+</a>
+<a class="relative flex flex-col items-center justify-center text-stone-600 hover:bg-stone-200/60 rounded-full px-4 py-1.5 min-h-[48px] active:scale-95 transition-all duration-150" href="#inbox">
+<span class="material-symbols-outlined text-xl">inbox</span>
+<span class="absolute top-1 right-3 min-w-[16px] h-[16px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">4</span>
+<span class="text-xs font-medium mt-0.5">Inbox</span>
+</a>
+<a class="flex flex-col items-center justify-center text-stone-600 hover:bg-stone-200/60 rounded-full px-4 py-1.5 min-h-[48px] active:scale-95 transition-all duration-150" href="#audit">
+<span class="material-symbols-outlined text-xl">fact_check</span>
+<span class="text-xs font-medium mt-0.5">Audit</span>
+</a>
+<a class="flex flex-col items-center justify-center text-stone-600 hover:bg-stone-200/60 rounded-full px-4 py-1.5 min-h-[48px] active:scale-95 transition-all duration-150" href="#insights">
+<span class="material-symbols-outlined text-xl">insights</span>
+<span class="text-xs font-medium mt-0.5">Insights</span>
+</a>
+</nav>
+</div>
+<script>
+    function handleUrgentAction(action) {
+      const card = document.getElementById('urgent-card');
+      if (!card) return;
+      card.innerHTML = `
+        <div class="flex items-center justify-between py-1">
+          <div class="flex items-center gap-2 text-sm font-semibold ${action === 'approved' ? 'text-primary' : 'text-stone-600'}">
+            <span class="material-symbols-outlined">${action === 'approved' ? 'check_circle' : 'cancel'}</span>
+            <span>Request ${action === 'approved' ? 'Approved — Dispatched to ER Bay 2' : 'Rejected'}</span>
+          </div>
+        </div>
+      `;
+      card.classList.remove('border-red-600');
+      card.classList.add('border-stone-200');
+    }
+
+    function selectStatusTab(status) {
+      document.querySelectorAll('.status-tab').forEach(tab => {
+        const isSelected = tab.dataset.status === status;
+        tab.setAttribute('aria-selected', isSelected);
+        if (isSelected) {
+          tab.classList.add('bg-white', 'text-primary', 'shadow-sm');
+          tab.classList.remove('text-stone-600');
+        } else {
+          tab.classList.remove('bg-white', 'text-primary', 'shadow-sm');
+          tab.classList.add('text-stone-600');
+        }
+      });
+    }
+
+    function selectDept(dept) {
+      document.querySelectorAll('.dept-pill').forEach(pill => {
+        const isSelected = pill.dataset.dept === dept;
+        if (isSelected) {
+          pill.classList.add('bg-primary', 'text-white');
+          pill.classList.remove('bg-white', 'text-stone-700', 'border', 'border-stone-200');
+        } else {
+          pill.classList.remove('bg-primary', 'text-white');
+          pill.classList.add('bg-white', 'text-stone-700', 'border', 'border-stone-200');
+        }
+      });
+
+      document.querySelectorAll('.equipment-card').forEach(card => {
+        if (dept === 'All' || card.dataset.dept === dept) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function toggleCardAction(btn, label) {
+      btn.innerHTML = `<span class="material-symbols-outlined text-lg">check</span> ${label}`;
+      btn.disabled = true;
+      btn.classList.add('opacity-75');
+    }
+
+    function triggerScanFeedback() {
+      alert('QR Scanner ready — point camera at MediTrack asset tag.');
+    }
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

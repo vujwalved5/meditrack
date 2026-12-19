@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Staff &amp; Permissions</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0F766E",
+            "background-light": "#f6f8f8",
+            "background-dark": "#112120",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F7F9;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #0F172A;
+    }
+    h1, h2, h3, .font-headline {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+<!-- 1. TOP WAYFINDING BAR -->
+<header class="sticky top-0 z-30 bg-white border-b border-slate-300 w-full">
+<div class="flex items-center justify-between w-full px-6 h-16 max-w-[1440px] mx-auto">
+<!-- Left: Logo + Nav Links -->
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[20px]">medical_services</span>
+</div>
+<span class="font-headline text-xl font-bold tracking-tight text-slate-900">MediTrack</span>
+</a>
+<nav class="hidden md:flex items-center gap-6 h-16">
+<a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors h-full flex items-center" href="#">Map View</a>
+<a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors h-full flex items-center" href="#">List View</a>
+<a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors h-full flex items-center" href="#">Requests</a>
+<a class="text-sm font-semibold text-primary border-b-2 border-primary h-full flex items-center" href="#">Users / Directory</a>
+<a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors h-full flex items-center" href="#">Audit Log</a>
+</nav>
+</div>
+<!-- Right: Primary Action + Icons + Profile -->
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-2 bg-primary hover:opacity-95 active:scale-95 transition-all text-white text-sm font-semibold px-4 h-10 rounded-lg" type="button">
+<span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+<button aria-label="Notifications" class="relative w-10 h-10 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-rose-600"></span>
+</button>
+<button aria-label="Toggle dark mode" class="w-10 h-10 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+</button>
+<div class="h-6 w-px bg-slate-200 mx-1"></div>
+<div class="flex items-center gap-2.5 pl-1">
+<div class="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-headline font-bold text-xs">
+            DR
+          </div>
+<span class="text-sm font-medium text-slate-700 hidden sm:inline">Dr. Rao · Manager</span>
+</div>
+</div>
+</div>
+</header>
+<!-- MAIN CONTENT CONTAINER -->
+<main class="max-w-[1440px] mx-auto px-6 py-8">
+<!-- 2. PAGE HEADER -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+<div>
+<h1 class="font-headline text-2xl font-bold text-slate-900 tracking-tight">Staff &amp; Permissions</h1>
+<p class="text-sm text-slate-500 mt-1">Manage hospital personnel, role-based access, and wing assignments.</p>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-medium text-slate-700">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-mono-code font-semibold text-slate-900">18</span> Active Staff
+        </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-medium text-slate-700">
+<span class="font-mono-code font-semibold text-slate-900">2</span> Managers
+        </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-medium text-slate-700">
+<span class="font-mono-code font-semibold text-slate-900">4</span> Senior Doctors
+        </span>
+</div>
+</div>
+<!-- 3. 2-COLUMN ARCHITECTURAL LAYOUT -->
+<div class="flex flex-col lg:flex-row gap-6 items-start">
+<!-- LEFT COLUMN (36% width): Add Staff Member Form Card -->
+<section class="w-full lg:w-[36%] bg-white border border-slate-300 rounded-lg p-6">
+<div class="flex items-center justify-between mb-5 pb-4 border-b border-slate-200">
+<div>
+<h2 class="font-headline text-lg font-bold text-slate-900">Add Staff Member</h2>
+<p class="text-xs text-slate-500 mt-0.5">Provision a new account and assign wing access</p>
+</div>
+<span class="material-symbols-outlined text-primary text-[22px]">person_add</span>
+</div>
+<form class="space-y-4" id="addStaffForm">
+<!-- Full Name -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="fullName">Full Name</label>
+<input class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary" id="fullName" placeholder="e.g. Dr. Kavita Sharma" required="" type="text"/>
+</div>
+<!-- Email -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="email">Email Address</label>
+<input class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary" id="email" placeholder="e.g. sharma@hospital.org" required="" type="email"/>
+</div>
+<!-- Role Selector Cards -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-2">Role &amp; Permissions</label>
+<div class="space-y-2" id="roleCards">
+<!-- Staff -->
+<label class="role-card flex items-start gap-3 p-3 rounded-lg border border-primary bg-primary/5 cursor-pointer transition-colors">
+<input checked="" class="mt-0.5 text-primary focus:ring-primary" name="role" type="radio" value="Staff"/>
+<div class="flex-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">badge</span>
+<span class="text-sm font-semibold text-slate-900">Staff</span>
+</div>
+<p class="text-xs text-slate-500 mt-0.5">Check out/in devices &amp; report maintenance issues.</p>
+</div>
+</label>
+<!-- Senior Doctor -->
+<label class="role-card flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition-colors">
+<input class="mt-0.5 text-primary focus:ring-primary" name="role" type="radio" value="Senior Doctor"/>
+<div class="flex-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-indigo-600">stethoscope</span>
+<span class="text-sm font-semibold text-slate-900">Senior Doctor</span>
+</div>
+<p class="text-xs text-slate-500 mt-0.5">Priority device requests &amp; cross-wing transfers.</p>
+</div>
+</label>
+<!-- Manager -->
+<label class="role-card flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition-colors">
+<input class="mt-0.5 text-primary focus:ring-primary" name="role" type="radio" value="Manager"/>
+<div class="flex-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">admin_panel_settings</span>
+<span class="text-sm font-semibold text-slate-900">Manager</span>
+</div>
+<p class="text-xs text-slate-500 mt-0.5">Full directory control, audit logs &amp; asset onboarding.</p>
+</div>
+</label>
+</div>
+</div>
+<!-- Wing Assignment -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="wingSelect">Wing Assignment</label>
+<select class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm text-slate-900 focus:border-primary focus:ring-1 focus:ring-primary bg-white" id="wingSelect">
+<option value="ICU Wing">ICU Wing</option>
+<option value="Emergency Bay">Emergency Bay</option>
+<option value="Operation Theatre">Operation Theatre</option>
+<option value="Maternity Ward">Maternity Ward</option>
+<option value="General Ward">General Ward</option>
+<option value="Radiology">Radiology</option>
+</select>
+</div>
+<!-- Submit Button (44px height) -->
+<button class="w-full h-[44px] bg-primary hover:opacity-95 active:scale-[0.99] transition-all text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 mt-2" type="submit">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span>Create User Account</span>
+</button>
+</form>
+</section>
+<!-- RIGHT COLUMN (64% width): Clean Staff Directory Table -->
+<section class="w-full lg:w-[64%] bg-white border border-slate-300 rounded-lg overflow-hidden">
+<!-- Top Toolbar -->
+<div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-slate-50/60">
+<div class="relative flex-1">
+<span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary bg-white" id="searchInput" placeholder="Search staff by name or email..." type="text"/>
+</div>
+<div class="flex items-center gap-2">
+<select class="h-10 px-3 rounded-lg border border-slate-300 text-sm text-slate-700 bg-white focus:border-primary focus:ring-1 focus:ring-primary" id="wingFilter">
+<option value="All">All Wings</option>
+<option value="All Wings">All Wings (Admin)</option>
+<option value="ICU Wing">ICU Wing</option>
+<option value="Emergency Bay">Emergency Bay</option>
+<option value="Radiology">Radiology</option>
+<option value="Operation Theatre">Operation Theatre</option>
+<option value="General Ward">General Ward</option>
+</select>
+<select class="h-10 px-3 rounded-lg border border-slate-300 text-sm text-slate-700 bg-white focus:border-primary focus:ring-1 focus:ring-primary" id="roleFilter">
+<option value="All">All Roles</option>
+<option value="Manager">Manager</option>
+<option value="Senior Doctor">Senior Doctor</option>
+<option value="Staff">Staff</option>
+</select>
+</div>
+</div>
+<!-- Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+<th class="py-3 px-4">Staff Member</th>
+<th class="py-3 px-4">Email</th>
+<th class="py-3 px-4">Role</th>
+<th class="py-3 px-4">Assigned Wing</th>
+<th class="py-3 px-4">Devices Held</th>
+<th class="py-3 px-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-200 text-sm" id="staffTableBody">
+<!-- Row 1: Dr. Rao -->
+<tr class="staff-row hover:bg-slate-50/80 transition-colors" data-email="rao@hospital.org" data-name="Dr. Rao" data-role="Manager" data-wing="All Wings">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-headline font-bold text-xs flex items-center justify-center">DR</div>
+<span class="font-semibold text-slate-900">Dr. Rao</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-slate-600">rao@hospital.org</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-primary border border-teal-200">
+<span class="material-symbols-outlined text-[14px]">admin_panel_settings</span>
+                    Manager
+                  </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">All Wings</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-mono-code text-xs text-slate-600">0 held</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-slate-100 transition-colors" title="Edit" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Deactivate" type="button">
+<span class="material-symbols-outlined text-[18px]">person_off</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Dr. Mehta -->
+<tr class="staff-row hover:bg-slate-50/80 transition-colors" data-email="mehta@hospital.org" data-name="Dr. Mehta" data-role="Senior Doctor" data-wing="Emergency Bay">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 font-headline font-bold text-xs flex items-center justify-center">DM</div>
+<span class="font-semibold text-slate-900">Dr. Mehta</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-slate-600">mehta@hospital.org</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+<span class="material-symbols-outlined text-[14px]">stethoscope</span>
+                    Senior Doctor
+                  </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200">Emergency Bay</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-mono-code text-xs text-slate-700 font-medium">1 held</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-slate-100 transition-colors" title="Edit" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Deactivate" type="button">
+<span class="material-symbols-outlined text-[18px]">person_off</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Nurse Priya -->
+<tr class="staff-row hover:bg-slate-50/80 transition-colors" data-email="priya@hospital.org" data-name="Nurse Priya" data-role="Staff" data-wing="ICU Wing">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-sky-50 text-sky-700 font-headline font-bold text-xs flex items-center justify-center">NP</div>
+<span class="font-semibold text-slate-900">Nurse Priya</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-slate-600">priya@hospital.org</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+<span class="material-symbols-outlined text-[14px]">badge</span>
+                    Staff
+                  </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200">ICU Wing</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-mono-code text-xs text-slate-700 font-medium">2 held</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-slate-100 transition-colors" title="Edit" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Deactivate" type="button">
+<span class="material-symbols-outlined text-[18px]">person_off</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Tech Arjun -->
+<tr class="staff-row hover:bg-slate-50/80 transition-colors" data-email="arjun@hospital.org" data-name="Tech Arjun" data-role="Staff" data-wing="Radiology">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-amber-50 text-amber-700 font-headline font-bold text-xs flex items-center justify-center">TA</div>
+<span class="font-semibold text-slate-900">Tech Arjun</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-slate-600">arjun@hospital.org</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+<span class="material-symbols-outlined text-[14px]">badge</span>
+                    Staff
+                  </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">Radiology</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-mono-code font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                    1 overdue
+                  </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-slate-100 transition-colors" title="Edit" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Deactivate" type="button">
+<span class="material-symbols-outlined text-[18px]">person_off</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Nurse Marcus -->
+<tr class="staff-row hover:bg-slate-50/80 transition-colors" data-email="marcus@hospital.org" data-name="Nurse Marcus" data-role="Staff" data-wing="Operation Theatre">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-purple-50 text-purple-700 font-headline font-bold text-xs flex items-center justify-center">NM</div>
+<span class="font-semibold text-slate-900">Nurse Marcus</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-slate-600">marcus@hospital.org</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+<span class="material-symbols-outlined text-[14px]">badge</span>
+                    Staff
+                  </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200">Operation Theatre</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-mono-code text-xs text-slate-700 font-medium">1 held</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-slate-100 transition-colors" title="Edit" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Deactivate" type="button">
+<span class="material-symbols-outlined text-[18px]">person_off</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: Dr. Nair -->
+<tr class="staff-row hover:bg-slate-50/80 transition-colors" data-email="nair@hospital.org" data-name="Dr. Nair" data-role="Senior Doctor" data-wing="General Ward">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 font-headline font-bold text-xs flex items-center justify-center">DN</div>
+<span class="font-semibold text-slate-900">Dr. Nair</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-slate-600">nair@hospital.org</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+<span class="material-symbols-outlined text-[14px]">stethoscope</span>
+                    Senior Doctor
+                  </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">General Ward</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-mono-code text-xs text-slate-600">0 held</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-slate-100 transition-colors" title="Edit" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Deactivate" type="button">
+<span class="material-symbols-outlined text-[18px]">person_off</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+<script>
+    // Role card selection styling
+    const roleCards = document.querySelectorAll('.role-card');
+    roleCards.forEach(card => {
+      const radio = card.querySelector('input[type="radio"]');
+      radio.addEventListener('change', () => {
+        roleCards.forEach(c => {
+          c.classList.remove('border-primary', 'bg-primary/5');
+          c.classList.add('border-slate-200', 'bg-white');
+        });
+        if (radio.checked) {
+          card.classList.remove('border-slate-200', 'bg-white');
+          card.classList.add('border-primary', 'bg-primary/5');
+        }
+      });
+    });
+
+    // Directory search & filter
+    const searchInput = document.getElementById('searchInput');
+    const wingFilter = document.getElementById('wingFilter');
+    const roleFilter = document.getElementById('roleFilter');
+    const staffRows = document.querySelectorAll('.staff-row');
+
+    function filterTable() {
+      const query = searchInput.value.toLowerCase().trim();
+      const wing = wingFilter.value;
+      const role = roleFilter.value;
+
+      staffRows.forEach(row => {
+        const name = row.dataset.name.toLowerCase();
+        const email = row.dataset.email.toLowerCase();
+        const rowWing = row.dataset.wing;
+        const rowRole = row.dataset.role;
+
+        const matchesQuery = name.includes(query) || email.includes(query);
+        const matchesWing = wing === 'All' || rowWing === wing;
+        const matchesRole = role === 'All' || rowRole === role;
+
+        row.style.display = (matchesQuery && matchesWing && matchesRole) ? '' : 'none';
+      });
+    }
+
+    searchInput.addEventListener('input', filterTable);
+    wingFilter.addEventListener('change', filterTable);
+    roleFilter.addEventListener('change', filterTable);
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

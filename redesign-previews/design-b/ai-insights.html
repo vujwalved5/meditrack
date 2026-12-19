@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — AI Insights &amp; Weekly Deep Analysis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0F766E",
+            "background-light": "#f6f8f8",
+            "background-dark": "#112120",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --canvas-bg: #F4F7F9;
+      --surface-bg: #FFFFFF;
+      --wall-border: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--canvas-bg);
+      color: var(--text-main);
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .font-headline {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .arch-card {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--wall-border);
+      border-radius: 8px;
+    }
+
+    .arch-wall-b {
+      border-bottom: 1px solid var(--wall-border);
+    }
+
+    /* Wing Color Tokens */
+    .wing-icu-bg { background-color: #E0F2FE; color: #0369A1; border-color: #BAE6FD; }
+    .wing-icu-bar { background-color: #0284C7; }
+
+    .wing-er-bg { background-color: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+    .wing-er-bar { background-color: #DC2626; }
+
+    .wing-ot-bg { background-color: #EDE9FE; color: #6D28D9; border-color: #DDD6FE; }
+    .wing-ot-bar { background-color: #7C3AED; }
+
+    .wing-maternity-bg { background-color: #FCE7F3; color: #BE185D; border-color: #FBCFE8; }
+    .wing-maternity-bar { background-color: #DB2777; }
+
+    .wing-general-bg { background-color: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+    .wing-general-bar { background-color: #059669; }
+
+    .wing-radiology-bg { background-color: #FEF3C7; color: #B45309; border-color: #FDE68A; }
+    .wing-radiology-bar { background-color: #D97706; }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+<!-- TOP NAVIGATION BAR -->
+<header class="sticky top-0 z-40 w-full bg-white arch-wall-b">
+<div class="flex items-center justify-between w-full px-6 h-16 max-w-[1440px] mx-auto">
+<!-- Left: Brand & Nav Links -->
+<div class="flex items-center gap-10">
+<a class="flex items-center gap-2.5" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-lg">local_hospital</span>
+</div>
+<span class="font-headline text-xl font-bold tracking-tight text-slate-900">MediTrack</span>
+</a>
+<nav class="hidden md:flex items-center gap-7 h-16">
+<a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors duration-150 h-full flex items-center" href="#">Map View</a>
+<a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors duration-150 h-full flex items-center" href="#">List View</a>
+<a class="text-sm text-primary font-semibold border-b-2 border-primary pb-1 h-full flex items-center" href="#">AI Insights</a>
+</nav>
+</div>
+<!-- Right: Search, Primary Action, Icons, Profile -->
+<div class="flex items-center gap-3">
+<div class="hidden lg:flex items-center relative">
+<span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 pointer-events-none">search</span>
+<input class="pl-9 pr-4 py-1.5 text-sm bg-background-light border border-slate-300 rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-56 text-slate-800 placeholder:text-slate-400" placeholder="Search asset ID or wing..." type="text"/>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:opacity-95 active:scale-95 transition-all duration-150" onclick="showToast('QR Scanner ready — point camera at asset sticker')" type="button">
+<span class="material-symbols-outlined text-base">qr_code_scanner</span>
+<span>Scan QR Sticker</span>
+</button>
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-600"></span>
+</button>
+<button aria-label="Toggle Dark Mode" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-xl">dark_mode</span>
+</button>
+<div class="h-6 w-px bg-slate-200 mx-1"></div>
+<div class="flex items-center gap-2.5 pl-1">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-semibold text-xs flex items-center justify-center border border-primary/20">
+            DR
+          </div>
+<span class="text-sm font-medium text-slate-800 hidden sm:inline">Dr. Rao · Manager</span>
+</div>
+</div>
+</div>
+</header>
+<!-- MAIN CONTENT -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-6 py-8 space-y-8">
+<!-- 1. COLLAPSIBLE DAILY INSIGHTS ACCORDION -->
+<section class="arch-card overflow-hidden">
+<button aria-expanded="true" class="w-full px-6 py-4 flex items-center justify-between bg-white hover:bg-slate-50/70 transition-colors duration-150 text-left" id="accordion-toggle" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-500 transition-transform duration-200" id="accordion-chevron">expand_less</span>
+<h2 class="font-headline text-lg font-bold text-slate-900">Daily AI Insights</h2>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+            Live · Updated 08:30 AM
+          </span>
+</div>
+<span class="text-xs font-mono-code text-slate-500">3 active signals</span>
+</button>
+<div class="px-6 pb-6 pt-2 border-t border-slate-200" id="accordion-content">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-3">
+<!-- Card 1: Morning Brief -->
+<div class="rounded-lg border border-slate-200 bg-slate-50/60 p-5 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+<span class="material-symbols-outlined text-base">wb_sunny</span>
+                  Morning Brief
+                </span>
+<span class="font-mono-code text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">94% Ready</span>
+</div>
+<p class="text-sm text-slate-700 leading-relaxed">
+                Hospital-wide operational readiness across all 6 wings is strong with <span class="font-mono-code font-semibold text-slate-900">48/52</span> active assets online. 4 units are currently in scheduled calibration.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
+<span>6 Wings Monitored</span>
+<span class="font-mono-code">08:00 Shift Sync</span>
+</div>
+</div>
+<!-- Card 2: Forgotten Equipment Alert -->
+<div class="rounded-lg border border-amber-200 bg-amber-50/40 p-5 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800">
+<span class="material-symbols-outlined text-base">warning</span>
+                  Forgotten Equipment Alert
+                </span>
+<span class="font-mono-code text-xs font-semibold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">18h 40m Idle</span>
+</div>
+<p class="text-sm text-slate-800 leading-relaxed">
+                Portable Monitor D (<span class="font-mono-code font-semibold text-slate-900">MT-RAD-002</span>) has remained idle in <span class="font-medium">Radiology MRI Bay</span> for 18h 40m without an active patient session.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-amber-200/70 flex items-center justify-between">
+<span class="text-xs text-amber-800 font-medium">Radiology Wing</span>
+<button class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline" onclick="showToast('Centering Floor Plan on Radiology MRI Bay (MT-RAD-002)')" type="button">
+<span class="material-symbols-outlined text-sm">location_on</span>
+                Locate on Map
+              </button>
+</div>
+</div>
+<!-- Card 3: Wing Rebalancing -->
+<div class="rounded-lg border border-sky-200 bg-sky-50/40 p-5 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-800">
+<span class="material-symbols-outlined text-base">swap_horiz</span>
+                  Wing Rebalancing
+                </span>
+<span class="font-mono-code text-xs font-semibold text-sky-800 bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-full">Recommended</span>
+</div>
+<p class="text-sm text-slate-800 leading-relaxed">
+                Transfer <span class="font-semibold">2 Infusion Pumps</span> from General Ward to Emergency Bay ahead of projected afternoon triage surge.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-sky-200/70 flex items-center gap-2 flex-wrap">
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-general-bg">General Ward</span>
+<span class="material-symbols-outlined text-sm text-slate-500">arrow_forward</span>
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-er-bg">Emergency Bay</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. WEEKLY DEEP ANALYSIS (MANAGER ONLY) -->
+<section class="space-y-5">
+<!-- Top Status & Progress Card -->
+<div class="arch-card p-6">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-3 flex-1">
+<div class="flex items-center gap-3 flex-wrap">
+<h1 class="font-headline text-xl font-bold text-slate-900">Weekly Deep Analysis Report</h1>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">
+<span class="material-symbols-outlined text-xs">lock</span>
+                Manager Only
+              </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono-code font-medium bg-amber-50 text-amber-800 border border-amber-200">
+<span class="material-symbols-outlined text-xs">schedule</span>
+                Cooldown: 5d 14h remaining
+              </span>
+</div>
+<!-- Deep Teal Progress Bar -->
+<div class="max-w-xl space-y-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="font-medium text-primary">Analysis Complete · 100%</span>
+<span class="font-mono-code text-slate-500">Cycle: Oct 14 – Oct 20</span>
+</div>
+<div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+<div class="h-full bg-primary rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex items-center gap-3 shrink-0">
+<button class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 text-sm font-medium cursor-not-allowed" disabled="" type="button">
+<span class="material-symbols-outlined text-base">autorenew</span>
+<span>Generate New Report</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:opacity-95 active:scale-95 transition-all duration-150" onclick="showToast('Downloading Weekly_Deep_Analysis_Report.pdf')" type="button">
+<span class="material-symbols-outlined text-base">download</span>
+<span>Download Report</span>
+</button>
+</div>
+</div>
+</div>
+<!-- REPORT VIEWER: Editorial Two-Column Sheet -->
+<div class="arch-card p-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+<!-- Left Column: Executive Takeaways & Recommended Equipment Shifts -->
+<div class="lg:col-span-7 space-y-8">
+<!-- Executive Takeaways -->
+<div>
+<div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+<h3 class="font-headline text-base font-bold text-slate-900">Executive Takeaways</h3>
+<span class="font-mono-code text-xs text-slate-500">REF: WDA-2024-W42</span>
+</div>
+<ul class="space-y-3 text-sm text-slate-700 leading-relaxed">
+<li class="flex items-start gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0"></span>
+<span><strong class="text-slate-900">Emergency &amp; ICU Peak Load:</strong> Emergency Bay operated at <span class="font-mono-code font-semibold text-slate-900">91%</span> equipment utilisation during evening shifts, driven by portable ventilator and infusion pump demand.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0"></span>
+<span><strong class="text-slate-900">Idle Asset Recovery:</strong> <span class="font-mono-code font-semibold text-slate-900">3</span> diagnostic monitors in Radiology logged &gt;14 hours of continuous idle time post-procedure; automated bay return alerts are recommended.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0"></span>
+<span><strong class="text-slate-900">General Ward Surplus:</strong> General Ward maintained a <span class="font-mono-code font-semibold text-slate-900">36%</span> buffer capacity on infusion pumps, enabling safe temporary reallocation without impacting ward care.</span>
+</li>
+</ul>
+</div>
+<!-- Recommended Equipment Shifts -->
+<div>
+<div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+<h3 class="font-headline text-base font-bold text-slate-900">Recommended Equipment Shifts</h3>
+<span class="text-xs text-slate-500">3 Suggested Transfers</span>
+</div>
+<div class="overflow-x-auto border border-slate-200 rounded-lg">
+<table class="w-full text-left border-collapse text-sm">
+<thead>
+<tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+<th class="py-2.5 px-4">Asset ID</th>
+<th class="py-2.5 px-4">Equipment</th>
+<th class="py-2.5 px-4">Transfer Route</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-200">
+<tr class="hover:bg-slate-50/70">
+<td class="py-3 px-4 font-mono-code text-xs font-semibold text-slate-900">MT-GEN-014</td>
+<td class="py-3 px-4 text-slate-700">Infusion Pump A</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-general-bg">General Ward</span>
+<span class="material-symbols-outlined text-xs text-slate-400">arrow_forward</span>
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-er-bg">Emergency</span>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-slate-50/70">
+<td class="py-3 px-4 font-mono-code text-xs font-semibold text-slate-900">MT-GEN-019</td>
+<td class="py-3 px-4 text-slate-700">Infusion Pump B</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-general-bg">General Ward</span>
+<span class="material-symbols-outlined text-xs text-slate-400">arrow_forward</span>
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-er-bg">Emergency</span>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-slate-50/70">
+<td class="py-3 px-4 font-mono-code text-xs font-semibold text-slate-900">MT-RAD-002</td>
+<td class="py-3 px-4 text-slate-700">Portable Monitor D</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-radiology-bg">Radiology</span>
+<span class="material-symbols-outlined text-xs text-slate-400">arrow_forward</span>
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-icu-bg">ICU</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Right Column: 6-Wing Utilisation Horizontal CSS Bars -->
+<div class="lg:col-span-5 lg:border-l lg:border-slate-200 lg:pl-10">
+<div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-200">
+<h3 class="font-headline text-base font-bold text-slate-900">6-Wing Utilisation</h3>
+<span class="font-mono-code text-xs text-slate-500">7-Day Avg</span>
+</div>
+<div class="space-y-5">
+<!-- ICU -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-sm">
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-icu-bg">ICU</span>
+<span class="font-mono-code text-xs font-semibold text-slate-900">88%</span>
+</div>
+<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+<div class="h-full rounded-full wing-icu-bar" style="width: 88%;"></div>
+</div>
+</div>
+<!-- ER -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-sm">
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-er-bg">Emergency (ER)</span>
+<span class="font-mono-code text-xs font-semibold text-slate-900">91%</span>
+</div>
+<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+<div class="h-full rounded-full wing-er-bar" style="width: 91%;"></div>
+</div>
+</div>
+<!-- OT -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-sm">
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-ot-bg">Operation Theatre (OT)</span>
+<span class="font-mono-code text-xs font-semibold text-slate-900">76%</span>
+</div>
+<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+<div class="h-full rounded-full wing-ot-bar" style="width: 76%;"></div>
+</div>
+</div>
+<!-- Maternity -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-sm">
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-maternity-bg">Maternity</span>
+<span class="font-mono-code text-xs font-semibold text-slate-900">72%</span>
+</div>
+<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+<div class="h-full rounded-full wing-maternity-bar" style="width: 72%;"></div>
+</div>
+</div>
+<!-- General Ward -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-sm">
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-general-bg">General Ward</span>
+<span class="font-mono-code text-xs font-semibold text-slate-900">64%</span>
+</div>
+<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+<div class="h-full rounded-full wing-general-bar" style="width: 64%;"></div>
+</div>
+</div>
+<!-- Radiology -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-sm">
+<span class="px-2 py-0.5 rounded text-xs font-medium border wing-radiology-bg">Radiology</span>
+<span class="font-mono-code text-xs font-semibold text-slate-900">58%</span>
+</div>
+<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+<div class="h-full rounded-full wing-radiology-bar" style="width: 58%;"></div>
+</div>
+</div>
+</div>
+<div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+<span>Hospital Mean Utilisation</span>
+<span class="font-mono-code font-semibold text-slate-800">74.8%</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Subtle Toast Notification -->
+<div class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-lg bg-slate-900 text-white text-sm shadow-lg" id="toast">
+<span class="material-symbols-outlined text-base text-emerald-400">check_circle</span>
+<span id="toast-message">Action completed</span>
+</div>
+<script>
+    // Accordion Toggle
+    const toggleBtn = document.getElementById('accordion-toggle');
+    const content = document.getElementById('accordion-content');
+    const chevron = document.getElementById('accordion-chevron');
+
+    toggleBtn.addEventListener('click', () => {
+      const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
+      content.classList.toggle('hidden');
+      chevron.textContent = isExpanded ? 'expand_more' : 'expand_less';
+    });
+
+    // Toast Helper
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

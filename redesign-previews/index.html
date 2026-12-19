@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediTrack Redesigns — Interactive Prototype Preview Hub</title>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-2: #1E293B;
+      --border: #334155;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #22D3EE;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+    }
+    .hub {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+    .brand-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    .design-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .design-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .design-tab:hover { color: var(--text); }
+    .design-tab.active[data-design="design-a"] { background: #164E63; color: #67E8F9; }
+    .design-tab.active[data-design="design-b"] { background: #0F766E; color: #FFFFFF; }
+    .design-tab.active[data-design="design-c"] { background: #2E44E6; color: #FFFFFF; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active { background: rgba(34, 211, 238, 0.16); border-color: var(--accent); color: var(--accent); }
+
+    .flowbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #0F172A;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .screen-pill {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .screen-pill:hover { color: var(--text); border-color: #64748B; }
+    .screen-pill.active {
+      background: var(--accent);
+      color: #080C12;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #162032 0%, #090D16 70%);
+      padding: 0;
+      overflow: auto;
+    }
+    .stage.mobile-mode {
+      padding: 20px;
+    }
+    .frame-wrap {
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      transition: all 0.2s ease;
+    }
+    .stage.mobile-mode .frame-wrap {
+      width: 390px;
+      height: 844px;
+      max-height: calc(100vh - 135px);
+      border-radius: 36px;
+      border: 10px solid #1E293B;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px #475569;
+      overflow: hidden;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="hub">
+    <header class="topbar">
+      <div class="brand">
+        <span>MediTrack Interactive Prototypes</span>
+        <span class="brand-badge">33 Connected Screens</span>
+      </div>
+
+      <div class="design-tabs" role="tablist" aria-label="Design Direction">
+        <button class="design-tab active" data-design="design-a">A · Mission Control</button>
+        <button class="design-tab" data-design="design-b">B · Floor Plan</button>
+        <button class="design-tab" data-design="design-c">C · Status Board</button>
+      </div>
+
+      <div class="controls">
+        <button class="btn active" id="btn-desktop" title="Full Desktop Width">Desktop</button>
+        <button class="btn" id="btn-mobile" title="390px Mobile Frame">Mobile 390px</button>
+        <a class="btn" id="btn-newtab" href="design-a/dashboard.html" target="_blank" rel="noopener">Open Tab ↗</a>
+      </div>
+    </header>
+
+    <nav class="flowbar" id="flowbar" aria-label="Screen Flow"></nav>
+
+    <main class="stage" id="stage">
+      <div class="frame-wrap">
+        <iframe id="preview-frame" title="MediTrack Screen Preview"></iframe>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SCREENS = [
+      { id: 'login', file: 'login.html', label: '1. Login', mobileDefault: false },
+      { id: 'dashboard', file: 'dashboard.html', label: '2. Main Dashboard', mobileDefault: false },
+      { id: 'mobile', file: 'mobile.html', label: '3. Mobile Dashboard', mobileDefault: true },
+      { id: 'scanner', file: 'scanner.html', label: '4. QR Scanner', mobileDefault: null },
+      { id: 'room-picker', file: 'room-picker.html', label: '5. Room Picker', mobileDefault: null },
+      { id: 'equipment-detail', file: 'equipment-detail.html', label: '6. Equipment Detail', mobileDefault: false },
+      { id: 'requests', file: 'requests.html', label: '7. Request Queue', mobileDefault: false },
+      { id: 'audit-log', file: 'audit-log.html', label: '8. Audit Log', mobileDefault: false },
+      { id: 'users', file: 'users.html', label: '9. Manage Users', mobileDefault: false },
+      { id: 'ai-insights', file: 'ai-insights.html', label: '10. AI Insights & Weekly', mobileDefault: false },
+      { id: 'states', file: 'states.html', label: '11. States (Empty/Skeleton/Offline/Error)', mobileDefault: false }
+    ];
+
+    const MOBILE_PREFERRED = {
+      'design-a': { 'scanner': false, 'room-picker': true },
+      'design-b': { 'scanner': false, 'room-picker': false },
+      'design-c': { 'scanner': true, 'room-picker': true }
+    };
+
+    let activeDesign = 'design-a';
+    let activeScreenId = 'dashboard';
+    let viewportMode = 'auto';
+
+    const frame = document.getElementById('preview-frame');
+    const stage = document.getElementById('stage');
+    const flowbar = document.getElementById('flowbar');
+    const btnDesktop = document.getElementById('btn-desktop');
+    const btnMobile = document.getElementById('btn-mobile');
+    const btnNewTab = document.getElementById('btn-newtab');
+
+    function parseHash() {
+      const hash = window.location.hash.replace(/^#/, '');
+      if (!hash) return;
+      const [d, s] = hash.split('/');
+      if (['design-a', 'design-b', 'design-c'].includes(d)) activeDesign = d;
+      if (SCREENS.some(x => x.id === s)) activeScreenId = s;
+    }
+
+    function applyViewport(screenObj) {
+      let useMobile = false;
+      if (viewportMode === 'mobile') useMobile = true;
+      else if (viewportMode === 'desktop') useMobile = false;
+      else {
+        if (screenObj.mobileDefault !== null) useMobile = screenObj.mobileDefault;
+        else useMobile = !!(MOBILE_PREFERRED[activeDesign] && MOBILE_PREFERRED[activeDesign][screenObj.id]);
+      }
+      stage.classList.toggle('mobile-mode', useMobile);
+      btnMobile.classList.toggle('active', useMobile);
+      btnDesktop.classList.toggle('active', !useMobile);
+    }
+
+    function render(skipIframeReload) {
+      const screenObj = SCREENS.find(s => s.id === activeScreenId) || SCREENS[1];
+      document.querySelectorAll('.design-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.design === activeDesign);
+      });
+      document.querySelectorAll('.screen-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.screen === activeScreenId);
+      });
+      applyViewport(screenObj);
+      const targetPath = activeDesign + '/' + screenObj.file;
+      btnNewTab.href = targetPath;
+      if (!skipIframeReload) {
+        frame.src = targetPath + '?embed=1';
+      }
+      window.history.replaceState(null, '', '#' + activeDesign + '/' + activeScreenId);
+    }
+
+    SCREENS.forEach(s => {
+      const pill = document.createElement('button');
+      pill.className = 'screen-pill';
+      pill.dataset.screen = s.id;
+      pill.textContent = s.label;
+      pill.onclick = () => {
+        activeScreenId = s.id;
+        viewportMode = 'auto';
+        render(false);
+      };
+      flowbar.appendChild(pill);
+    });
+
+    document.querySelectorAll('.design-tab').forEach(tab => {
+      tab.onclick = () => {
+        activeDesign = tab.dataset.design;
+        viewportMode = 'auto';
+        render(false);
+      };
+    });
+
+    btnDesktop.onclick = () => {
+      viewportMode = 'desktop';
+      render(true);
+    };
+    btnMobile.onclick = () => {
+      viewportMode = 'mobile';
+      render(true);
+    };
+
+    window.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'mt-screen-change') {
+        const match = SCREENS.find(s => s.file === ev.data.file);
+        if (match && (ev.data.design !== activeDesign || match.id !== activeScreenId)) {
+          activeDesign = ev.data.design;
+          activeScreenId = match.id;
+          viewportMode = 'auto';
+          render(true);
+        }
+      }
+    });
+
+    parseHash();
+    render(false);
+  </script>
+</body>
+</html>

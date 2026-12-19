@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Requests &amp; Approvals</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&amp;family=Outfit:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2E44E6",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111321",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --surface-canvas: #FAF8F5;
+      --surface-card: #FFFFFF;
+      --surface-well: #F2EFE9;
+      --border-soft: #E5E0D8;
+      --text-main: #1A1917;
+      --text-muted: #6B665E;
+      --urgent-red: #DC2626;
+      --urgent-rose-bg: #FEF2F2;
+      --urgent-rose-border: #FECACA;
+    }
+
+    body {
+      background-color: var(--surface-canvas);
+      color: var(--text-main);
+      font-family: 'DM Sans', 'Public Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-headline {
+      font-family: 'Outfit', 'Public Sans', sans-serif;
+    }
+
+    .font-body {
+      font-family: 'DM Sans', 'Public Sans', sans-serif;
+    }
+
+    .bg-oatmeal {
+      background-color: var(--surface-canvas);
+    }
+
+    .bg-well {
+      background-color: var(--surface-well);
+    }
+
+    .border-soft {
+      border-color: var(--border-soft);
+    }
+
+    .text-ink {
+      color: var(--text-main);
+    }
+
+    .text-stone-muted {
+      color: var(--text-muted);
+    }
+
+    .urgent-bar {
+      border-left: 6px solid var(--urgent-red);
+    }
+
+    .urgent-badge {
+      background-color: var(--urgent-rose-bg);
+      color: var(--urgent-red);
+      border: 1px solid var(--urgent-rose-border);
+    }
+
+    .reject-drawer {
+      background-color: var(--urgent-rose-bg);
+      border: 1px solid var(--urgent-rose-border);
+    }
+
+    .btn-urgent-solid {
+      background-color: var(--urgent-red);
+      color: #FFFFFF;
+    }
+
+    .btn-urgent-solid:hover {
+      filter: brightness(0.92);
+    }
+
+    .bento-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      box-shadow: 0 2px 10px rgba(26, 25, 23, 0.03);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bento-card:hover {
+      box-shadow: 0 8px 24px rgba(26, 25, 23, 0.06);
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-oatmeal text-ink">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md">
+<div class="flex justify-between items-center w-full px-6 py-3 max-w-7xl mx-auto">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 text-xl font-headline font-bold text-ink tracking-tight" href="#">
+<span class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-xl">medical_services</span>
+</span>
+<span>MediTrack</span>
+</a>
+<div class="hidden lg:flex items-center bg-well rounded-full px-4 py-2 w-72 border border-soft focus-within:ring-2 focus-within:ring-primary/30 transition-all">
+<span class="material-symbols-outlined text-stone-muted text-lg mr-2">search</span>
+<input class="bg-transparent border-none p-0 text-sm text-ink placeholder-stone-500 focus:ring-0 w-full" placeholder="Search equipment, ID, or bay..." type="text"/>
+</div>
+</div>
+<!-- Center: Navigation Links -->
+<nav class="hidden md:flex items-center gap-7 text-sm font-medium">
+<a class="text-stone-muted hover:text-ink pb-1 transition-all" href="#">Board</a>
+<a class="border-b-2 border-primary text-primary font-bold pb-1 transition-all" href="#">Requests (4)</a>
+<a class="text-stone-muted hover:text-ink pb-1 transition-all" href="#">Audit Log</a>
+<a class="text-stone-muted hover:text-ink pb-1 transition-all" href="#">Users</a>
+<a class="text-stone-muted hover:text-ink pb-1 transition-all" href="#">AI Insights</a>
+</nav>
+<!-- Right: Primary Action + Icons + Profile -->
+<div class="flex items-center gap-3">
+<button class="h-10 px-4 rounded-full bg-primary text-white text-sm font-semibold flex items-center gap-2 hover:opacity-95 active:scale-95 transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-lg">qr_code_scanner</span>
+<span>Scan QR Code</span>
+</button>
+<button aria-label="notifications" class="w-10 h-10 rounded-full bg-well text-ink flex items-center justify-center hover:bg-stone-200/70 transition-all relative" type="button">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="w-2 h-2 rounded-full bg-primary absolute top-2.5 right-2.5"></span>
+</button>
+<button aria-label="dark_mode" class="w-10 h-10 rounded-full bg-well text-ink flex items-center justify-center hover:bg-stone-200/70 transition-all" type="button">
+<span class="material-symbols-outlined text-xl">dark_mode</span>
+</button>
+<div class="flex items-center gap-2.5 pl-2">
+<img class="w-10 h-10 rounded-full object-cover border border-soft" data-alt="A warm, natural-light portrait of Dr. Rao, a confident South Asian physician in his early 40s wearing a crisp white clinical coat over a navy shirt, smiling gently. The background is a softly blurred modern hospital corridor with warm oatmeal and cream tones, matching a clean, high-key light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8GapWIoTKpFtieb1bBZ6CMC1Rpx77AgVbx5d4fDUZVqC_ZuhVjRM3zZZEtwFEvSLQolkTYpUtWV0NdTlzh5_TxYQX2kqT7tyQgvZbxM0LR0weSPQdKyy-Qq538y7snE3fpMYd8GgsTY4ANtSywts_HIRc3B175jArlm7_OKGAs7xoitg6N7STQAkmaMOrULtF7JraH5ed5Jn_gcOjrQ3BlrVk-YuA3nsuZdMIf5rRjhGcl9SI7KSuh0xmDEjde60"/>
+<span class="hidden xl:inline text-sm font-semibold text-ink">Dr. Rao</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="max-w-5xl mx-auto px-6 py-10">
+<!-- Page Title & Filters -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+<div>
+<div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-muted mb-2">
+<span class="material-symbols-outlined text-base text-primary">inbox</span>
+<span>Triage Inbox</span>
+</div>
+<h1 class="text-3xl md:text-4xl font-headline font-bold text-ink tracking-tight">Requests &amp; Approvals</h1>
+</div>
+<!-- Filter Pills -->
+<div class="flex flex-wrap items-center gap-2.5" id="filter-pills">
+<button class="filter-pill h-11 px-5 rounded-full bg-primary text-white text-sm font-semibold shadow-sm transition-all" data-filter="needs-decision" type="button">
+          Needs Decision (4)
+        </button>
+<button class="filter-pill h-11 px-5 rounded-full bg-well text-ink text-sm font-medium border border-soft hover:bg-stone-200/60 transition-all" data-filter="urgent" type="button">
+          Urgent Only (2)
+        </button>
+<button class="filter-pill h-11 px-5 rounded-full bg-well text-ink text-sm font-medium border border-soft hover:bg-stone-200/60 transition-all" data-filter="resolved" type="button">
+          Resolved Today (12)
+        </button>
+</div>
+</div>
+<!-- Triage Inbox Cards Stack -->
+<div class="space-y-5" id="cards-stack">
+<!-- 1) URGENT BENTO CARD -->
+<article class="bento-card urgent-bar p-6 md:p-7" data-priority="urgent">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-3 flex-1">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="urgent-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span>Urgent</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-well text-stone-muted text-xs font-medium">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span>Requested 6m ago</span>
+</span>
+</div>
+<div>
+<h2 class="text-xl md:text-2xl font-headline font-bold text-ink">
+                Ventilator B <span class="text-stone-muted font-medium text-lg">(MT-ICU-003)</span>
+</h2>
+<p class="text-sm md:text-base text-ink mt-1">
+                Needed at <span class="font-semibold">ER Trauma Bay 2</span> by <span class="font-semibold">Dr. Mehta</span>
+</p>
+</div>
+<div class="inline-flex items-center gap-2 bg-well px-3.5 py-2 rounded-xl text-xs md:text-sm text-stone-muted">
+<span class="material-symbols-outlined text-base text-ink">info</span>
+<span>Currently held by <strong class="text-ink">Nurse Priya</strong> in <strong class="text-ink">ICU Bed 4</strong> for <strong class="text-ink">04h 18m</strong></span>
+</div>
+</div>
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+<button class="h-12 px-6 rounded-full bg-primary text-white text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-95 transition-all shadow-sm w-full sm:w-auto" onclick="handleApprove(this)" type="button">
+<span class="material-symbols-outlined text-lg">check_circle</span>
+<span>Approve Request</span>
+</button>
+<button class="h-12 px-6 rounded-full bg-well text-ink border border-soft text-sm font-semibold flex items-center justify-center gap-2 hover:bg-stone-200/70 active:scale-95 transition-all w-full sm:w-auto" onclick="toggleRejectDrawer(this)" type="button">
+<span class="material-symbols-outlined text-lg">close</span>
+<span>Reject</span>
+</button>
+</div>
+</div>
+</article>
+<!-- 2) TWO-STEP REJECT ACTIVE CARD -->
+<article class="bento-card p-6 md:p-7" data-priority="normal">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-2.5 flex-1">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-well text-ink text-xs font-semibold">
+<span class="material-symbols-outlined text-sm text-primary">accessible</span>
+<span>General Ward</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-well text-stone-muted text-xs font-medium">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span>Requested 14m ago</span>
+</span>
+</div>
+<div>
+<h2 class="text-xl md:text-2xl font-headline font-bold text-ink">
+                Wheelchair E <span class="text-stone-muted font-medium text-lg">(MT-GW-014)</span>
+</h2>
+<p class="text-sm md:text-base text-ink mt-1">
+                Requested for <span class="font-semibold">Radiology MRI Bay</span> by <span class="font-semibold">Tech Arjun</span>
+</p>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0 opacity-60 pointer-events-none">
+<button class="h-12 px-6 rounded-full bg-primary text-white text-sm font-semibold flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-lg">check_circle</span>
+<span>Approve Request</span>
+</button>
+<button class="h-12 px-6 rounded-full bg-well text-ink border border-soft text-sm font-semibold flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-lg">close</span>
+<span>Reject</span>
+</button>
+</div>
+</div>
+<!-- Inline Soft-Rose Confirmation Drawer -->
+<div class="reject-drawer mt-6 rounded-2xl p-5 md:p-6">
+<div class="flex items-start gap-3 mb-4">
+<span class="material-symbols-outlined text-xl mt-0.5" style="color: #DC2626;">error</span>
+<div>
+<h3 class="text-base font-headline font-bold text-ink">Confirm rejection for Wheelchair E?</h3>
+<p class="text-xs text-stone-muted mt-0.5">Select a reason so Tech Arjun is notified immediately.</p>
+</div>
+</div>
+<!-- Quick Reason Chips -->
+<div aria-label="Rejection reasons" class="flex flex-wrap items-center gap-2 mb-4" role="group">
+<button class="reason-chip h-10 px-4 rounded-full bg-white text-ink border border-soft text-xs md:text-sm font-medium hover:border-primary transition-all" onclick="selectReasonChip(this)" type="button">
+              In use for patient transport
+            </button>
+<button class="reason-chip h-10 px-4 rounded-full bg-white text-ink border border-soft text-xs md:text-sm font-medium hover:border-primary transition-all" onclick="selectReasonChip(this)" type="button">
+              Maintenance scheduled
+            </button>
+<button class="reason-chip h-10 px-4 rounded-full bg-white text-ink border border-soft text-xs md:text-sm font-medium hover:border-primary transition-all" onclick="selectReasonChip(this)" type="button">
+              Other
+            </button>
+</div>
+<!-- Optional Note -->
+<div class="mb-5">
+<input class="w-full h-11 px-4 rounded-xl bg-white border border-soft text-sm text-ink placeholder-stone-400 focus:ring-2 focus:ring-primary/30 focus:border-primary" placeholder="Optional note for requester (e.g., alternative unit available in Ward B)..." type="text"/>
+</div>
+<!-- Drawer Actions -->
+<div class="flex flex-wrap sm:flex-nowrap items-center justify-end gap-3">
+<button class="h-12 px-6 rounded-full bg-white text-ink border border-soft text-sm font-semibold hover:bg-stone-100 active:scale-95 transition-all w-full sm:w-auto" onclick="cancelRejectDrawer(this)" type="button">
+              Cancel
+            </button>
+<button class="btn-urgent-solid h-12 px-6 rounded-full text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all shadow-sm w-full sm:w-auto" onclick="confirmReject(this)" type="button">
+<span class="material-symbols-outlined text-lg">delete_forever</span>
+<span>Confirm Reject</span>
+</button>
+</div>
+</div>
+</article>
+<!-- 3) NORMAL CARD -->
+<article class="bento-card p-6 md:p-7" data-priority="normal">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-2.5 flex-1">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-well text-ink text-xs font-semibold">
+<span class="material-symbols-outlined text-sm text-primary">vaccines</span>
+<span>Maternity &amp; ICU</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-well text-stone-muted text-xs font-medium">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span>Requested 22m ago</span>
+</span>
+</div>
+<div>
+<h2 class="text-xl md:text-2xl font-headline font-bold text-ink">
+                Infusion Pump C <span class="text-stone-muted font-medium text-lg">(MT-MAT-007)</span>
+</h2>
+<p class="text-sm md:text-base text-ink mt-1">
+                Requested by <span class="font-semibold">Nurse Priya</span> for <span class="font-semibold">ICU Bed 2</span>
+</p>
+</div>
+</div>
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+<button class="h-12 px-6 rounded-full bg-primary text-white text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-95 transition-all shadow-sm w-full sm:w-auto" onclick="handleApprove(this)" type="button">
+<span class="material-symbols-outlined text-lg">check_circle</span>
+<span>Approve Request</span>
+</button>
+<button class="h-12 px-6 rounded-full bg-well text-ink border border-soft text-sm font-semibold flex items-center justify-center gap-2 hover:bg-stone-200/70 active:scale-95 transition-all w-full sm:w-auto" onclick="toggleRejectDrawer(this)" type="button">
+<span class="material-symbols-outlined text-lg">close</span>
+<span>Reject</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+</main>
+<script>
+    // Filter pill switching
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(p => {
+          p.classList.remove('bg-primary', 'text-white', 'font-semibold', 'shadow-sm');
+          p.classList.add('bg-well', 'text-ink', 'font-medium', 'border', 'border-soft');
+        });
+        pill.classList.remove('bg-well', 'text-ink', 'font-medium', 'border', 'border-soft');
+        pill.classList.add('bg-primary', 'text-white', 'font-semibold', 'shadow-sm');
+
+        const filter = pill.getAttribute('data-filter');
+        document.querySelectorAll('#cards-stack > article').forEach(card => {
+          if (filter === 'urgent') {
+            card.style.display = card.getAttribute('data-priority') === 'urgent' ? 'block' : 'none';
+          } else {
+            card.style.display = 'block';
+          }
+        });
+      });
+    });
+
+    // Reason chip selection
+    function selectReasonChip(chip) {
+      const group = chip.parentElement;
+      group.querySelectorAll('.reason-chip').forEach(c => {
+        c.classList.remove('bg-primary', 'text-white', 'border-primary');
+        c.classList.add('bg-white', 'text-ink', 'border-soft');
+      });
+      chip.classList.remove('bg-white', 'text-ink', 'border-soft');
+      chip.classList.add('bg-primary', 'text-white', 'border-primary');
+    }
+
+    // Approve action feedback
+    function handleApprove(btn) {
+      const card = btn.closest('article');
+      card.style.opacity = '0.6';
+      btn.innerHTML = '<span class="material-symbols-outlined text-lg">done_all</span><span>Approved</span>';
+      btn.disabled = true;
+    }
+
+    // Cancel drawer
+    function cancelRejectDrawer(btn) {
+      const drawer = btn.closest('.reject-drawer');
+      if (drawer) {
+        drawer.style.display = 'none';
+      }
+    }
+
+    // Confirm reject feedback
+    function confirmReject(btn) {
+      const card = btn.closest('article');
+      card.style.opacity = '0.55';
+      btn.innerHTML = '<span class="material-symbols-outlined text-lg">check</span><span>Rejected</span>';
+      btn.disabled = true;
+    }
+
+    // Toggle reject drawer on other cards
+    function toggleRejectDrawer(btn) {
+      const card = btn.closest('article');
+      let drawer = card.querySelector('.reject-drawer');
+      if (drawer) {
+        drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
+      }
+    }
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MEDITRACK OPS — Room Picker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#22D3EE",
+            "background-light": "#f6f8f8",
+            "background-dark": "#101f22",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Public+Sans:wght@400;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root {
+      --ops-canvas: #080C12;
+      --ops-panel: #0F1622;
+      --ops-elevated: #162030;
+      --ops-border: #1E2D42;
+      --ops-text: #F1F5F9;
+      --ops-muted: #94A3B8;
+      --ops-emerald: #10B981;
+      --ops-cyan: #22D3EE;
+    }
+    body {
+      background-color: var(--ops-canvas);
+      color: var(--ops-text);
+      font-family: 'IBM Plex Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .ops-panel {
+      background-color: var(--ops-panel);
+      border: 1px solid var(--ops-border);
+    }
+    .ops-elevated {
+      background-color: var(--ops-elevated);
+      border: 1px solid var(--ops-border);
+    }
+    .ops-emerald-badge {
+      background-color: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--ops-emerald);
+    }
+    .ops-cyan-active {
+      background-color: rgba(34, 211, 238, 0.12);
+      border: 1px solid var(--ops-cyan);
+      color: var(--ops-text);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.12);
+    }
+    .ops-tab-active {
+      background-color: rgba(34, 211, 238, 0.14);
+      border: 1px solid var(--ops-cyan);
+      color: var(--ops-cyan);
+    }
+    .ops-tab-inactive {
+      background-color: var(--ops-panel);
+      border: 1px solid var(--ops-border);
+      color: var(--ops-muted);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen flex flex-col items-center justify-start">
+<div class="w-full max-w-[390px] min-h-screen flex flex-col relative pb-24">
+<header class="sticky top-0 z-40 w-full flex justify-between items-center px-3 py-2 bg-background-dark/95 backdrop-blur-sm">
+<button aria-label="Medical Services" class="flex items-center justify-center min-h-[44px] min-w-[44px] text-primary active:scale-95 transition-transform duration-150 rounded" type="button">
+<span class="material-symbols-outlined" data-icon="medical_services">medical_services</span>
+</button>
+<h1 class="font-headline text-base font-bold tracking-wider text-slate-100">MEDITRACK OPS</h1>
+<button aria-label="Notifications" class="flex items-center justify-center min-h-[44px] min-w-[44px] text-slate-400 active:scale-95 transition-transform duration-150 rounded relative" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary"></span>
+</button>
+</header>
+<main class="flex-1 px-3 pt-2 flex flex-col gap-3">
+<section class="ops-panel rounded p-3 flex flex-col gap-2">
+<div class="flex items-center justify-between gap-2">
+<div class="ops-emerald-badge rounded px-2 py-1 flex items-center gap-1.5 text-[11px] font-mono-tabular font-semibold tracking-wide">
+<span class="material-symbols-outlined text-[15px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>AVAILABLE · READY FOR DEPLOYMENT</span>
+</div>
+<span class="text-[11px] font-mono-tabular px-2 py-0.5 rounded ops-elevated text-slate-300">Usable</span>
+</div>
+<div class="flex items-baseline justify-between gap-2 pt-0.5">
+<h2 class="font-headline text-lg font-bold text-slate-100 tracking-tight">Ventilator B</h2>
+<span class="font-mono-tabular text-xs font-semibold text-primary tracking-wider">MT-ICU-003</span>
+</div>
+</section>
+<div class="flex items-center justify-between px-0.5 pt-1">
+<p class="font-mono-tabular text-[11px] font-semibold tracking-wider text-slate-400">SELECT DESTINATION ROOM / BED [1-TAP CHECKOUT]</p>
+</div>
+<div class="flex items-center justify-between gap-2">
+<button class="ops-elevated rounded px-2.5 min-h-[36px] flex items-center gap-1.5 text-xs text-slate-300 active:scale-95 transition-transform duration-150" id="recent-chip" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="history">history</span>
+<span>Recent: <strong class="font-mono-tabular text-primary font-semibold">ICU, Bed 4</strong></span>
+</button>
+<span class="text-[11px] font-mono-tabular text-slate-400">Nurse Priya</span>
+</div>
+<nav aria-label="Departments" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+<button class="dept-tab ops-tab-active rounded px-3.5 min-h-[44px] flex items-center justify-center text-xs font-headline font-bold tracking-wide shrink-0 active:scale-95 transition-transform duration-150" data-dept="ICU" type="button">ICU</button>
+<button class="dept-tab ops-tab-inactive rounded px-3.5 min-h-[44px] flex items-center justify-center text-xs font-headline font-bold tracking-wide shrink-0 active:scale-95 transition-transform duration-150" data-dept="ER" type="button">ER</button>
+<button class="dept-tab ops-tab-inactive rounded px-3.5 min-h-[44px] flex items-center justify-center text-xs font-headline font-bold tracking-wide shrink-0 active:scale-95 transition-transform duration-150" data-dept="OT" type="button">OT</button>
+<button class="dept-tab ops-tab-inactive rounded px-3.5 min-h-[44px] flex items-center justify-center text-xs font-headline font-bold tracking-wide shrink-0 active:scale-95 transition-transform duration-150" data-dept="Ward" type="button">Ward</button>
+<button class="dept-tab ops-tab-inactive rounded px-3.5 min-h-[44px] flex items-center justify-center text-xs font-headline font-bold tracking-wide shrink-0 active:scale-95 transition-transform duration-150" data-dept="Maternity" type="button">Maternity</button>
+<button class="dept-tab ops-tab-inactive rounded px-3.5 min-h-[44px] flex items-center justify-center text-xs font-headline font-bold tracking-wide shrink-0 active:scale-95 transition-transform duration-150" data-dept="Radiology" type="button">Radiology</button>
+</nav>
+<section aria-label="Room and Bed Matrix" class="grid grid-cols-2 gap-2 pt-0.5" id="room-grid">
+<button class="room-btn ops-panel rounded min-h-[52px] px-3 py-2 flex items-center justify-between text-left active:scale-95 transition-transform duration-150" data-room="ICU · Bed 1" type="button">
+<span class="font-mono-tabular text-xs font-semibold text-slate-200">ICU · Bed 1</span>
+<span class="material-symbols-outlined text-[16px] text-slate-500" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+<button class="room-btn ops-panel rounded min-h-[52px] px-3 py-2 flex items-center justify-between text-left active:scale-95 transition-transform duration-150" data-room="ICU · Bed 2" type="button">
+<span class="font-mono-tabular text-xs font-semibold text-slate-200">ICU · Bed 2</span>
+<span class="material-symbols-outlined text-[16px] text-slate-500" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+<button class="room-btn ops-panel rounded min-h-[52px] px-3 py-2 flex items-center justify-between text-left active:scale-95 transition-transform duration-150" data-room="ICU · Bed 3" type="button">
+<span class="font-mono-tabular text-xs font-semibold text-slate-200">ICU · Bed 3</span>
+<span class="material-symbols-outlined text-[16px] text-slate-500" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+<button class="room-btn ops-cyan-active rounded min-h-[52px] px-3 py-2 flex items-center justify-between text-left active:scale-95 transition-transform duration-150" data-room="ICU · Bed 4" type="button">
+<span class="font-mono-tabular text-xs font-bold text-primary">ICU · Bed 4</span>
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<button class="room-btn ops-panel rounded min-h-[52px] px-3 py-2 flex items-center justify-between text-left active:scale-95 transition-transform duration-150" data-room="ICU · Bed 5" type="button">
+<span class="font-mono-tabular text-xs font-semibold text-slate-200">ICU · Bed 5</span>
+<span class="material-symbols-outlined text-[16px] text-slate-500" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+<button class="room-btn ops-panel rounded min-h-[52px] px-3 py-2 flex items-center justify-between text-left active:scale-95 transition-transform duration-150" data-room="ICU · Bed 6" type="button">
+<span class="font-mono-tabular text-xs font-semibold text-slate-200">ICU · Bed 6</span>
+<span class="material-symbols-outlined text-[16px] text-slate-500" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+<button class="room-btn ops-panel rounded min-h-[52px] px-3 py-2 flex items-center justify-between text-left active:scale-95 transition-transform duration-150" data-room="ICU · Isolation A" type="button">
+<span class="font-mono-tabular text-xs font-semibold text-slate-200">ICU · Isolation A</span>
+<span class="material-symbols-outlined text-[16px] text-slate-500" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+<button class="room-btn ops-panel rounded min-h-[52px] px-3 py-2 flex items-center justify-between text-left active:scale-95 transition-transform duration-150" data-room="ICU · Bay 7" type="button">
+<span class="font-mono-tabular text-xs font-semibold text-slate-200">ICU · Bay 7</span>
+<span class="material-symbols-outlined text-[16px] text-slate-500" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+</section>
+</main>
+<div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] p-3 bg-background-dark/95 backdrop-blur-sm z-50">
+<button class="w-full h-[52px] rounded bg-primary text-slate-950 font-headline font-bold text-sm tracking-wide flex items-center justify-center gap-2 active:scale-[0.98] transition-transform duration-150 shadow-lg" id="confirm-btn" type="button">
+<span id="confirm-label">CONFIRM CHECKOUT → ICU, BED 4 [Enter]</span>
+</button>
+</div>
+<div class="hidden fixed top-16 left-1/2 -translate-x-1/2 w-[366px] ops-emerald-badge rounded p-3 z-50 flex items-center gap-2.5 shadow-xl" id="toast">
+<span class="material-symbols-outlined text-[20px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div class="flex flex-col">
+<span class="font-headline text-xs font-bold tracking-wide">CHECKOUT CONFIRMED</span>
+<span class="font-mono-tabular text-[11px]" id="toast-detail">MT-ICU-003 → ICU, BED 4 · Nurse Priya</span>
+</div>
+</div>
+</div>
+<script>
+    const deptRooms = {
+      "ICU": ["ICU · Bed 1", "ICU · Bed 2", "ICU · Bed 3", "ICU · Bed 4", "ICU · Bed 5", "ICU · Bed 6", "ICU · Isolation A", "ICU · Bay 7"],
+      "ER": ["ER · Trauma 1", "ER · Trauma 2", "ER · Bay 3", "ER · Bay 4", "ER · Triage A", "ER · Resus 1"],
+      "OT": ["OT · Suite 1", "OT · Suite 2", "OT · Suite 3", "OT · Recovery 1", "OT · Recovery 2", "OT · Prep Bay"],
+      "Ward": ["Ward · 301", "Ward · 302", "Ward · 303", "Ward · 304", "Ward · 305", "Ward · 306"],
+      "Maternity": ["Mat · Delivery 1", "Mat · Delivery 2", "Mat · NICU A", "Mat · NICU B", "Mat · Ward 1", "Mat · Ward 2"],
+      "Radiology": ["Rad · CT 1", "Rad · MRI 1", "Rad · X-Ray A", "Rad · X-Ray B", "Rad · Ultrasound", "Rad · Angio"]
+    };
+
+    let selectedRoom = "ICU · Bed 4";
+    const roomGrid = document.getElementById("room-grid");
+    const confirmLabel = document.getElementById("confirm-label");
+    const confirmBtn = document.getElementById("confirm-btn");
+    const toast = document.getElementById("toast");
+    const toastDetail = document.getElementById("toast-detail");
+
+    function formatRoomForButton(room) {
+      return room.replace(" · ", ", ").toUpperCase();
+    }
+
+    function updateConfirmButton() {
+      confirmLabel.textContent = `CONFIRM CHECKOUT → ${formatRoomForButton(selectedRoom)} [Enter]`;
+    }
+
+    function renderRooms(dept) {
+      const rooms = deptRooms[dept] || [];
+      roomGrid.innerHTML = rooms.map(room => {
+        const isActive = room === selectedRoom;
+        const btnClass = isActive ? "ops-cyan-active" : "ops-panel";
+        const textClass = isActive ? "font-bold text-primary" : "font-semibold text-slate-200";
+        const iconName = isActive ? "check_circle" : "radio_button_unchecked";
+        const iconClass = isActive ? "text-primary" : "text-slate-500";
+        const iconStyle = isActive ? "font-variation-settings: 'FILL' 1;" : "";
+        return `
+          <button type="button" data-room="${room}" class="room-btn ${btnClass} rounded min-h-[52px] px-3 py-2 flex items-center justify-between text-left active:scale-95 transition-transform duration-150">
+            <span class="font-mono-tabular text-xs ${textClass}">${room}</span>
+            <span class="material-symbols-outlined text-[16px] ${iconClass}" style="${iconStyle}" data-icon="${iconName}">${iconName}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".dept-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".dept-tab").forEach(t => {
+          t.classList.remove("ops-tab-active");
+          t.classList.add("ops-tab-inactive");
+        });
+        tab.classList.remove("ops-tab-inactive");
+        tab.classList.add("ops-tab-active");
+        const dept = tab.dataset.dept;
+        if (!deptRooms[dept].includes(selectedRoom)) {
+          selectedRoom = deptRooms[dept][0];
+          updateConfirmButton();
+        }
+        renderRooms(dept);
+      });
+    });
+
+    roomGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".room-btn");
+      if (!btn) return;
+      selectedRoom = btn.dataset.room;
+      updateConfirmButton();
+      const activeDept = document.querySelector(".dept-tab.ops-tab-active").dataset.dept;
+      renderRooms(activeDept);
+    });
+
+    document.getElementById("recent-chip").addEventListener("click", () => {
+      selectedRoom = "ICU · Bed 4";
+      document.querySelectorAll(".dept-tab").forEach(t => {
+        const isIcu = t.dataset.dept === "ICU";
+        t.classList.toggle("ops-tab-active", isIcu);
+        t.classList.toggle("ops-tab-inactive", !isIcu);
+      });
+      renderRooms("ICU");
+      updateConfirmButton();
+    });
+
+    function triggerCheckout() {
+      toastDetail.textContent = `MT-ICU-003 → ${formatRoomForButton(selectedRoom)} · Nurse Priya`;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
+
+    confirmBtn.addEventListener("click", triggerCheckout);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        triggerCheckout();
+      }
+    });
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

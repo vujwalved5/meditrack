@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Scan Equipment QR Sticker</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Mono:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0F766E",
+            "background-light": "#f6f8f8",
+            "background-dark": "#112120",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #F4F7F9;
+      color: #0F172A;
+    }
+    .font-mono-code {
+      font-family: 'Google Sans Mono', monospace;
+    }
+    .architectural-grid {
+      background-color: #F4F7F9;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.45) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .viewfinder-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    @keyframes scan-line {
+      0%, 100% { transform: translateY(0px); opacity: 0.55; }
+      50% { transform: translateY(112px); opacity: 0.95; }
+    }
+    .animate-scan {
+      animation: scan-line 2.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full overflow-hidden antialiased select-none">
+<!-- BACKGROUND: Dimmed Floor Plan Dashboard -->
+<div class="relative min-h-screen w-full flex flex-col architectural-grid">
+<!-- TopNavBar (Shared Component) -->
+<header class="bg-white w-full border-b border-slate-300 top-0 z-10">
+<div class="flex items-center justify-between w-full px-6 h-16">
+<!-- Left: Brand & Navigation Links -->
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[20px]">medical_services</span>
+</div>
+<span class="font-display text-xl font-bold text-slate-900 tracking-tight">MediTrack</span>
+</div>
+<nav class="hidden md:flex items-center gap-6 h-16">
+<a class="text-primary font-semibold border-b-2 border-primary pb-1 h-full flex items-center text-sm" href="#">Map View</a>
+<a class="text-slate-500 hover:text-slate-900 h-full flex items-center text-sm font-medium transition-colors duration-150" href="#">List View</a>
+</nav>
+</div>
+<!-- Right: Search, Primary Action, Icon Actions, Profile -->
+<div class="flex items-center gap-3">
+<div class="hidden lg:flex items-center bg-slate-100 border border-slate-300 rounded-lg px-3 h-10 w-64">
+<span class="material-symbols-outlined text-slate-400 text-[18px] mr-2">search</span>
+<span class="text-sm text-slate-400">Search equipment, room...</span>
+</div>
+<button class="bg-primary text-white text-sm font-semibold px-4 h-10 rounded-lg flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+<span>Scan QR Sticker</span>
+</button>
+<button aria-label="notifications" class="w-10 h-10 rounded-lg border border-slate-300 flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button aria-label="dark_mode" class="w-10 h-10 rounded-lg border border-slate-300 flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+</button>
+<div class="flex items-center gap-2.5 pl-2 border-l border-slate-300">
+<div class="w-9 h-9 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center text-xs font-bold text-slate-700">DR</div>
+<span class="hidden xl:inline text-sm font-medium text-slate-700">Dr. Rao · Manager</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Floor Plan Canvas (CSS Grid Architectural Blueprint) -->
+<main class="flex-1 p-6">
+<div class="max-w-7xl mx-auto bg-white border-2 border-slate-300 rounded-lg p-6 shadow-sm">
+<div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+<div>
+<h2 class="text-base font-bold text-slate-800">Level 2 · Clinical Wing Blueprint</h2>
+<p class="text-xs text-slate-500">Live spatial asset tracking · 42 active devices</p>
+</div>
+<div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Available</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>In Use</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-amber-600"></span>Attention</span>
+</div>
+</div>
+<!-- Zoned Hospital Floor Plan Grid -->
+<div class="grid grid-cols-12 grid-rows-6 gap-3 h-[520px]">
+<!-- ICU Wing -->
+<div class="col-span-5 row-span-3 rounded-lg border-2 border-slate-300 p-4 relative" style="background-color: #E0F2FE;">
+<span class="text-xs font-bold uppercase tracking-wider text-sky-900">ICU Wing</span>
+<div class="mt-4 flex gap-3">
+<div class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-xs font-mono-code text-slate-700 flex items-center gap-1.5 shadow-xs">
+<span class="w-2 h-2 rounded-full bg-teal-600"></span>MT-ICU-003
+              </div>
+<div class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-xs font-mono-code text-slate-700 flex items-center gap-1.5 shadow-xs">
+<span class="w-2 h-2 rounded-sm bg-blue-600"></span>MT-ICU-007
+              </div>
+</div>
+</div>
+<!-- Operation Theatre -->
+<div class="col-span-4 row-span-3 rounded-lg border-2 border-slate-300 p-4 relative" style="background-color: #EDE9FE;">
+<span class="text-xs font-bold uppercase tracking-wider text-violet-900">Operation Theatre</span>
+<div class="mt-4 flex gap-3">
+<div class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-xs font-mono-code text-slate-700 flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-sm bg-blue-600"></span>MT-OT-012
+              </div>
+</div>
+</div>
+<!-- Radiology -->
+<div class="col-span-3 row-span-3 rounded-lg border-2 border-slate-300 p-4 relative" style="background-color: #FEF3C7;">
+<span class="text-xs font-bold uppercase tracking-wider text-amber-900">Radiology</span>
+<div class="mt-4 flex gap-3">
+<div class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-xs font-mono-code text-slate-700 flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-teal-600"></span>MT-RAD-004
+              </div>
+</div>
+</div>
+<!-- Emergency Bay -->
+<div class="col-span-4 row-span-3 rounded-lg border-2 border-slate-300 p-4 relative" style="background-color: #FEE2E2;">
+<span class="text-xs font-bold uppercase tracking-wider text-red-900">Emergency Bay</span>
+<div class="mt-4 flex gap-3">
+<div class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-xs font-mono-code text-slate-700 flex items-center gap-1.5">
+<span class="w-2 h-2 rotate-45 bg-amber-600"></span>MT-ER-019
+              </div>
+</div>
+</div>
+<!-- Maternity Ward -->
+<div class="col-span-4 row-span-3 rounded-lg border-2 border-slate-300 p-4 relative" style="background-color: #FCE7F3;">
+<span class="text-xs font-bold uppercase tracking-wider text-pink-900">Maternity Ward</span>
+</div>
+<!-- General Ward -->
+<div class="col-span-4 row-span-3 rounded-lg border-2 border-slate-300 p-4 relative" style="background-color: #ECFDF5;">
+<span class="text-xs font-bold uppercase tracking-wider text-emerald-900">General Ward</span>
+</div>
+</div>
+</div>
+</main>
+<!-- TRANSLUCENT DARK-SLATE BACKDROP -->
+<div class="fixed inset-0 z-40 flex items-center justify-center p-6" id="scanner-backdrop" style="background-color: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px);">
+<!-- FOREGROUND: Elevated Architectural Modal -->
+<div aria-labelledby="modal-title" aria-modal="true" class="w-full max-w-[520px] bg-white border border-[#CBD5E1] rounded-lg shadow-[0_20px_40px_-12px_rgba(15,23,42,0.28)] overflow-hidden" role="dialog">
+<!-- MODAL HEADER -->
+<div class="flex items-start justify-between px-6 pt-6 pb-4">
+<div class="pr-4">
+<h1 class="text-lg font-bold text-slate-900 tracking-tight leading-snug" id="modal-title">Scan Equipment QR Sticker</h1>
+<p class="text-sm text-slate-500 mt-1">Check out an available device or release one in use</p>
+</div>
+<button aria-label="Close scanner modal" class="w-11 h-11 shrink-0 rounded-lg border border-[#CBD5E1] bg-white hover:bg-slate-50 active:scale-95 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-all duration-150" id="close-modal-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- VIEWFINDER AREA -->
+<div class="px-6">
+<div class="relative w-full h-56 rounded-lg bg-slate-900 viewfinder-grid border border-slate-700 overflow-hidden flex items-center justify-center">
+<!-- Subtle Torch / Flashlight Toggle -->
+<button aria-label="Toggle flashlight" aria-pressed="false" class="absolute top-3 right-3 z-20 w-10 h-10 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/80 text-slate-200 flex items-center justify-center transition-colors" id="torch-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" id="torch-icon">flashlight_on</span>
+</button>
+<!-- Deep Teal (#0F766E) Corner Bracket Markers -->
+<div class="relative w-48 h-36 flex items-center justify-center">
+<!-- Top-Left Bracket -->
+<span class="absolute top-0 left-0 w-6 h-6 border-t-[3px] border-l-[3px] border-primary rounded-tl-sm"></span>
+<!-- Top-Right Bracket -->
+<span class="absolute top-0 right-0 w-6 h-6 border-t-[3px] border-r-[3px] border-primary rounded-tr-sm"></span>
+<!-- Bottom-Left Bracket -->
+<span class="absolute bottom-0 left-0 w-6 h-6 border-b-[3px] border-l-[3px] border-primary rounded-bl-sm"></span>
+<!-- Bottom-Right Bracket -->
+<span class="absolute bottom-0 right-0 w-6 h-6 border-b-[3px] border-r-[3px] border-primary rounded-br-sm"></span>
+<!-- Animated Scan Line -->
+<div class="absolute top-2 left-2 right-2 h-0.5 bg-primary/80 shadow-[0_0_8px_#0F766E] animate-scan"></div>
+<!-- Sample QR Sticker Target Guide -->
+<div class="bg-white/95 backdrop-blur-xs border border-[#CBD5E1] rounded-lg px-3.5 py-2.5 flex items-center gap-2.5 shadow-sm">
+<div class="w-8 h-8 rounded bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-800">
+<span class="material-symbols-outlined text-[22px]">qr_code_2</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 leading-none">Asset Tag</span>
+<span class="font-mono-code text-sm font-semibold text-slate-900 mt-0.5">MT-ICU-003</span>
+</div>
+</div>
+</div>
+<!-- Subtle Camera Status Indicator -->
+<div class="absolute bottom-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-[11px] font-medium text-slate-300">
+<span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
+<span>Camera ready</span>
+</div>
+</div>
+</div>
+<!-- MANUAL ENTRY FALLBACK -->
+<div class="px-6 pt-5 pb-6">
+<!-- Horizontal Divider with Centered Text -->
+<div class="relative flex items-center justify-center mb-4">
+<div class="w-full border-t border-[#CBD5E1]"></div>
+<span class="bg-white px-3 text-xs font-medium text-slate-500 whitespace-nowrap">Can't scan damaged sticker? Enter Asset ID</span>
+</div>
+<!-- Monospace Input Field + Autocomplete Dropdown -->
+<div class="relative">
+<label class="sr-only" for="asset-id-input">Asset ID</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-3.5 pointer-events-none">tag</span>
+<input autocomplete="off" class="w-full h-11 pl-10 pr-4 font-mono-code text-sm text-slate-900 placeholder-slate-400 bg-white border border-primary ring-2 ring-primary/15 rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" id="asset-id-input" placeholder="e.g. MT-ICU-003" type="text" value="MT-ICU-003"/>
+</div>
+<!-- Instant Autocomplete Dropdown Preview -->
+<div class="mt-2 w-full bg-white border border-[#CBD5E1] rounded-lg shadow-md overflow-hidden" id="autocomplete-dropdown">
+<button class="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition-colors" id="autocomplete-item" type="button">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">medical_information</span>
+<span class="text-sm text-slate-800 truncate">
+<span class="font-semibold">Ventilator B</span>
+<span class="text-slate-400 mx-1">·</span>
+<span class="font-mono-code text-slate-700">MT-ICU-003</span>
+<span class="text-slate-400 mx-1">·</span>
+<span class="text-slate-600">ICU Storage</span>
+</span>
+</div>
+<span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+<span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                  Available
+                </span>
+</button>
+</div>
+</div>
+<!-- Full-width 44px Deep Teal Primary Button -->
+<button class="mt-4 w-full h-11 bg-primary hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-all duration-150 shadow-xs" id="find-device-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">my_location</span>
+<span>Find Device on Map</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+    (function () {
+      const torchBtn = document.getElementById('torch-btn');
+      const torchIcon = document.getElementById('torch-icon');
+      const assetInput = document.getElementById('asset-id-input');
+      const dropdown = document.getElementById('autocomplete-dropdown');
+      const autocompleteItem = document.getElementById('autocomplete-item');
+
+      if (torchBtn && torchIcon) {
+        torchBtn.addEventListener('click', function () {
+          const isPressed = torchBtn.getAttribute('aria-pressed') === 'true';
+          torchBtn.setAttribute('aria-pressed', String(!isPressed));
+          torchBtn.classList.toggle('bg-primary', !isPressed);
+          torchBtn.classList.toggle('text-white', !isPressed);
+          torchBtn.classList.toggle('border-primary', !isPressed);
+        });
+      }
+
+      if (assetInput && dropdown) {
+        assetInput.addEventListener('input', function () {
+          const val = assetInput.value.trim();
+          if (val.length > 0) {
+            dropdown.classList.remove('hidden');
+          } else {
+            dropdown.classList.add('hidden');
+          }
+        });
+      }
+
+      if (autocompleteItem && assetInput) {
+        autocompleteItem.addEventListener('click', function () {
+          assetInput.value = 'MT-ICU-003';
+          assetInput.focus();
+        });
+      }
+    })();
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediTrack — Ventilator B (MT-ICU-003) | Equipment Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0F766E",
+            "background-light": "#f6f8f8",
+            "background-dark": "#112120",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Roboto+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'Google Sans Mono', 'Roboto Mono', monospace;
+    }
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .pin-pulse {
+      animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      transform-origin: center;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-slate-900 min-h-screen blueprint-grid antialiased">
+<!-- TOP BAR -->
+<header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-300">
+<div class="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
+<!-- Brand + Breadcrumb -->
+<div class="flex items-center gap-4 min-w-0">
+<a class="flex items-center gap-2.5 shrink-0 group" href="#">
+<div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-xl" data-icon="medical_services">medical_services</span>
+</div>
+<span class="font-heading text-xl font-bold tracking-tight text-slate-900">MediTrack</span>
+</a>
+<div class="h-5 w-px bg-slate-300 hidden sm:block"></div>
+<nav aria-label="Breadcrumb" class="hidden md:flex items-center gap-2 text-sm text-slate-500 truncate">
+<a class="hover:text-primary transition-colors" href="#">Floor Map</a>
+<span class="text-slate-400">/</span>
+<a class="hover:text-primary transition-colors" href="#">ICU Wing</a>
+<span class="text-slate-400">/</span>
+<a class="hover:text-primary transition-colors" href="#">Bed 4</a>
+<span class="text-slate-400">/</span>
+<span class="font-mono-code font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">MT-ICU-003</span>
+</nav>
+</div>
+<!-- Right Actions -->
+<div class="flex items-center gap-3 shrink-0">
+<a class="h-11 px-4 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium inline-flex items-center gap-2 transition-colors" href="#">
+<span class="material-symbols-outlined text-lg text-primary" data-icon="map">map</span>
+<span>View on Floor Plan</span>
+</a>
+<button class="h-11 px-4 rounded-lg bg-primary hover:bg-teal-800 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors" onclick="showToast('QR Scanner ready — point camera at asset sticker')" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="qr_code_scanner">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+</div>
+</div>
+</header>
+<!-- MAIN CONTENT -->
+<main class="max-w-[1440px] mx-auto px-6 py-8 space-y-6">
+<!-- HERO HEADER CARD -->
+<section class="bg-white rounded-lg border border-slate-300 p-6 lg:p-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<!-- Left: Device Identity & Metadata -->
+<div class="lg:col-span-8 space-y-6">
+<div class="flex flex-wrap items-center gap-3">
+<span class="font-mono-code text-xs font-semibold tracking-wide text-slate-700 bg-slate-100 border border-slate-300 px-2.5 py-1 rounded">
+              MT-ICU-003
+            </span>
+<!-- Blue Square+Clock badge: In Use · 04h 18m -->
+<span class="inline-flex items-center gap-2 px-3 py-1 rounded bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+<span class="w-4 h-4 rounded bg-blue-600 text-white inline-flex items-center justify-center">
+<span class="material-symbols-outlined text-xs" data-icon="schedule">schedule</span>
+</span>
+              In Use · 04h 18m
+            </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-sky-50 border border-sky-200 text-sky-800 text-xs font-medium">
+<span class="w-2 h-2 rounded-full bg-sky-500"></span>
+              ICU Wing
+            </span>
+</div>
+<div>
+<h1 class="font-heading text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900">
+              Ventilator B
+            </h1>
+<p class="text-sm text-slate-500 mt-1">
+              Critical Care Mechanical Ventilator · Model Servo-U · Serial #SU-88412
+            </p>
+</div>
+<!-- Metadata Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-200">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700 shrink-0">
+<span class="material-symbols-outlined text-xl" data-icon="location_on">location_on</span>
+</div>
+<div>
+<p class="text-xs font-medium text-slate-500">Current Location</p>
+<p class="text-sm font-semibold text-slate-900 mt-0.5">ICU, Bed 4</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 shrink-0">
+<span class="material-symbols-outlined text-xl" data-icon="person">person</span>
+</div>
+<div>
+<p class="text-xs font-medium text-slate-500">Held by</p>
+<p class="text-sm font-semibold text-slate-900 mt-0.5">Nurse Priya</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-xl" data-icon="verified">verified</span>
+</div>
+<div>
+<p class="text-xs font-medium text-slate-500">Condition Status</p>
+<p class="text-sm font-semibold text-primary mt-0.5" id="hero-condition-label">Usable</p>
+</div>
+</div>
+</div>
+<!-- Action Buttons (44px height) -->
+<div class="flex flex-wrap items-center gap-3 pt-2">
+<a class="h-11 px-6 rounded-lg bg-primary hover:bg-teal-800 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors" href="#request-access-card">
+<span class="material-symbols-outlined text-lg" data-icon="swap_horiz">swap_horiz</span>
+<span>Request Access</span>
+</a>
+<button class="h-11 px-6 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-2 transition-colors" onclick="showToast('Release request initiated for Ventilator B (MT-ICU-003)')" type="button">
+<span class="material-symbols-outlined text-lg text-slate-600" data-icon="logout">logout</span>
+<span>Release Equipment</span>
+</button>
+</div>
+</div>
+<!-- Right: Mini Embedded SVG Floor-Plan Inset -->
+<div class="lg:col-span-4">
+<div class="rounded-lg border border-slate-300 bg-slate-50 p-3">
+<div class="flex items-center justify-between mb-2 px-1">
+<span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="layers">layers</span>
+                ICU Wing · Floor 2 Inset
+              </span>
+<span class="font-mono-code text-[11px] text-slate-500">ZONE-ICU-04</span>
+</div>
+<svg aria-label="Architectural floor plan inset showing Ventilator B at ICU Bed 4" class="w-full h-auto rounded border border-slate-200 bg-white" role="img" viewbox="0 0 320 200">
+<!-- Subtle blueprint grid -->
+<defs>
+<pattern height="20" id="insetGrid" patternunits="userSpaceOnUse" width="20">
+<path d="M 20 0 L 0 0 0 20" fill="none" stroke="#E2E8F0" stroke-width="0.75"></path>
+</pattern>
+</defs>
+<rect fill="url(#insetGrid)" height="200" width="320"></rect>
+<!-- ICU Zone Tint -->
+<rect fill="#E0F2FE" fill-opacity="0.45" height="176" rx="4" stroke="#94A3B8" stroke-width="2" width="296" x="12" y="12"></rect>
+<!-- Corridor -->
+<rect fill="#F8FAFC" height="46" stroke="#CBD5E1" stroke-width="1" width="296" x="12" y="142"></rect>
+<text fill="#64748B" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="1.5" text-anchor="middle" x="160" y="169">ICU CORRIDOR</text>
+<!-- Bed Bays (Bed 1, 2, 3, 4) -->
+<rect fill="#FFFFFF" height="112" rx="3" stroke="#CBD5E1" stroke-width="1.5" width="64" x="20" y="20"></rect>
+<text fill="#64748B" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle" x="52" y="40">BED 1</text>
+<rect fill="#FFFFFF" height="112" rx="3" stroke="#CBD5E1" stroke-width="1.5" width="64" x="92" y="20"></rect>
+<text fill="#64748B" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle" x="124" y="40">BED 2</text>
+<rect fill="#FFFFFF" height="112" rx="3" stroke="#CBD5E1" stroke-width="1.5" width="64" x="164" y="20"></rect>
+<text fill="#64748B" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle" x="196" y="40">BED 3</text>
+<!-- Active Bed 4 -->
+<rect fill="#EFF6FF" height="112" rx="3" stroke="#2563EB" stroke-width="2" width="64" x="236" y="20"></rect>
+<text fill="#1D4ED8" font-family="Inter, sans-serif" font-size="10" font-weight="700" text-anchor="middle" x="268" y="40">BED 4</text>
+<!-- Glowing Pin inside ICU Bed 4 -->
+<circle class="pin-pulse" cx="268" cy="84" fill="#2563EB" fill-opacity="0.25" r="16"></circle>
+<rect fill="#2563EB" height="24" rx="6" stroke="#FFFFFF" stroke-width="2" width="24" x="256" y="72"></rect>
+<circle cx="268" cy="84" fill="#FFFFFF" r="4"></circle>
+</svg>
+</div>
+</div>
+</div>
+</section>
+<!-- TWO-COLUMN BODY -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- LEFT COLUMN (7 cols) -->
+<div class="lg:col-span-7 space-y-6">
+<!-- 1) Manager Condition Editor Card -->
+<section class="bg-white rounded-lg border border-slate-300 p-6">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h2 class="font-heading text-lg font-bold text-slate-900">Manager Condition Editor</h2>
+<p class="text-xs text-slate-500 mt-0.5">Update operational readiness and log maintenance notes</p>
+</div>
+<span class="font-mono-code text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200">DR. RAO · MANAGER</span>
+</div>
+<form class="space-y-4" onsubmit="handleConditionUpdate(event)">
+<!-- Radio/Segmented Cards -->
+<div aria-label="Equipment Condition" class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup">
+<label class="condition-option cursor-pointer rounded-lg border-2 border-primary bg-teal-50/70 p-3.5 flex items-center gap-3 transition-all" data-value="Usable">
+<input checked="" class="sr-only" name="condition" type="radio" value="Usable"/>
+<div class="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-lg" data-icon="check_circle">check_circle</span>
+</div>
+<div>
+<p class="text-sm font-semibold text-slate-900">Usable</p>
+<p class="text-xs text-slate-600">Ready for clinical use</p>
+</div>
+</label>
+<label class="condition-option cursor-pointer rounded-lg border border-slate-300 bg-white hover:bg-slate-50 p-3.5 flex items-center gap-3 transition-all" data-value="Needs Maintenance">
+<input class="sr-only" name="condition" type="radio" value="Needs Maintenance"/>
+<div class="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-lg" data-icon="build">build</span>
+</div>
+<div>
+<p class="text-sm font-semibold text-slate-900">Needs Maintenance</p>
+<p class="text-xs text-slate-500">Schedule biomed check</p>
+</div>
+</label>
+<label class="condition-option cursor-pointer rounded-lg border border-slate-300 bg-white hover:bg-slate-50 p-3.5 flex items-center gap-3 transition-all" data-value="Out of Order">
+<input class="sr-only" name="condition" type="radio" value="Out of Order"/>
+<div class="w-9 h-9 rounded-full bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-lg" data-icon="report">report</span>
+</div>
+<div>
+<p class="text-sm font-semibold text-slate-900">Out of Order</p>
+<p class="text-xs text-slate-500">Quarantine asset</p>
+</div>
+</label>
+</div>
+<!-- Optional Service Note -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="service-note">Service Note (Optional)</label>
+<textarea class="w-full rounded-lg border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary" id="service-note" placeholder="Add calibration details, filter replacement note, or fault description..." rows="2"></textarea>
+</div>
+<div class="flex justify-end">
+<button class="h-11 px-5 rounded-lg bg-primary hover:bg-teal-800 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors" type="submit">
+<span class="material-symbols-outlined text-lg" data-icon="save">save</span>
+<span>Update Condition</span>
+</button>
+</div>
+</form>
+</section>
+<!-- 2) Chronological Usage & Audit History Timeline -->
+<section class="bg-white rounded-lg border border-slate-300 p-6">
+<div class="flex items-center justify-between mb-6">
+<div>
+<h2 class="font-heading text-lg font-bold text-slate-900">Chronological Usage &amp; Audit History</h2>
+<p class="text-xs text-slate-500 mt-0.5">Verified room transitions, custodian handoffs, and biomed checks</p>
+</div>
+<span class="text-xs font-medium text-slate-500">Last 48 hours</span>
+</div>
+<ol class="relative border-l-2 border-slate-200 ml-4 space-y-6">
+<!-- Event 1 -->
+<li class="ml-6">
+<span class="absolute -left-[9px] mt-1.5 w-4 h-4 rounded-full bg-blue-600 border-2 border-white"></span>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<img class="w-8 h-8 rounded-full object-cover border border-slate-300" data-alt="Portrait of Nurse Priya, a South Asian female intensive care nurse in her early thirties wearing crisp teal hospital scrubs and a stethoscope, standing in a brightly lit modern hospital corridor with soft architectural lighting, clean white and slate tones, photorealistic editorial style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvW585OWJNqyQbfaTprSsH4DJazbddVCQa7TY4QgMG4UBnUUmfkZfAZZCVKUUL3ZCmldRxgSLsdaBX5xImDbXFmUhfPHf44DtF6zs7m8EhPPfAtWlRcl7XOmeO_5YBXslvp84omoPaoHj-U2H-vC1gf2ga0pBdbLc-0hUHsYvC7es2DCr53hBf546Qu8SB7G8zJAWohyj6k19LXmAjIWSjD4gYy8jpni-OlFUkN7VJwrpeP0U4LTqHRQziRDqyM2E"/>
+<div>
+<p class="text-sm font-semibold text-slate-900">Nurse Priya <span class="font-normal text-slate-600">checked out equipment</span></p>
+<p class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+<span class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">ICU Storage</span>
+<span class="material-symbols-outlined text-xs text-slate-400" data-icon="arrow_forward">arrow_forward</span>
+<span class="font-mono-code bg-sky-50 text-sky-800 px-1.5 py-0.5 rounded border border-sky-200">ICU, Bed 4</span>
+</p>
+</div>
+</div>
+<time class="font-mono-code text-xs text-slate-500">Today · 09:42</time>
+</div>
+</li>
+<!-- Event 2 -->
+<li class="ml-6">
+<span class="absolute -left-[9px] mt-1.5 w-4 h-4 rounded-full bg-primary border-2 border-white"></span>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<img class="w-8 h-8 rounded-full object-cover border border-slate-300" data-alt="Portrait of Dr. Rao, a senior male hospital equipment manager in his forties wearing a white lab coat over a collared shirt, standing in a clean, airy architectural hospital environment with soft daylight and neutral slate tones, photorealistic editorial style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1zzjwTCaFadKlHMl0USD1kcZqjY5yiP5iHn9rO47Sjda4zBJlkOJTXBg_YOGzQ4cGJpBtFfRfk2YQ71CQEIHoNFBT9yDup05JIKvIG-sRPuWVV9sVi4O77JfZAgVcds17uzmeZ75tghFKsvDWC2WUkaNiTGlJSCXApN9GVjWk3nV0ulUszYXlihr9w8OZf1syUCdgudIcHHTf6kzIItcW1Hx8VPI2GWvBfSlgnUzMWbi8nXL_-vxd1gyGUO_eXFA"/>
+<div>
+<p class="text-sm font-semibold text-slate-900">Dr. Rao <span class="font-normal text-slate-600">verified condition as Usable</span></p>
+<p class="text-xs text-slate-500 mt-0.5">Pre-shift biomed inspection &amp; O2 sensor calibration passed</p>
+</div>
+</div>
+<time class="font-mono-code text-xs text-slate-500">Today · 07:15</time>
+</div>
+</li>
+<!-- Event 3 -->
+<li class="ml-6">
+<span class="absolute -left-[9px] mt-1.5 w-4 h-4 rounded-full bg-slate-400 border-2 border-white"></span>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<img class="w-8 h-8 rounded-full object-cover border border-slate-300" data-alt="Portrait of Nurse Marcus, a male respiratory therapist in his late twenties wearing navy hospital scrubs and an ID badge, photographed in a bright, minimalist clinical setting with crisp white walls and soft natural light, photorealistic editorial style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDAdolfs7bdePR_x4z1p4d8x_11c6LDPDJvO7CVJZq3y2UMpkv-YFExeAviE6K7R12pvIGMTEdLp6BnOrLAI1jcvbjTc29On2nEiamfBTyvHnljm5xct6dJYLBBUbMb2ONTTStnhrC0sIL70iSdx9ezl2jKsOQ0ny84GPvWsfqXRKcgyGhynvoRfOzlLbJPO3yb2UEzVlZbrkb2NjKn3S3jf3-DUrwzV7TRRPU05zqlBqquncwGmMkhO6SL4mJc7Y"/>
+<div>
+<p class="text-sm font-semibold text-slate-900">Nurse Marcus <span class="font-normal text-slate-600">released equipment</span></p>
+<p class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+<span class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">ICU, Bed 2</span>
+<span class="material-symbols-outlined text-xs text-slate-400" data-icon="arrow_forward">arrow_forward</span>
+<span class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">ICU Storage</span>
+</p>
+</div>
+</div>
+<time class="font-mono-code text-xs text-slate-500">Yesterday · 21:10</time>
+</div>
+</li>
+</ol>
+</section>
+</div>
+<!-- RIGHT COLUMN (5 cols) -->
+<div class="lg:col-span-5 space-y-6">
+<!-- 1) Printable QR Sticker Card -->
+<section class="bg-white rounded-lg border border-slate-300 p-6">
+<div class="flex items-center justify-between mb-4">
+<h2 class="font-heading text-lg font-bold text-slate-900">Printable QR Sticker</h2>
+<span class="text-xs font-medium text-slate-500">50mm × 30mm Label</span>
+</div>
+<!-- Clean Hospital Sticker Layout -->
+<div class="rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 p-5 flex items-center gap-5">
+<!-- Crisp Inline SVG QR Code -->
+<div class="bg-white p-2.5 rounded border border-slate-300 shrink-0">
+<svg aria-label="QR Code for MT-ICU-003" class="w-24 h-24" role="img" viewbox="0 0 100 100">
+<rect fill="#FFFFFF" height="100" width="100"></rect>
+<!-- Top-left finder -->
+<rect fill="none" height="26" stroke="#0F172A" stroke-width="4" width="26" x="6" y="6"></rect>
+<rect fill="#0F172A" height="12" width="12" x="13" y="13"></rect>
+<!-- Top-right finder -->
+<rect fill="none" height="26" stroke="#0F172A" stroke-width="4" width="26" x="68" y="6"></rect>
+<rect fill="#0F172A" height="12" width="12" x="75" y="13"></rect>
+<!-- Bottom-left finder -->
+<rect fill="none" height="26" stroke="#0F172A" stroke-width="4" width="26" x="6" y="68"></rect>
+<rect fill="#0F172A" height="12" width="12" x="13" y="75"></rect>
+<!-- Data modules -->
+<rect fill="#0F172A" height="6" width="6" x="40" y="8"></rect>
+<rect fill="#0F172A" height="6" width="6" x="52" y="8"></rect>
+<rect fill="#0F172A" height="6" width="12" x="40" y="20"></rect>
+<rect fill="#0F172A" height="6" width="6" x="58" y="20"></rect>
+<rect fill="#0F172A" height="12" width="6" x="8" y="40"></rect>
+<rect fill="#0F172A" height="6" width="12" x="20" y="40"></rect>
+<rect fill="#0F766E" height="6" width="18" x="40" y="40"></rect>
+<rect fill="#0F172A" height="6" width="12" x="64" y="40"></rect>
+<rect fill="#0F172A" height="6" width="10" x="84" y="40"></rect>
+<rect fill="#0F172A" height="6" width="12" x="14" y="54"></rect>
+<rect fill="#0F172A" height="12" width="6" x="34" y="54"></rect>
+<rect fill="#0F172A" height="12" width="12" x="48" y="52"></rect>
+<rect fill="#0F172A" height="6" width="6" x="68" y="54"></rect>
+<rect fill="#0F172A" height="12" width="12" x="82" y="54"></rect>
+<rect fill="#0F172A" height="12" width="6" x="40" y="70"></rect>
+<rect fill="#0F172A" height="6" width="12" x="54" y="70"></rect>
+<rect fill="#0F172A" height="6" width="12" x="74" y="70"></rect>
+<rect fill="#0F172A" height="8" width="18" x="48" y="84"></rect>
+<rect fill="#0F172A" height="8" width="8" x="74" y="84"></rect>
+<rect fill="#0F172A" height="8" width="6" x="88" y="84"></rect>
+</svg>
+</div>
+<div class="min-w-0 space-y-1.5">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="text-[11px] font-bold tracking-wider text-primary uppercase">MediTrack Asset</span>
+</div>
+<p class="font-mono-code text-base font-bold text-slate-900">MT-ICU-003</p>
+<p class="text-sm font-semibold text-slate-800 truncate">Ventilator B</p>
+<span class="inline-block text-xs font-medium text-sky-800 bg-sky-100 px-2 py-0.5 rounded">ICU</span>
+</div>
+</div>
+<button class="mt-4 w-full h-11 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors" onclick="window.print()" type="button">
+<span class="material-symbols-outlined text-lg text-slate-600" data-icon="print">print</span>
+<span>Print QR Sticker</span>
+</button>
+</section>
+<!-- 2) Request Access Form Card -->
+<section class="bg-white rounded-lg border border-slate-300 p-6" id="request-access-card">
+<div class="mb-4">
+<h2 class="font-heading text-lg font-bold text-slate-900">Request Access</h2>
+<p class="text-xs text-slate-500 mt-0.5">Notify current custodian (Nurse Priya) for equipment handoff</p>
+</div>
+<form class="space-y-4" onsubmit="handleRequestAccess(event)">
+<!-- Priority Selector: Normal vs Urgent -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5">Priority Level</label>
+<div aria-label="Request Priority" class="grid grid-cols-2 gap-2.5" role="radiogroup">
+<label class="priority-option cursor-pointer rounded-lg border-2 border-primary bg-teal-50/70 px-3 py-2.5 flex items-center justify-center gap-2 text-sm font-semibold text-primary transition-all">
+<input checked="" class="sr-only" name="priority" type="radio" value="Normal"/>
+<span class="material-symbols-outlined text-base" data-icon="schedule">schedule</span>
+<span>Normal</span>
+</label>
+<label class="priority-option cursor-pointer rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2.5 flex items-center justify-center gap-2 text-sm font-semibold text-slate-700 transition-all">
+<input class="sr-only" name="priority" type="radio" value="Urgent"/>
+<span class="material-symbols-outlined text-base text-red-600" data-icon="priority_high">priority_high</span>
+<span>Urgent</span>
+</label>
+</div>
+</div>
+<!-- Reason Input/Textarea -->
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1.5" for="request-reason">Reason / Target Bed</label>
+<textarea class="w-full rounded-lg border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary" id="request-reason" placeholder="e.g., Needed for incoming post-op patient in ICU Bed 6..." required="" rows="3"></textarea>
+</div>
+<button class="w-full h-11 rounded-lg bg-primary hover:bg-teal-800 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors" type="submit">
+<span class="material-symbols-outlined text-lg" data-icon="send">send</span>
+<span>Send Request</span>
+</button>
+</form>
+</section>
+</div>
+</div>
+</main>
+<!-- Toast Notification -->
+<div class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-lg shadow-lg" id="toast">
+<span class="material-symbols-outlined text-lg text-teal-400" data-icon="check_circle">check_circle</span>
+<span id="toast-message">Action completed</span>
+</div>
+<script>
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    // Condition Editor radio card toggle
+    document.querySelectorAll('.condition-option').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.condition-option').forEach(c => {
+          c.classList.remove('border-2', 'border-primary', 'bg-teal-50/70');
+          c.classList.add('border', 'border-slate-300', 'bg-white');
+        });
+        card.classList.remove('border', 'border-slate-300', 'bg-white');
+        card.classList.add('border-2', 'border-primary', 'bg-teal-50/70');
+        card.querySelector('input[type="radio"]').checked = true;
+      });
+    });
+
+    // Priority selector toggle
+    document.querySelectorAll('.priority-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.priority-option').forEach(o => {
+          o.classList.remove('border-2', 'border-primary', 'bg-teal-50/70', 'text-primary');
+          o.classList.add('border', 'border-slate-300', 'bg-white', 'text-slate-700');
+        });
+        opt.classList.remove('border', 'border-slate-300', 'bg-white', 'text-slate-700');
+        opt.classList.add('border-2', 'border-primary', 'bg-teal-50/70', 'text-primary');
+        opt.querySelector('input[type="radio"]').checked = true;
+      });
+    });
+
+    function handleConditionUpdate(e) {
+      e.preventDefault();
+      const selected = document.querySelector('input[name="condition"]:checked').value;
+      document.getElementById('hero-condition-label').textContent = selected;
+      showToast('Condition updated to "' + selected + '"');
+    }
+
+    function handleRequestAccess(e) {
+      e.preventDefault();
+      const priority = document.querySelector('input[name="priority"]:checked').value;
+      showToast(priority + ' access request sent to Nurse Priya');
+      e.target.reset();
+    }
+  </script>
+<script src="../prototype-nav.js"></script>
+</body></html>
